@@ -1,3 +1,5 @@
+## log
+
 Opciones disponibles en la pagina principal que el usuario puede acceder:
 
 - Productos
