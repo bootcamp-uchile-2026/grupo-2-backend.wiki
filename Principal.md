@@ -1,1 +1,0 @@
-Documentación de Backend del proyecto Eco-Tienda
