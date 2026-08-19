@@ -1,7 +1,7 @@
 # Sitemap
 El sitemap representa la estructura funcional hasta el Hito 1 de EcoTienda y las principales vistas disponibles para los usuarios.
 
-###[HomePage](https://github.com/bootcamp-uchile-2026/grupo-2-backend/wiki/HomePage)
+### [HomePage](https://github.com/bootcamp-uchile-2026/grupo-2-backend/wiki/HomePage)
 El cliente de la pagina web al ingresar tiene la capacidad de interactuar con los siguientes elementos.
 
 ### Productos
