@@ -4,6 +4,6 @@ Opciones disponibles en la pagina principal que el usuario puede acceder:
 - Sobre nosotros
 - Blog
 - Buscador
-- Logging
+- [[Logging]]
 - Redes sociales
 - Carrito de compras
