@@ -19,7 +19,7 @@ El cliente puede acceder a esta sección para conocer mas sobre la cooperativa, 
 - ¿Quiénes somos?
 - Nuestra misión 
 
-### Block
+### Blog
 ### Buscador
 ### Logging
 
