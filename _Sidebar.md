@@ -2,7 +2,7 @@
 
 ## Inicio
 
-- [[Home- POR VALIDAR]]
+- [[Home]]
 
 ## Página Inicio
 
