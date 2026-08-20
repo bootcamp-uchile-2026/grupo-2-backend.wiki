@@ -2,13 +2,13 @@
 
 ## Inicio
 
--[[Home]]
+- [[Home]]
 
 ## Página Inicio
 
--[[Carrucel de Ofertas]]
--[[Productos más Populares]]
--[[Novedades o Nuevos Productos]]
+- [[Carrucel de Ofertas]]
+- [[Productos más Populares]]
+- [[Novedades o Nuevos Productos]]
 
 
 
