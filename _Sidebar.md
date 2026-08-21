@@ -12,8 +12,6 @@
 
 ## Backend
 
-- [[Arquitectura Backend]]
-- [[Módulos y dominios]]
 - [[Funcionalidades Backend]]
 - [[Servicios de la API]]
 - [[Endpoints]]
