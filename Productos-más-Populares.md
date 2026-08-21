@@ -2,17 +2,7 @@
 
 Obtiene una lista con los productos más vendidos.
 
-#### Parámetro Query
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | Sí | Cantidad de productos más vendidos que se desea obtener. |
-
-#### Ejemplo de solicitud
-
-```http
-GET /productos/mas-vendidos?cantidad=5
-```
 
 #### Respuesta
 
