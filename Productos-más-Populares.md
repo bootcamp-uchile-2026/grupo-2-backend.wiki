@@ -19,6 +19,7 @@ El Backend deberá:
 - Consultar la información necesaria para determinar los productos más vendidos.
 - Ordenar los productos según el criterio de ventas definido.
 - Limitar la cantidad de resultados solicitados.
+- Entregar la información necesaria para representar cada producto.
 - Proporcionar los resultados a las aplicaciones cliente.
 
 ---
@@ -27,13 +28,17 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /productos/mas-vendidos?cantidad=5`](Endpoints#get-productosmas-vendidoscantidad5)
+[GET /productos/mas-vendidos](Endpoints#get-productosmas-vendidos)
+
+**Query Parameter asociado:**
+
+`cantidad`
 
 **DTO de salida:**
 
 [ProductoMasVendidoDto[]](DTOs#productomasvendidodto)
 
-La definición del parámetro `cantidad` y del contrato HTTP se encuentra centralizada en [[Endpoints]].
+La definición del parámetro `cantidad`, método HTTP, ruta y respuesta se encuentra centralizada en [[Endpoints]].
 
 La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
 
@@ -42,6 +47,8 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 ## Reglas de Negocio
 
 Los productos deberán ordenarse utilizando un criterio asociado a su nivel de ventas.
+
+La cantidad máxima de productos devueltos será determinada mediante el parámetro `cantidad`.
 
 > **Pendiente de definición:** establecer el período utilizado para calcular los productos más vendidos, por ejemplo ventas históricas, últimos 30 días u otro período definido por el negocio.
 
@@ -56,7 +63,11 @@ Página de Inicio
 Productos más Populares
       |
       v
-Consulta al Backend
+GET /productos/mas-vendidos
       |
       v
-Productos ordenados por ventas
+Backend
+      |
+      v
+ProductoMasVendidoDto[]
+```
