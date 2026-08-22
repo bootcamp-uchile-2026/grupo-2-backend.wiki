@@ -16,10 +16,11 @@ Proporcionar a Frontend y Mobile una selección de productos recientemente incor
 
 El Backend deberá:
 
-- Consultar los productos disponibles.
+- Consultar los productos del catálogo.
 - Identificar los productos incorporados recientemente.
 - Ordenar los resultados según su fecha de incorporación.
-- Proporcionar la información requerida por las aplicaciones cliente.
+- Entregar la información necesaria para representar cada producto.
+- Proporcionar los resultados requeridos por las aplicaciones cliente.
 
 ---
 
@@ -27,21 +28,23 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /productos/nuevosProductos`](Endpoints#get-productosnuevosproductos)
+[GET /productos/nuevos](Endpoints#get-productosnuevos)
 
 **DTO de salida:**
 
 [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto)
 
-La definición completa de la interfaz HTTP se encuentra en [[Endpoints]].
+La definición completa del método HTTP, ruta y respuesta se encuentra centralizada en [[Endpoints]].
 
-La estructura de los datos devueltos se encuentra en [[DTOs]].
+La estructura de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
 ## Reglas de Negocio
 
 Los productos deberán cumplir el criterio establecido por EcoTienda para ser considerados nuevos.
+
+Los resultados deberán ordenarse desde los productos incorporados más recientemente.
 
 > **Pendiente de definición:** determinar si un producto será considerado nuevo según su fecha de incorporación, durante un período determinado o mediante una cantidad fija de los últimos productos registrados.
 
@@ -53,10 +56,14 @@ Los productos deberán cumplir el criterio establecido por EcoTienda para ser co
 Página de Inicio
       |
       v
-Novedades
+Novedades o Nuevos Productos
       |
       v
-Consulta al Backend
+GET /productos/nuevos
       |
       v
-Productos recientemente incorporados
+Backend
+      |
+      v
+ProductoResumenNuevosDto[]
+```
