@@ -70,7 +70,7 @@ ProductoResumenNuevosDto[]
 ---
 ### ProductoFavoritoDto
 
-DTO de salida utilizado para representar un producto almacenado en la lista de favoritos de un usuario de EcoTienda.
+DTO de salida utilizado para representar un producto guardado en la lista de favoritos del comprador.
 
 #### Utilizado por
 
@@ -90,9 +90,9 @@ DTO de salida.
 |---|---|---|---|
 | `id` | number | Sí | Identificador único del producto |
 | `marca` | string | Sí | Marca del producto |
-| `nombreProducto` | string | Sí | Nombre del producto |
+| `nombre` | string | Sí | Nombre del producto |
 | `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen del producto |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 #### Representación conceptual en TypeScript
 
@@ -100,20 +100,21 @@ DTO de salida.
 export class ProductoFavoritoDto {
   id: number;
   marca: string;
-  nombreProducto: string;
+  nombre: string;
   precio: number;
   imagenUrl: string;
 }
+```
 
 #### Ejemplo
 
 ```json
 {
-  "id": 103,
-  "nombre": "Leche Entera 1 Litro",
-  "precio": 1290,
-  "precioOferta": null,
-  "imagenUrl": "https://ejemplo.cl/imagenes/leche.jpg"
+  "id": 25,
+  "marca": "EcoHome",
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
 }
 ```
 
@@ -122,24 +123,8 @@ export class ProductoFavoritoDto {
 El endpoint devuelve una lista:
 
 ```typescript
-ProductoResumenNuevosDto[]
+ProductoFavoritoDto[]
 ```
-
-Ejemplo:
-
-```json
-[
-  {
-    "id": 103,
-    "nombre": "Leche Entera 1 Litro",
-    "precio": 1290,
-    "precioOferta": null,
-    "imagenUrl": "https://ejemplo.cl/imagenes/leche.jpg"
-  }
-]
-```
----
-
 ### ProductoMasVendidoDto
 
 DTO de salida utilizado para representar los productos más vendidos de EcoTienda.
@@ -275,23 +260,23 @@ DTO de salida.
 
 #### Estructura
 
-| Campo                 | Tipo    | Requerido | Descripción                                      |
-| --------------------- | ------- | --------- | ------------------------------------------------ |
-| `marca`               | string  | Sí        | Marca del producto                               |
-| `nombreProducto`      | string  | Sí        | Nombre del producto                              |
-| `destacado`           | boolean | Sí        | Indica si el producto se encuentra destacado     |
-| `precioOriginal`      | number  | Sí        | Precio original del producto                     |
-| `precioDescuento`     | number  | Sí        | Precio final del producto con descuento aplicado |
-| `descuentoPorcentaje` | number  | Sí        | Porcentaje de descuento aplicado                 |
-| `imagenUrl`           | string  | Sí        | URL de la imagen del producto                    |
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `marca` | string | Sí | Marca del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precioOriginal` | number | Sí | Precio normal del producto antes del descuento |
+| `precioDescuento` | number | Sí | Precio final con descuento aplicado |
+| `descuentoPorcentaje` | number | Sí | Porcentaje de descuento aplicado |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 #### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoOfertaDto {
+  id: number;
   marca: string;
-  nombreProducto: string;
-  destacado: boolean;
+  nombre: string;
   precioOriginal: number;
   precioDescuento: number;
   descuentoPorcentaje: number;
@@ -303,9 +288,9 @@ export class ProductoOfertaDto {
 
 ```json
 {
+  "id": 25,
   "marca": "Totto",
-  "nombreProducto": "Maleta de Viaje Mediana Trip Negra",
-  "destacado": true,
+  "nombre": "Maleta de Viaje Mediana Trip Negra",
   "precioOriginal": 62990,
   "precioDescuento": 28290,
   "descuentoPorcentaje": 55,
@@ -315,28 +300,11 @@ export class ProductoOfertaDto {
 
 #### Respuesta del servicio
 
-El endpoint devuelve una lista de productos:
+El endpoint devuelve una lista:
 
 ```typescript
 ProductoOfertaDto[]
 ```
-
-Ejemplo:
-
-```json
-[
-  {
-    "marca": "Totto",
-    "nombreProducto": "Maleta de Viaje Mediana Trip Negra",
-    "destacado": true,
-    "precioOriginal": 62990,
-    "precioDescuento": 28290,
-    "descuentoPorcentaje": 55,
-    "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
-  }
-]
-```
-
 ---
 
 ### ArticuloResumenDto
@@ -412,11 +380,11 @@ Ejemplo:
 ```
 ### ProductoBusquedaDto
 
-DTO de salida utilizado para representar los productos que coinciden con un término de búsqueda dentro del catálogo de EcoTienda.
+DTO de salida utilizado para representar productos encontrados mediante una búsqueda en el catálogo de EcoTienda.
 
 #### Utilizado por
 
-`GET /productos?buscar=termino`
+`GET /productos`
 
 Página relacionada:
 
@@ -432,10 +400,9 @@ DTO de salida.
 |---|---|---|---|
 | `id` | number | Sí | Identificador único del producto |
 | `marca` | string | Sí | Marca del producto |
-| `nombreProducto` | string | Sí | Nombre del producto |
+| `nombre` | string | Sí | Nombre del producto |
 | `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen del producto |
-| `disponible` | boolean | Sí | Indica si el producto se encuentra disponible para su visualización o compra |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 #### Representación conceptual en TypeScript
 
@@ -443,10 +410,9 @@ DTO de salida.
 export class ProductoBusquedaDto {
   id: number;
   marca: string;
-  nombreProducto: string;
+  nombre: string;
   precio: number;
   imagenUrl: string;
-  disponible: boolean;
 }
 ```
 
@@ -456,10 +422,9 @@ export class ProductoBusquedaDto {
 {
   "id": 25,
   "marca": "EcoHome",
-  "nombreProducto": "Bolsa Reutilizable de Algodón",
+  "nombre": "Bolsa Reutilizable de Algodón",
   "precio": 5990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg",
-  "disponible": true
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
 }
 ```
 
@@ -469,21 +434,6 @@ El endpoint devuelve una lista:
 
 ```typescript
 ProductoBusquedaDto[]
-```
-
-Ejemplo:
-
-```json
-[
-  {
-    "id": 25,
-    "marca": "EcoHome",
-    "nombreProducto": "Bolsa Reutilizable de Algodón",
-    "precio": 5990,
-    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg",
-    "disponible": true
-  }
-]
 ```
 ### `AgregarProductoCarritoDto`
 
