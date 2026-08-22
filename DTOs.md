@@ -464,3 +464,36 @@ Ejemplo:
   }
 ]
 ```
+### `AgregarProductoCarritoDto`
+
+```markdown
+### AgregarProductoCarritoDto
+
+DTO de entrada utilizado para agregar un producto al carrito de compras.
+
+#### Utilizado por
+
+`POST /carrito/items`
+
+Página relacionada:
+
+[[Carrito de Compras]]
+
+#### Tipo
+
+DTO de entrada.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador del producto que se desea agregar |
+| `cantidad` | number | Sí | Cantidad de unidades solicitadas |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class AgregarProductoCarritoDto {
+  productoId: number;
+  cantidad: number;
+}
