@@ -44,6 +44,8 @@ export class ProductoResumenNuevosDto {
   precioOferta: number | null;
   imagenUrl: string;
 }
+---
+
 ```
 ### ProductoFavoritoDto
 
