@@ -198,3 +198,158 @@ El endpoint devuelve una lista:
 ```typescript
 EmprendedorResumenDto[]
 ```
+---
+
+### ProductoOfertaDto
+
+DTO de salida utilizado para representar productos que poseen una oferta vigente en EcoTienda.
+
+#### Utilizado por
+
+`GET /productos/ofertas`
+
+Página relacionada:
+
+[[Carrusel de Ofertas]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo                 | Tipo    | Requerido | Descripción                                      |
+| --------------------- | ------- | --------- | ------------------------------------------------ |
+| `marca`               | string  | Sí        | Marca del producto                               |
+| `nombreProducto`      | string  | Sí        | Nombre del producto                              |
+| `destacado`           | boolean | Sí        | Indica si el producto se encuentra destacado     |
+| `precioOriginal`      | number  | Sí        | Precio original del producto                     |
+| `precioDescuento`     | number  | Sí        | Precio final del producto con descuento aplicado |
+| `descuentoPorcentaje` | number  | Sí        | Porcentaje de descuento aplicado                 |
+| `imagenUrl`           | string  | Sí        | URL de la imagen del producto                    |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoOfertaDto {
+  marca: string;
+  nombreProducto: string;
+  destacado: boolean;
+  precioOriginal: number;
+  precioDescuento: number;
+  descuentoPorcentaje: number;
+  imagenUrl: string;
+}
+```
+
+#### Ejemplo
+
+```json
+{
+  "marca": "Totto",
+  "nombreProducto": "Maleta de Viaje Mediana Trip Negra",
+  "destacado": true,
+  "precioOriginal": 62990,
+  "precioDescuento": 28290,
+  "descuentoPorcentaje": 55,
+  "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
+}
+```
+
+#### Respuesta del servicio
+
+El endpoint devuelve una lista de productos:
+
+```typescript
+ProductoOfertaDto[]
+```
+
+Ejemplo:
+
+```json
+[
+  {
+    "marca": "Totto",
+    "nombreProducto": "Maleta de Viaje Mediana Trip Negra",
+    "destacado": true,
+    "precioOriginal": 62990,
+    "precioDescuento": 28290,
+    "descuentoPorcentaje": 55,
+    "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
+  }
+]
+```
+
+---
+
+### ArticuloResumenDto
+
+DTO de salida utilizado para representar de forma resumida un artículo publicado en el blog de EcoTienda.
+
+#### Utilizado por
+
+`GET /articulos?cantidad=3`
+
+Página relacionada:
+
+[[Artículos de nuestro Blog]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo       | Tipo   | Requerido | Descripción                                                     |
+| ----------- | ------ | --------- | --------------------------------------------------------------- |
+| `id`        | number | Sí        | Identificador único del artículo                                |
+| `titulo`    | string | Sí        | Título del artículo                                             |
+| `resumen`   | string | Sí        | Texto breve utilizado como vista previa                         |
+| `imagenUrl` | string | Sí        | URL de la imagen asociada al artículo                           |
+| `slug`      | string | Sí        | Identificador legible utilizado para acceder al detalle         |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class ArticuloResumenDto {
+  id: number;
+  titulo: string;
+  resumen: string;
+  imagenUrl: string;
+  slug: string;
+}
+```
+
+#### Ejemplo
+
+```json
+{
+  "id": 15,
+  "titulo": "Cómo reducir residuos en el hogar",
+  "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
+  "slug": "como-reducir-residuos-en-el-hogar"
+}
+```
+
+#### Respuesta del servicio
+
+El endpoint devuelve una lista de artículos:
+
+```typescript
+ArticuloResumenDto[]
+```
+
+Ejemplo:
+
+```json
+[
+  {
+    "id": 15,
+    "titulo": "Cómo reducir residuos en el hogar",
+    "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
+    "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
+    "slug": "como-reducir-residuos-en-el-hogar"
+  }
+]
+```
