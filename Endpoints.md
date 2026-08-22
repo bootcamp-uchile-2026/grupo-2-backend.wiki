@@ -12,11 +12,11 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 
 | Método | Endpoint | Funcionalidad | DTO de salida |
 |---|---|---|---|
-| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | [[DTOs#ProductoOfertaDto|ProductoOfertaDto[]]] |
-| `GET` | `/productos/mas-vendidos?cantidad=5` | [[Productos más Populares]] | [[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto[]]] |
-| `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | [[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto[]]] |
-| `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [[DTOs#EmprendedorResumenDto|EmprendedorResumenDto[]]] |
-| `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [[DTOs#ArticuloResumenDto|ArticuloResumenDto[]]] |
+| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | [ProductoOfertaDto[]](DTOs#productoofertadto) |
+| `GET` | `/productos/mas-vendidos?cantidad=5` | [[Productos más Populares]] | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto) |
+| `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
+| `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
+| `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
 
 ---
 
@@ -36,7 +36,7 @@ No requiere body de entrada.
 
 ### DTO de salida
 
-[[DTOs#ProductoOfertaDto|ProductoOfertaDto[]]]
+[ProductoOfertaDto[]](DTOs#productoofertadto)
 
 ### Respuesta esperada
 
@@ -66,7 +66,7 @@ GET /productos/mas-vendidos?cantidad=5
 
 ### DTO de salida
 
-[[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto[]]]
+[ProductoMasVendidoDto[]](DTOs#productomasvendidodto)
 
 ### Respuesta esperada
 
@@ -88,7 +88,7 @@ No requiere body de entrada.
 
 ### DTO de salida
 
-[[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto[]]]
+[ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto)
 
 ### Respuesta esperada
 
@@ -120,7 +120,7 @@ GET /emprendedores?cantidad=4
 
 ### DTO de salida
 
-[[DTOs#EmprendedorResumenDto|EmprendedorResumenDto[]]]
+[EmprendedorResumenDto[]](DTOs#emprendedorresumendto)
 
 ### Respuesta esperada
 
@@ -152,7 +152,7 @@ GET /articulos?cantidad=3
 
 ### DTO de salida
 
-[[DTOs#ArticuloResumenDto|ArticuloResumenDto[]]]
+[ArticuloResumenDto[]](DTOs#articuloresumendto)
 
 ### Respuesta esperada
 
@@ -241,10 +241,10 @@ GET /articulos?cantidad=3
 
 Los contratos de salida asociados se encuentran centralizados en la página [[DTOs]]:
 
-- [[DTOs#ProductoOfertaDto|ProductoOfertaDto]]
-- [[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto]]
-- [[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto]]
-- [[DTOs#EmprendedorResumenDto|EmprendedorResumenDto]]
-- [[DTOs#ArticuloResumenDto|ArticuloResumenDto]]
+- [ProductoOfertaDto](DTOs#productoofertadto)
+- [ProductoMasVendidoDto](DTOs#productomasvendidodto)
+- [ProductoResumenNuevosDto](DTOs#productoresumennuevosdto)
+- [EmprendedorResumenDto](DTOs#emprendedorresumendto)
+- [ArticuloResumenDto](DTOs#articuloresumendto)
 
 Estos contratos serán documentados posteriormente mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones del producto y los siguientes hitos.
