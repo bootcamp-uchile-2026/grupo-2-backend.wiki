@@ -17,6 +17,7 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 | `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
 | `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
 | `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
+| `GET` | `/productos?buscar=termino` | [[Búsqueda de Productos]] | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
 
 ---
 
