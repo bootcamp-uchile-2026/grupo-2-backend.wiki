@@ -2,7 +2,7 @@
 
 La funcionalidad **Carrusel de Ofertas** permite que la página de inicio de EcoTienda presente una selección de productos que poseen una oferta vigente.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en proporcionar los productos que cumplen las condiciones definidas para ser considerados en oferta.
+Desde la perspectiva Backend, esta funcionalidad consiste en identificar y proporcionar los productos que cumplen las condiciones definidas para ser considerados en oferta.
 
 La construcción visual del carrusel, su navegación y comportamiento corresponden a Frontend y Mobile.
 
@@ -18,9 +18,10 @@ Proporcionar a Frontend y Mobile la información necesaria para mostrar producto
 
 El Backend deberá:
 
-- Consultar los productos disponibles.
+- Consultar los productos del catálogo.
 - Identificar los productos que poseen una oferta vigente.
 - Aplicar las reglas de negocio asociadas a la vigencia de una oferta.
+- Entregar la información necesaria para representar cada producto en oferta.
 - Proporcionar los resultados requeridos por las aplicaciones cliente.
 
 ---
@@ -29,7 +30,7 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /productos/ofertas`](Endpoints#get-productosofertas)
+[GET /productos/ofertas](Endpoints#get-productosofertas)
 
 **DTO de salida:**
 
@@ -45,6 +46,8 @@ La estructura completa de los datos de salida se encuentra centralizada en [[DTO
 
 Para que un producto pueda aparecer en esta sección deberá cumplir las condiciones definidas para una oferta vigente.
 
+La selección de los productos que cumplen estas condiciones corresponde al Backend.
+
 > **Pendiente de definición:** establecer las reglas exactas de vigencia de una oferta, por ejemplo fecha de inicio, fecha de término, estado de publicación u otras condiciones definidas por el negocio.
 
 ---
@@ -58,7 +61,11 @@ Página de Inicio
 Carrusel de Ofertas
       |
       v
-Consulta al Backend
+GET /productos/ofertas
       |
       v
-Productos con oferta vigente
+Backend
+      |
+      v
+ProductoOfertaDto[]
+```
