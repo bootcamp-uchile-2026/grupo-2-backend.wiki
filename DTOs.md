@@ -45,6 +45,42 @@ export class ProductoResumenNuevosDto {
   imagenUrl: string;
 }
 ```
+### ProductoFavoritoDto
+
+DTO de salida utilizado para representar un producto almacenado en la lista de favoritos de un usuario de EcoTienda.
+
+#### Utilizado por
+
+`GET /favoritos`
+
+Página relacionada:
+
+[[Favoritos]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `marca` | string | Sí | Marca del producto |
+| `nombreProducto` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | Sí | URL de la imagen del producto |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoFavoritoDto {
+  id: number;
+  marca: string;
+  nombreProducto: string;
+  precio: number;
+  imagenUrl: string;
+}
 
 #### Ejemplo
 
