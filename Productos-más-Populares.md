@@ -28,3 +28,9 @@ Obtiene una lista con los productos más vendidos.
   }
 ]
 ```
+
+#### DTO de salida
+
+`ProductoMasVendidoDto[]`
+
+Ver definición completa en [[DTOs#ProductoMasVendidoDto|DTOs - ProductoMasVendidoDto]]
