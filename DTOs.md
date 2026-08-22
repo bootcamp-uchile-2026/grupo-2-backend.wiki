@@ -6,13 +6,13 @@ Los DTO permiten definir de forma explícita la estructura de los datos que reci
 
 ---
 
-## DTOs de Productos
+# DTOs de Productos
 
-### ProductoResumenNuevosDto
+## ProductoResumenNuevosDto
 
 DTO de salida utilizado para representar productos incorporados recientemente al catálogo de EcoTienda.
 
-#### Utilizado por
+### Utilizado por
 
 `GET /productos/nuevos`
 
@@ -20,11 +20,11 @@ Página relacionada:
 
 [[Novedades o Nuevos Productos]]
 
-#### Tipo
+### Tipo
 
 DTO de salida.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -34,7 +34,7 @@ DTO de salida.
 | `precioOferta` | number \| null | No | Precio con descuento cuando corresponda |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoResumenNuevosDto {
@@ -46,7 +46,7 @@ export class ProductoResumenNuevosDto {
 }
 ```
 
-#### Ejemplo
+### Ejemplo
 
 ```json
 {
@@ -58,7 +58,7 @@ export class ProductoResumenNuevosDto {
 }
 ```
 
-#### Respuesta del servicio
+### Respuesta del servicio
 
 El endpoint devuelve una lista:
 
@@ -67,68 +67,12 @@ ProductoResumenNuevosDto[]
 ```
 
 ---
-### ProductoFavoritoDto
 
-DTO de salida utilizado para representar un producto guardado en la lista de favoritos del comprador.
-
-#### Utilizado por
-
-`GET /favoritos`
-
-Página relacionada:
-
-[[Favoritos]]
-
-#### Tipo
-
-DTO de salida.
-
-#### Estructura
-
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
-
-#### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoFavoritoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
-```
-
-#### Ejemplo
-
-```json
-{
-  "id": 25,
-  "marca": "EcoHome",
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
-```
-
-#### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoFavoritoDto[]
-```
-### ProductoMasVendidoDto
+## ProductoMasVendidoDto
 
 DTO de salida utilizado para representar los productos más vendidos de EcoTienda.
 
-#### Utilizado por
+### Utilizado por
 
 `GET /productos/mas-vendidos`
 
@@ -136,11 +80,11 @@ Página relacionada:
 
 [[Productos más Populares]]
 
-#### Tipo
+### Tipo
 
 DTO de salida.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -151,7 +95,7 @@ DTO de salida.
 | `puntuacion` | number \| null | No | Puntuación o valoración promedio del producto |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoMasVendidoDto {
@@ -164,7 +108,7 @@ export class ProductoMasVendidoDto {
 }
 ```
 
-#### Ejemplo
+### Ejemplo
 
 ```json
 {
@@ -177,75 +121,21 @@ export class ProductoMasVendidoDto {
 }
 ```
 
-#### Respuesta del servicio
+### Respuesta del servicio
 
 El endpoint devuelve una lista:
 
 ```typescript
 ProductoMasVendidoDto[]
 ```
----
-### EmprendedorResumenDto
 
-DTO de salida utilizado para representar de forma resumida la información pública de un emprendedor de EcoTienda.
-
-#### Utilizado por
-
-`GET /emprendedores?cantidad=4`
-
-Página relacionada:
-
-[[Nuestros Emprendedores]]
-
-#### Tipo
-
-DTO de salida.
-
-#### Estructura
-
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del emprendedor |
-| `nombre` | string | Sí | Nombre público del emprendedor |
-| `descripcion` | string | Sí | Breve descripción del emprendedor o de su actividad |
-| `imagenUrl` | string | Sí | URL de la imagen o fotografía del emprendedor |
-
-#### Representación conceptual en TypeScript
-
-```typescript
-export class EmprendedorResumenDto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  imagenUrl: string;
-}
-```
-
-#### Ejemplo
-
-```json
-{
-  "id": 1,
-  "nombre": "Nombre Apellido",
-  "descripcion": "Emprendedora dedicada a la elaboración de productos sustentables.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedor-1.jpg"
-}
-```
-
-#### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-EmprendedorResumenDto[]
-```
 ---
 
-### ProductoOfertaDto
+## ProductoOfertaDto
 
 DTO de salida utilizado para representar productos que poseen una oferta vigente en EcoTienda.
 
-#### Utilizado por
+### Utilizado por
 
 `GET /productos/ofertas`
 
@@ -253,11 +143,11 @@ Página relacionada:
 
 [[Carrusel de Ofertas]]
 
-#### Tipo
+### Tipo
 
 DTO de salida.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -269,7 +159,7 @@ DTO de salida.
 | `descuentoPorcentaje` | number | Sí | Porcentaje de descuento aplicado |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoOfertaDto {
@@ -283,7 +173,7 @@ export class ProductoOfertaDto {
 }
 ```
 
-#### Ejemplo
+### Ejemplo
 
 ```json
 {
@@ -297,91 +187,21 @@ export class ProductoOfertaDto {
 }
 ```
 
-#### Respuesta del servicio
+### Respuesta del servicio
 
 El endpoint devuelve una lista:
 
 ```typescript
 ProductoOfertaDto[]
 ```
+
 ---
 
-### ArticuloResumenDto
-
-DTO de salida utilizado para representar de forma resumida un artículo publicado en el blog de EcoTienda.
-
-#### Utilizado por
-
-`GET /articulos?cantidad=3`
-
-Página relacionada:
-
-[[Artículos de nuestro Blog]]
-
-#### Tipo
-
-DTO de salida.
-
-#### Estructura
-
-| Campo       | Tipo   | Requerido | Descripción                                                     |
-| ----------- | ------ | --------- | --------------------------------------------------------------- |
-| `id`        | number | Sí        | Identificador único del artículo                                |
-| `titulo`    | string | Sí        | Título del artículo                                             |
-| `resumen`   | string | Sí        | Texto breve utilizado como vista previa                         |
-| `imagenUrl` | string | Sí        | URL de la imagen asociada al artículo                           |
-| `slug`      | string | Sí        | Identificador legible utilizado para acceder al detalle         |
-
-#### Representación conceptual en TypeScript
-
-```typescript
-export class ArticuloResumenDto {
-  id: number;
-  titulo: string;
-  resumen: string;
-  imagenUrl: string;
-  slug: string;
-}
-```
-
-#### Ejemplo
-
-```json
-{
-  "id": 15,
-  "titulo": "Cómo reducir residuos en el hogar",
-  "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
-  "slug": "como-reducir-residuos-en-el-hogar"
-}
-```
-
-#### Respuesta del servicio
-
-El endpoint devuelve una lista de artículos:
-
-```typescript
-ArticuloResumenDto[]
-```
-
-Ejemplo:
-
-```json
-[
-  {
-    "id": 15,
-    "titulo": "Cómo reducir residuos en el hogar",
-    "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
-    "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
-    "slug": "como-reducir-residuos-en-el-hogar"
-  }
-]
-```
-### ProductoBusquedaDto
+## ProductoBusquedaDto
 
 DTO de salida utilizado para representar productos encontrados mediante una búsqueda en el catálogo de EcoTienda.
 
-#### Utilizado por
+### Utilizado por
 
 `GET /productos`
 
@@ -389,11 +209,11 @@ Página relacionada:
 
 [[Búsqueda de Productos]]
 
-#### Tipo
+### Tipo
 
 DTO de salida.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -403,7 +223,7 @@ DTO de salida.
 | `precio` | number | Sí | Precio actual del producto |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoBusquedaDto {
@@ -415,7 +235,7 @@ export class ProductoBusquedaDto {
 }
 ```
 
-#### Ejemplo
+### Ejemplo
 
 ```json
 {
@@ -427,21 +247,204 @@ export class ProductoBusquedaDto {
 }
 ```
 
-#### Respuesta del servicio
+### Respuesta del servicio
 
 El endpoint devuelve una lista:
 
 ```typescript
 ProductoBusquedaDto[]
 ```
-### `AgregarProductoCarritoDto`
 
-```markdown
-### AgregarProductoCarritoDto
+---
+
+## ProductoFavoritoDto
+
+DTO de salida utilizado para representar un producto guardado en la lista de favoritos del comprador.
+
+### Utilizado por
+
+`GET /favoritos`
+
+Página relacionada:
+
+[[Favoritos]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `marca` | string | Sí | Marca del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoFavoritoDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 25,
+  "marca": "EcoHome",
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoFavoritoDto[]
+```
+
+---
+
+# DTOs de Emprendedores
+
+## EmprendedorResumenDto
+
+DTO de salida utilizado para representar de forma resumida la información pública de un emprendedor de EcoTienda.
+
+### Utilizado por
+
+`GET /emprendedores`
+
+Página relacionada:
+
+[[Nuestros Emprendedores]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del emprendedor |
+| `nombre` | string | Sí | Nombre público del emprendedor |
+| `descripcion` | string | Sí | Breve descripción del emprendedor o de su actividad |
+| `imagenUrl` | string | Sí | URL de la imagen o fotografía del emprendedor |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class EmprendedorResumenDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 1,
+  "nombre": "Nombre Apellido",
+  "descripcion": "Emprendedora dedicada a la elaboración de productos sustentables.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedor-1.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+EmprendedorResumenDto[]
+```
+
+---
+
+# DTOs de Artículos
+
+## ArticuloResumenDto
+
+DTO de salida utilizado para representar de forma resumida un artículo publicado en el blog de EcoTienda.
+
+### Utilizado por
+
+`GET /articulos`
+
+Página relacionada:
+
+[[Artículos de nuestro Blog]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del artículo |
+| `titulo` | string | Sí | Título del artículo |
+| `resumen` | string | Sí | Texto breve utilizado como vista previa |
+| `imagenUrl` | string | Sí | URL de la imagen asociada al artículo |
+| `slug` | string | Sí | Identificador legible utilizado para acceder al detalle |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ArticuloResumenDto {
+  id: number;
+  titulo: string;
+  resumen: string;
+  imagenUrl: string;
+  slug: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 15,
+  "titulo": "Cómo reducir residuos en el hogar",
+  "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
+  "slug": "como-reducir-residuos-en-el-hogar"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ArticuloResumenDto[]
+```
+
+---
+
+# DTOs de Carrito
+
+## AgregarProductoCarritoDto
 
 DTO de entrada utilizado para agregar un producto al carrito de compras.
 
-#### Utilizado por
+### Utilizado por
 
 `POST /carrito/items`
 
@@ -449,29 +452,42 @@ Página relacionada:
 
 [[Carrito de Compras]]
 
-#### Tipo
+### Tipo
 
 DTO de entrada.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
 | `productoId` | number | Sí | Identificador del producto que se desea agregar |
 | `cantidad` | number | Sí | Cantidad de unidades solicitadas |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class AgregarProductoCarritoDto {
   productoId: number;
   cantidad: number;
 }
-### ActualizarCantidadCarritoDto
+```
+
+### Ejemplo
+
+```json
+{
+  "productoId": 25,
+  "cantidad": 2
+}
+```
+
+---
+
+## ActualizarCantidadCarritoDto
 
 DTO de entrada utilizado para modificar la cantidad de un producto existente en el carrito.
 
-#### Utilizado por
+### Utilizado por
 
 `PATCH /carrito/items/:productoId`
 
@@ -479,27 +495,83 @@ Página relacionada:
 
 [[Carrito de Compras]]
 
-#### Tipo
+### Tipo
 
 DTO de entrada.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
 | `cantidad` | number | Sí | Nueva cantidad de unidades del producto |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class ActualizarCantidadCarritoDto {
   cantidad: number;
 }
-### CarritoResumenDto
+```
 
-DTO de salida utilizado para representar el estado actual del carrito de compras de un usuario.
+### Ejemplo
 
-#### Utilizado por
+```json
+{
+  "cantidad": 3
+}
+```
+
+---
+
+## CarritoItemDto
+
+DTO utilizado para representar cada producto incorporado al carrito de compras.
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador único del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precioUnitario` | number | Sí | Precio aplicado a una unidad del producto |
+| `cantidad` | number | Sí | Cantidad de unidades incorporadas |
+| `subtotal` | number | Sí | Subtotal correspondiente al producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class CarritoItemDto {
+  productoId: number;
+  nombre: string;
+  precioUnitario: number;
+  cantidad: number;
+  subtotal: number;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "productoId": 25,
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precioUnitario": 5990,
+  "cantidad": 2,
+  "subtotal": 11980
+}
+```
+
+---
+
+## CarritoResumenDto
+
+DTO de salida utilizado para representar el estado actual del carrito de compras.
+
+### Utilizado por
 
 `GET /carrito`
 
@@ -507,23 +579,49 @@ Página relacionada:
 
 [[Carrito de Compras]]
 
-#### Tipo
+### Tipo
 
 DTO de salida.
 
-#### Estructura
+### Estructura
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
 | `items` | CarritoItemDto[] | Sí | Productos incorporados al carrito |
-| `cantidadItems` | number | Sí | Cantidad total de elementos del carrito |
+| `cantidadTotalProductos` | number | Sí | Suma total de unidades incorporadas al carrito |
 | `total` | number | Sí | Valor total calculado del carrito |
 
-#### Representación conceptual en TypeScript
+### Representación conceptual en TypeScript
 
 ```typescript
 export class CarritoResumenDto {
   items: CarritoItemDto[];
-  cantidadItems: number;
+  cantidadTotalProductos: number;
   total: number;
 }
+```
+
+### Ejemplo
+
+```json
+{
+  "items": [
+    {
+      "productoId": 25,
+      "nombre": "Bolsa Reutilizable de Algodón",
+      "precioUnitario": 5990,
+      "cantidad": 2,
+      "subtotal": 11980
+    },
+    {
+      "productoId": 32,
+      "nombre": "Shampoo Sólido",
+      "precioUnitario": 4990,
+      "cantidad": 1,
+      "subtotal": 4990
+    }
+  ],
+  "cantidadTotalProductos": 3,
+  "total": 16970
+}
+```
