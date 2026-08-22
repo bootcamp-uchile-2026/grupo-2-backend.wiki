@@ -6,6 +6,8 @@
 
 ## Página Inicio
 
+- [[Nuestros Emprendedores]]
+- [[Artículos de nuestro Blog]]
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
