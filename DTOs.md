@@ -317,6 +317,84 @@ ProductoFavoritoDto[]
 
 ---
 
+## ProductoDetalleDto
+
+DTO de salida utilizado para representar la información principal de un producto en su vista de detalle.
+
+### Utilizado por
+
+`GET /productos/:productoId`
+
+Página relacionada:
+
+[[Detalle de Producto]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `descripcion` | string | Sí | Descripción del producto |
+| `imagenes` | string[] | Sí | Imágenes asociadas al producto |
+| `colores` | string[] | No | Colores disponibles cuando corresponda |
+| `tallas` | string[] | No | Tallas disponibles cuando corresponda |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoDetalleDto {
+  id: number;
+  nombre: string;
+  precio: number;
+  descripcion: string;
+  imagenes: string[];
+  colores: string[];
+  tallas: string[];
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 25,
+  "nombre": "Polera Sustentable",
+  "precio": 18990,
+  "descripcion": "Polera confeccionada con materiales de origen sustentable.",
+  "imagenes": [
+    "https://ejemplo.cl/imagenes/polera-1.jpg",
+    "https://ejemplo.cl/imagenes/polera-2.jpg"
+  ],
+  "colores": [
+    "Negro",
+    "Blanco"
+  ],
+  "tallas": [
+    "S",
+    "M",
+    "L"
+  ]
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve un producto:
+
+```typescript
+ProductoDetalleDto
+```
+
+> La estructura podrá ampliarse posteriormente si se definen nuevas necesidades para variantes, stock u otras características del producto.
+
+---
+
 # DTOs de Emprendedores
 
 ## EmprendedorResumenDto
