@@ -1,9 +1,3 @@
-
----
-
-## 2. Productos más Populares
-
-```markdown
 # Productos más Populares
 
 La funcionalidad **Productos más Populares** permite mostrar en la página de inicio una selección de los productos con mayor nivel de ventas en EcoTienda.
