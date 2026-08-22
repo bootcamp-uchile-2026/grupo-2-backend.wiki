@@ -44,9 +44,9 @@ export class ProductoResumenNuevosDto {
   precioOferta: number | null;
   imagenUrl: string;
 }
----
 
 ```
+---
 ### ProductoFavoritoDto
 
 DTO de salida utilizado para representar un producto almacenado en la lista de favoritos de un usuario de EcoTienda.
