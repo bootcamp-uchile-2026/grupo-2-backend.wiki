@@ -8,7 +8,7 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 
 ---
 
-## Endpoints de la Página de Inicio
+## Endpoints
 
 | Método | Endpoint | Funcionalidad | DTO de salida |
 |---|---|---|---|
@@ -18,6 +18,9 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 | `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
 | `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
 | `GET` | `/productos?buscar=termino` | [[Búsqueda de Productos]] | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
+| `GET` | `/favoritos` | [[Favoritos]] | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
+| `POST` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
+| `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
 
 ---
 
