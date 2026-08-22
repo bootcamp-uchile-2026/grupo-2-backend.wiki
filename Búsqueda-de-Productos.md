@@ -4,7 +4,7 @@ La funcionalidad **Búsqueda de Productos** permite que los usuarios encuentren 
 
 Esta funcionalidad podrá ser utilizada desde el Header y desde otras secciones de la aplicación que necesiten consultar el catálogo.
 
-Desde la perspectiva Backend, consiste en recibir un criterio de búsqueda, consultar los productos disponibles y devolver aquellos que coincidan con dicho criterio.
+Desde la perspectiva Backend, consiste en recibir un criterio de búsqueda, consultar los productos del catálogo y devolver aquellos que coincidan con dicho criterio.
 
 ---
 
@@ -19,10 +19,11 @@ Permitir que Frontend y Mobile consulten productos del catálogo utilizando un t
 El Backend deberá:
 
 - Recibir el término de búsqueda enviado por las aplicaciones cliente.
-- Consultar los productos disponibles en el catálogo.
+- Consultar los productos del catálogo.
 - Comparar el término de búsqueda con los campos definidos para la búsqueda.
-- Excluir productos que no se encuentren disponibles públicamente.
+- Aplicar las reglas definidas para determinar qué productos pueden ser mostrados públicamente.
 - Devolver los productos que coincidan con el criterio solicitado.
+- Entregar la información necesaria para representar cada producto encontrado.
 
 ---
 
@@ -30,15 +31,19 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-`GET /productos?buscar=termino`
+[GET /productos](Endpoints#get-productos)
 
-La definición completa del método HTTP, parámetros y respuestas deberá mantenerse centralizada en [[Endpoints]].
+**Query Parameter asociado:**
+
+`buscar`
 
 **DTO de salida:**
 
-`ProductoBusquedaDto[]`
+[ProductoBusquedaDto[]](DTOs#productobusquedadto)
 
-La estructura completa del DTO deberá mantenerse centralizada en [[DTOs]].
+La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
+
+La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
@@ -72,11 +77,18 @@ Si no existen productos que coincidan con el término solicitado, la operación 
 Conceptualmente:
 
 ```text
-Búsqueda
-   |
-   v
+GET /productos?buscar=termino
+            |
+            v
+          Backend
+            |
+            v
 ¿Existen coincidencias?
-   |
-   +---- Sí ----> Productos encontrados
-   |
-   +---- No ----> Lista vacía
+            |
+     +------+------+
+     |             |
+    Sí             No
+     |             |
+     v             v
+ProductoBusquedaDto[]   []
+```
