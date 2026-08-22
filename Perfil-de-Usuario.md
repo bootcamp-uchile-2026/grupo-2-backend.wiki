@@ -1,16 +1,16 @@
-# Carrito de Compras
+# Perfil de Usuario
 
-La funcionalidad **Carrito de Compras** permite que un usuario mantenga una selección temporal de productos que desea comprar.
+La funcionalidad **Perfil de Usuario** permitirá que un usuario autenticado consulte la información asociada a su cuenta en EcoTienda.
 
-Esta funcionalidad podrá ser utilizada desde distintas secciones del e-commerce y tendrá acceso directo desde el Header.
+Esta funcionalidad tendrá acceso desde el Header y podrá ampliarse posteriormente de acuerdo con las definiciones de UX/UI y del producto.
 
-Desde la perspectiva Backend, consiste en mantener el carrito asociado al usuario y administrar los productos, cantidades y valores correspondientes.
+Desde la perspectiva Backend, consiste en proporcionar la información correspondiente al usuario autenticado.
 
 ---
 
 ## Objetivo
 
-Permitir que Frontend y Mobile consulten y administren los productos que un usuario ha incorporado a su carrito de compras.
+Permitir que Frontend y Mobile consulten la información básica asociada al perfil de un usuario.
 
 ---
 
@@ -18,90 +18,56 @@ Permitir que Frontend y Mobile consulten y administren los productos que un usua
 
 El Backend deberá:
 
-- Consultar el carrito asociado al usuario.
-- Permitir agregar productos al carrito.
-- Permitir modificar la cantidad de un producto.
-- Permitir eliminar productos del carrito.
-- Verificar que el producto exista antes de agregarlo.
-- Validar que las cantidades solicitadas sean válidas.
-- Calcular los subtotales correspondientes.
-- Calcular el total del carrito.
-- Mantener la relación entre el usuario y su carrito.
+- Identificar al usuario autenticado.
+- Consultar la información asociada a su cuenta.
+- Entregar únicamente la información que corresponda al propio usuario.
+- Proporcionar los datos necesarios para representar su perfil.
 
 ---
 
-## Contratos de API
+## Contrato de API
 
-La funcionalidad utilizará inicialmente las siguientes operaciones.
+> **Pendiente de definición:** el endpoint y el DTO asociados al perfil de usuario serán definidos cuando se establezcan los datos requeridos por UX/UI y las reglas de autenticación de EcoTienda.
 
-### Consultar Carrito
+Una posible operación futura será:
 
-`GET /carrito`
+```http
+GET /usuarios/me
+```
 
-Permite obtener el carrito actual del usuario.
+Esta ruta representa conceptualmente la consulta de los datos correspondientes al usuario autenticado.
 
-Ver definición completa en [[Endpoints]].
+La definición definitiva deberá mantenerse centralizada en [[Endpoints]].
 
-**DTO de salida:**
-
-[CarritoResumenDto](DTOs#carritoresumendto)
-
----
-
-### Agregar Producto al Carrito
-
-`POST /carrito/items`
-
-Permite agregar un producto al carrito indicando el producto y la cantidad solicitada.
-
-Ver definición completa en [[Endpoints]].
-
-**DTO de entrada:**
-
-[AgregarProductoCarritoDto](DTOs#agregarproductocarritodto)
+Los DTO asociados deberán mantenerse centralizados en [[DTOs]].
 
 ---
 
-### Actualizar Cantidad
+## Datos del Perfil
 
-`PATCH /carrito/items/:productoId`
+Los atributos definitivos del perfil todavía deben ser acordados con UX/UI y producto.
 
-Permite modificar la cantidad de un producto que ya se encuentra en el carrito.
+Inicialmente podrían considerarse datos básicos como:
 
-Ver definición completa en [[Endpoints]].
+- Nombre.
+- Correo electrónico.
+- Información necesaria para identificar la cuenta.
 
-**DTO de entrada:**
-
-[ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto)
-
----
-
-### Eliminar Producto del Carrito
-
-`DELETE /carrito/items/:productoId`
-
-Permite eliminar un producto del carrito del usuario.
-
-Ver definición completa en [[Endpoints]].
+> **Pendiente de definición:** determinar los atributos exactos que deberán mostrarse y administrarse en el perfil.
 
 ---
 
 ## Reglas de Negocio
 
-La administración del carrito deberá considerar inicialmente las siguientes reglas:
+La funcionalidad deberá considerar inicialmente las siguientes reglas:
 
-- El producto deberá existir antes de ser agregado.
-- La cantidad solicitada deberá ser mayor que cero.
-- Un mismo producto no deberá generar elementos duplicados dentro del carrito.
-- Si un producto ya existe en el carrito, deberá definirse si la nueva cantidad reemplaza o incrementa la cantidad anterior.
-- El subtotal de cada elemento dependerá de su precio y cantidad.
-- El total del carrito deberá calcularse a partir de sus elementos.
-- Eliminar un elemento del carrito no deberá eliminar el producto del catálogo.
-- Un usuario solo deberá administrar su propio carrito.
+- Un usuario solo podrá consultar la información correspondiente a su propia cuenta.
+- El Backend deberá identificar al usuario autenticado antes de entregar información del perfil.
+- No deberán exponerse datos sensibles o información que no sea necesaria para la funcionalidad.
 
-> **Pendiente de definición:** establecer cómo se manejará la disponibilidad de stock y qué ocurrirá cuando la cantidad solicitada sea superior al inventario disponible.
+> **Pendiente de definición:** establecer el mecanismo de autenticación utilizado por EcoTienda.
 
-> **Pendiente de definición:** determinar cómo se identificará al usuario autenticado durante esta etapa del proyecto.
+> **Pendiente de definición:** determinar si el usuario podrá modificar sus datos desde esta sección.
 
 ---
 
@@ -111,15 +77,39 @@ La administración del carrito deberá considerar inicialmente las siguientes re
 Header
    |
    v
-Carrito de Compras
+Perfil de Usuario
    |
-   +---- Consultar carrito
-   |
-   +---- Agregar producto
-   |
-   +---- Actualizar cantidad
-   |
-   +---- Eliminar producto
+   v
+Usuario autenticado
    |
    v
 Backend
+   |
+   v
+Información del perfil
+```
+
+---
+
+## Diferencia con Autenticación
+
+**Perfil de Usuario** y **Autenticación** corresponden a responsabilidades distintas.
+
+```text
+Autenticación
+     |
+     +---- Iniciar sesión
+     |
+     +---- Crear cuenta
+     |
+     +---- Identificar al usuario
+
+Perfil de Usuario
+     |
+     +---- Consultar información de la cuenta
+     |
+     +---- Administrar información del perfil
+          (si se define posteriormente)
+```
+
+Las funcionalidades de inicio de sesión y registro deberán documentarse separadamente cuando sean incorporadas a la arquitectura Backend.
