@@ -4,27 +4,29 @@ Esta página centraliza los endpoints inicialmente identificados para la API Bac
 
 Cada endpoint representa una interfaz de comunicación entre el Backend y las aplicaciones Frontend y Mobile.
 
-La documentación detallada de cada operación se encuentra disponible en la página de la funcionalidad correspondiente.
+La descripción funcional y las reglas de negocio se encuentran documentadas en las páginas correspondientes de la Wiki.
+
+Los contratos de datos utilizados por estas operaciones se encuentran centralizados en [[DTOs]].
 
 ---
 
 ## Catálogo de Endpoints
 
-| Método | Endpoint | Funcionalidad | DTO de salida |
-|---|---|---|---|
-| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | [ProductoOfertaDto[]](DTOs#productoofertadto) |
-| `GET` | `/productos/mas-vendidos?cantidad=5` | [[Productos más Populares]] | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto) |
-| `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
-| `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
-| `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
-| `GET` | `/productos?buscar=termino` | [[Búsqueda de Productos]] | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
-| `GET` | `/favoritos` | [[Favoritos]] | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
-| `POST` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
-| `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
-| `GET` | `/carrito` | [[Carrito de Compras]] | [CarritoResumenDto](DTOs#carritoresumendto) |
-| `POST` | `/carrito/items` | [[Carrito de Compras]] | No aplica |
-| `PATCH` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No aplica |
-| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No aplica |
+| Método | Endpoint | Funcionalidad | DTO de entrada | DTO de salida |
+|---|---|---|---|---|
+| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | No requiere | [ProductoOfertaDto[]](DTOs#productoofertadto) |
+| `GET` | `/productos/mas-vendidos` | [[Productos más Populares]] | No requiere | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto) |
+| `GET` | `/productos/nuevos` | [[Novedades o Nuevos Productos]] | No requiere | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
+| `GET` | `/productos` | [[Búsqueda de Productos]] | No requiere | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
+| `GET` | `/emprendedores` | [[Nuestros Emprendedores]] | No requiere | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
+| `GET` | `/articulos` | [[Artículos de nuestro Blog]] | No requiere | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
+| `GET` | `/favoritos` | [[Favoritos]] | No requiere | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
+| `POST` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No definido |
+| `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No requiere |
+| `GET` | `/carrito` | [[Carrito de Compras]] | No requiere | [CarritoResumenDto](DTOs#carritoresumendto) |
+| `POST` | `/carrito/items` | [[Carrito de Compras]] | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto) | No definido |
+| `PATCH` | `/carrito/items/:productoId` | [[Carrito de Compras]] | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido |
+| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No requiere | No requiere |
 
 ---
 
@@ -52,7 +54,7 @@ No requiere body de entrada.
 
 ---
 
-## `GET /productos/mas-vendidos?cantidad=5`
+## `GET /productos/mas-vendidos`
 
 Obtiene una cantidad determinada de los productos más vendidos de EcoTienda.
 
@@ -82,7 +84,7 @@ GET /productos/mas-vendidos?cantidad=5
 
 ---
 
-## `GET /productos/nuevosProductos`
+## `GET /productos/nuevos`
 
 Obtiene los productos recientemente incorporados al catálogo de EcoTienda.
 
@@ -104,9 +106,39 @@ No requiere body de entrada.
 
 ---
 
+## `GET /productos`
+
+Obtiene productos del catálogo que coinciden con un término de búsqueda.
+
+### Query Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `buscar` | string | Sí | Texto utilizado para buscar productos dentro del catálogo |
+
+### Ejemplo
+
+```http
+GET /productos?buscar=bolsa
+```
+
+### Funcionalidad asociada
+
+[[Búsqueda de Productos]]
+
+### DTO de salida
+
+[ProductoBusquedaDto[]](DTOs#productobusquedadto)
+
+### Respuesta esperada
+
+`200 OK`
+
+---
+
 # Emprendedores
 
-## `GET /emprendedores?cantidad=4`
+## `GET /emprendedores`
 
 Obtiene una selección de emprendedores registrados en EcoTienda.
 
@@ -138,7 +170,7 @@ GET /emprendedores?cantidad=4
 
 # Artículos
 
-## `GET /articulos?cantidad=3`
+## `GET /articulos`
 
 Obtiene una selección de artículos publicados en el blog de EcoTienda.
 
@@ -168,118 +200,19 @@ GET /articulos?cantidad=3
 
 ---
 
-# Respuestas HTTP
-
-Los endpoints definidos para la página de inicio utilizan inicialmente el método HTTP `GET`, ya que corresponden a operaciones de consulta.
-
-Una solicitud procesada correctamente devolverá:
-
-```text
-200 OK
-```
-
-Cuando una consulta no encuentre elementos, podrá devolver una lista vacía:
-
-```json
-[]
-```
-
-Esto indica que la solicitud fue procesada correctamente, pero no existen elementos que cumplan con los criterios solicitados.
-
----
-
-# Relación entre Endpoints y Backend
-
-Los endpoints serán implementados mediante Controllers de NestJS.
-
-Conceptualmente:
-
-```text
-Frontend / Mobile
-        |
-        | HTTP Request
-        v
-     Endpoint
-        |
-        v
-    Controller
-        |
-        v
-      Service
-        |
-        v
-DTO de salida
-```
-
-Por ejemplo:
-
-```text
-GET /productos/mas-vendidos?cantidad=5
-                |
-                v
-       ProductosController
-                |
-                v
-        ProductosService
-                |
-                v
-   obtenerProductosMasVendidos()
-                |
-                v
-     ProductoMasVendidoDto[]
-```
-
----
-
-# Resumen
-
-Actualmente se han identificado los siguientes endpoints para soportar la página de inicio de EcoTienda:
-
-```text
-GET /productos/ofertas
-
-GET /productos/mas-vendidos?cantidad=5
-
-GET /productos/nuevosProductos
-
-GET /emprendedores?cantidad=4
-
-GET /articulos?cantidad=3
-```
-
-Los contratos de salida asociados se encuentran centralizados en la página [[DTOs]]:
-
-- [ProductoOfertaDto](DTOs#productoofertadto)
-- [ProductoMasVendidoDto](DTOs#productomasvendidodto)
-- [ProductoResumenNuevosDto](DTOs#productoresumennuevosdto)
-- [EmprendedorResumenDto](DTOs#emprendedorresumendto)
-- [ArticuloResumenDto](DTOs#articuloresumendto)
-
-Estos contratos serán documentados posteriormente mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones del producto y los siguientes hitos.
-
-## `GET /productos?buscar=termino`
-
-Obtiene productos del catálogo que coinciden con un término de búsqueda.
-
-### Query Parameter
-
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `buscar` | string | Sí | Texto utilizado para buscar productos dentro del catálogo |
-
-### Ejemplo
-
-```http
-GET /productos?buscar=bolsa
 # Favoritos
 
 ## `GET /favoritos`
 
-Obtiene los productos favoritos asociados al usuario.
+Obtiene los productos guardados como favoritos por el comprador.
 
 ### Funcionalidad asociada
 
 [[Favoritos]]
+
+### Datos de entrada
+
+No requiere body de entrada.
 
 ### DTO de salida
 
@@ -293,13 +226,19 @@ Obtiene los productos favoritos asociados al usuario.
 
 ## `POST /favoritos/:productoId`
 
-Agrega un producto a la lista de favoritos del usuario.
+Agrega un producto a la lista de favoritos.
 
 ### Path Parameter
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
 | `productoId` | number | Sí | Identificador del producto que se desea agregar |
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+El producto se identifica mediante el parámetro `productoId` incluido en la ruta.
 
 ### Funcionalidad asociada
 
@@ -313,7 +252,7 @@ Agrega un producto a la lista de favoritos del usuario.
 
 ## `DELETE /favoritos/:productoId`
 
-Elimina un producto de la lista de favoritos del usuario.
+Elimina un producto de la lista de favoritos.
 
 ### Path Parameter
 
@@ -328,15 +267,22 @@ Elimina un producto de la lista de favoritos del usuario.
 ### Respuesta esperada
 
 `204 No Content`
+
+---
+
 # Carrito
 
 ## `GET /carrito`
 
-Obtiene el carrito de compras asociado al usuario.
+Obtiene el estado actual del carrito de compras asociado al comprador o a su sesión.
 
 ### Funcionalidad asociada
 
 [[Carrito de Compras]]
+
+### Datos de entrada
+
+No requiere body de entrada.
 
 ### DTO de salida
 
@@ -374,7 +320,7 @@ Actualiza la cantidad de un producto existente en el carrito.
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea actualizar |
+| `productoId` | number | Sí | Identificador del producto cuya cantidad se desea actualizar |
 
 ### DTO de entrada
 
@@ -392,7 +338,7 @@ Actualiza la cantidad de un producto existente en el carrito.
 
 ## `DELETE /carrito/items/:productoId`
 
-Elimina un producto del carrito.
+Elimina un producto del carrito de compras.
 
 ### Path Parameter
 
@@ -407,3 +353,113 @@ Elimina un producto del carrito.
 ### Respuesta esperada
 
 `204 No Content`
+
+---
+
+# Respuestas HTTP
+
+Los endpoints de consulta utilizan principalmente el método HTTP `GET`.
+
+Una solicitud de consulta procesada correctamente devolverá normalmente:
+
+```text
+200 OK
+```
+
+Cuando una consulta de listado no encuentre elementos, podrá devolver una lista vacía:
+
+```json
+[]
+```
+
+Esto indica que la solicitud fue procesada correctamente, pero no existen elementos que cumplan con los criterios solicitados.
+
+Las operaciones de creación podrán utilizar:
+
+```text
+201 Created
+```
+
+Las operaciones de eliminación que no necesiten retornar contenido podrán utilizar:
+
+```text
+204 No Content
+```
+
+Los códigos de error específicos serán definidos posteriormente junto con las reglas de negocio y la implementación de los servicios.
+
+---
+
+# Relación entre Endpoints y Backend
+
+Los endpoints serán implementados mediante Controllers de NestJS.
+
+Conceptualmente:
+
+```text
+Frontend / Mobile
+        |
+        | HTTP Request
+        v
+     Endpoint
+        |
+        v
+    Controller
+        |
+        v
+      Service
+        |
+        v
+ DTO de salida
+```
+
+Por ejemplo:
+
+```text
+GET /productos/mas-vendidos?cantidad=5
+                |
+                v
+       ProductosController
+                |
+                v
+        ProductosService
+                |
+                v
+   obtenerProductosMasVendidos()
+                |
+                v
+     ProductoMasVendidoDto[]
+```
+
+En operaciones que reciben información desde Frontend o Mobile, el flujo incorpora además un DTO de entrada:
+
+```text
+Frontend / Mobile
+        |
+        | HTTP Request
+        v
+ DTO de entrada
+        |
+        v
+    Controller
+        |
+        v
+      Service
+```
+
+---
+
+# Resumen
+
+Actualmente se han identificado endpoints para las siguientes áreas:
+
+- Productos.
+- Búsqueda de productos.
+- Emprendedores.
+- Artículos.
+- Favoritos.
+- Carrito de compras.
+
+Los contratos de entrada y salida asociados se encuentran centralizados en [[DTOs]].
+
+Estos contratos serán documentados mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones funcionales del producto y los siguientes hitos.
