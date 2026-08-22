@@ -497,3 +497,63 @@ export class AgregarProductoCarritoDto {
   productoId: number;
   cantidad: number;
 }
+### ActualizarCantidadCarritoDto
+
+DTO de entrada utilizado para modificar la cantidad de un producto existente en el carrito.
+
+#### Utilizado por
+
+`PATCH /carrito/items/:productoId`
+
+Página relacionada:
+
+[[Carrito de Compras]]
+
+#### Tipo
+
+DTO de entrada.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `cantidad` | number | Sí | Nueva cantidad de unidades del producto |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class ActualizarCantidadCarritoDto {
+  cantidad: number;
+}
+### CarritoResumenDto
+
+DTO de salida utilizado para representar el estado actual del carrito de compras de un usuario.
+
+#### Utilizado por
+
+`GET /carrito`
+
+Página relacionada:
+
+[[Carrito de Compras]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `items` | CarritoItemDto[] | Sí | Productos incorporados al carrito |
+| `cantidadItems` | number | Sí | Cantidad total de elementos del carrito |
+| `total` | number | Sí | Valor total calculado del carrito |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class CarritoResumenDto {
+  items: CarritoItemDto[];
+  cantidadItems: number;
+  total: number;
+}
