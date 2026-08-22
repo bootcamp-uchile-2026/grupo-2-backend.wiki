@@ -353,3 +353,78 @@ Ejemplo:
   }
 ]
 ```
+### ProductoBusquedaDto
+
+DTO de salida utilizado para representar los productos que coinciden con un término de búsqueda dentro del catálogo de EcoTienda.
+
+#### Utilizado por
+
+`GET /productos?buscar=termino`
+
+Página relacionada:
+
+[[Búsqueda de Productos]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `marca` | string | Sí | Marca del producto |
+| `nombreProducto` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | Sí | URL de la imagen del producto |
+| `disponible` | boolean | Sí | Indica si el producto se encuentra disponible para su visualización o compra |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoBusquedaDto {
+  id: number;
+  marca: string;
+  nombreProducto: string;
+  precio: number;
+  imagenUrl: string;
+  disponible: boolean;
+}
+```
+
+#### Ejemplo
+
+```json
+{
+  "id": 25,
+  "marca": "EcoHome",
+  "nombreProducto": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg",
+  "disponible": true
+}
+```
+
+#### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoBusquedaDto[]
+```
+
+Ejemplo:
+
+```json
+[
+  {
+    "id": 25,
+    "marca": "EcoHome",
+    "nombreProducto": "Bolsa Reutilizable de Algodón",
+    "precio": 5990,
+    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg",
+    "disponible": true
+  }
+]
+```
