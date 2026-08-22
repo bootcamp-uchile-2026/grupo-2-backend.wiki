@@ -102,25 +102,22 @@ La administración del carrito deberá considerar inicialmente las siguientes re
 
 ---
 
-## Flujo General
+## Relación con el Header
 
 ```text
-Comprador
-    |
-    v
+Header
+   |
+   v
 Carrito de Compras
-    |
-    +---- GET /carrito
-    |
-    +---- POST /carrito/items
-    |
-    +---- PATCH /carrito/items/:productoId
-    |
-    +---- DELETE /carrito/items/:productoId
-    |
-    v
+   |
+   +---- GET /carrito
+   |
+   +---- POST /carrito/items
+   |
+   +---- PATCH /carrito/items/:productoId
+   |
+   +---- DELETE /carrito/items/:productoId
+   |
+   v
 Backend
-    |
-    v
-Estado actualizado del carrito
 ```
