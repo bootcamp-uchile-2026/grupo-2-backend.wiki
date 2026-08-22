@@ -12,21 +12,22 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 
 ## Catálogo de Endpoints
 
-| Método | Endpoint | Funcionalidad | DTO de entrada | DTO de salida |
-|---|---|---|---|---|
-| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | No requiere | [ProductoOfertaDto[]](DTOs#productoofertadto) |
-| `GET` | `/productos/mas-vendidos` | [[Productos más Populares]] | No requiere | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto) |
-| `GET` | `/productos/nuevos` | [[Novedades o Nuevos Productos]] | No requiere | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
-| `GET` | `/productos` | [[Búsqueda de Productos]] | No requiere | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
-| `GET` | `/emprendedores` | [[Nuestros Emprendedores]] | No requiere | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
-| `GET` | `/articulos` | [[Artículos de nuestro Blog]] | No requiere | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
-| `GET` | `/favoritos` | [[Favoritos]] | No requiere | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
-| `POST` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No definido |
-| `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No requiere |
-| `GET` | `/carrito` | [[Carrito de Compras]] | No requiere | [CarritoResumenDto](DTOs#carritoresumendto) |
-| `POST` | `/carrito/items` | [[Carrito de Compras]] | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto) | No definido |
-| `PATCH` | `/carrito/items/:productoId` | [[Carrito de Compras]] | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido |
-| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No requiere | No requiere |
+| Método   | Endpoint                     | Funcionalidad                    | DTO de entrada                                                    | DTO de salida                                                 |
+| -------- | ---------------------------- | -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET`    | `/productos/ofertas`         | [[Carrusel de Ofertas]]          | No requiere                                                       | [ProductoOfertaDto[]](DTOs#productoofertadto)                 |
+| `GET`    | `/productos/mas-vendidos`    | [[Productos más Populares]]      | No requiere                                                       | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto)         |
+| `GET`    | `/productos/nuevos`          | [[Novedades o Nuevos Productos]] | No requiere                                                       | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto)   |
+| `GET`    | `/productos`                 | [[Búsqueda de Productos]]        | No requiere                                                       | [ProductoBusquedaDto[]](DTOs#productobusquedadto)             |
+| `GET`    | `/productos/:productoId`     | [[Detalle de Producto]]          | No requiere                                                       | [ProductoDetalleDto](DTOs#productodetalledto)                 |
+| `GET`    | `/emprendedores`             | [[Nuestros Emprendedores]]       | No requiere                                                       | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto)         |
+| `GET`    | `/articulos`                 | [[Artículos de nuestro Blog]]    | No requiere                                                       | [ArticuloResumenDto[]](DTOs#articuloresumendto)               |
+| `GET`    | `/favoritos`                 | [[Favoritos]]                    | No requiere                                                       | [ProductoFavoritoDto[]](DTOs#productofavoritodto)             |
+| `POST`   | `/favoritos/:productoId`     | [[Favoritos]]                    | No requiere                                                       | No definido                                                   |
+| `DELETE` | `/favoritos/:productoId`     | [[Favoritos]]                    | No requiere                                                       | No requiere                                                   |
+| `GET`    | `/carrito`                   | [[Carrito de Compras]]           | No requiere                                                       | [CarritoResumenDto](DTOs#carritoresumendto)                   |
+| `POST`   | `/carrito/items`             | [[Carrito de Compras]]           | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto)       | No definido                                                   |
+| `PATCH`  | `/carrito/items/:productoId` | [[Carrito de Compras]]           | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido                                                   |
+| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]]           | No requiere                                                       | No requiere                                                   |
 
 ---
 
@@ -60,9 +61,9 @@ Obtiene una cantidad determinada de los productos más vendidos de EcoTienda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | Sí | Cantidad de productos más vendidos que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                             |
+| ---------- | ------ | --------- | ------------------------------------------------------- |
+| `cantidad` | number | Sí        | Cantidad de productos más vendidos que se desea obtener |
 
 ### Ejemplo
 
@@ -112,9 +113,9 @@ Obtiene productos del catálogo que coinciden con un término de búsqueda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `buscar` | string | Sí | Texto utilizado para buscar productos dentro del catálogo |
+| Parámetro | Tipo   | Requerido | Descripción                                               |
+| --------- | ------ | --------- | --------------------------------------------------------- |
+| `buscar`  | string | Sí        | Texto utilizado para buscar productos dentro del catálogo |
 
 ### Ejemplo
 
@@ -136,6 +137,44 @@ GET /productos?buscar=bolsa
 
 ---
 
+## `GET /productos/:productoId`
+
+Obtiene la información detallada de un producto específico.
+
+### Path Parameter
+
+| Parámetro    | Tipo   | Requerido | Descripción                                      |
+| ------------ | ------ | --------- | ------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto que se desea consultar |
+
+### Ejemplo
+
+```http
+GET /productos/25
+```
+
+### Funcionalidad asociada
+
+[[Detalle de Producto]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+El producto se identifica mediante el parámetro `productoId` incluido en la ruta.
+
+### DTO de salida
+
+[ProductoDetalleDto](DTOs#productodetalledto)
+
+### Respuesta esperada
+
+`200 OK`
+
+> **Pendiente de definición:** establecer los códigos de error correspondientes cuando el producto solicitado no exista o no pueda ser mostrado públicamente.
+
+---
+
 # Emprendedores
 
 ## `GET /emprendedores`
@@ -144,9 +183,9 @@ Obtiene una selección de emprendedores registrados en EcoTienda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de emprendedores que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                           |
+| ---------- | ------ | --------- | ----------------------------------------------------- |
+| `cantidad` | number | No        | Cantidad máxima de emprendedores que se desea obtener |
 
 ### Ejemplo
 
@@ -176,9 +215,9 @@ Obtiene una selección de artículos publicados en el blog de EcoTienda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de artículos que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                       |
+| ---------- | ------ | --------- | ------------------------------------------------- |
+| `cantidad` | number | No        | Cantidad máxima de artículos que se desea obtener |
 
 ### Ejemplo
 
@@ -230,9 +269,9 @@ Agrega un producto a la lista de favoritos.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea agregar |
+| Parámetro    | Tipo   | Requerido | Descripción                                     |
+| ------------ | ------ | --------- | ----------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto que se desea agregar |
 
 ### Datos de entrada
 
@@ -256,9 +295,9 @@ Elimina un producto de la lista de favoritos.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+| Parámetro    | Tipo   | Requerido | Descripción                                      |
+| ------------ | ------ | --------- | ------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto que se desea eliminar |
 
 ### Funcionalidad asociada
 
@@ -318,9 +357,9 @@ Actualiza la cantidad de un producto existente en el carrito.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto cuya cantidad se desea actualizar |
+| Parámetro    | Tipo   | Requerido | Descripción                                                  |
+| ------------ | ------ | --------- | ------------------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto cuya cantidad se desea actualizar |
 
 ### DTO de entrada
 
@@ -342,9 +381,9 @@ Elimina un producto del carrito de compras.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+| Parámetro    | Tipo   | Requerido | Descripción                                      |
+| ------------ | ------ | --------- | ------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto que se desea eliminar |
 
 ### Funcionalidad asociada
 
@@ -431,6 +470,24 @@ GET /productos/mas-vendidos?cantidad=5
      ProductoMasVendidoDto[]
 ```
 
+Para consultar un producto específico:
+
+```text
+GET /productos/25
+        |
+        v
+ProductosController
+        |
+        v
+ ProductosService
+        |
+        v
+ obtenerProductoPorId()
+        |
+        v
+ ProductoDetalleDto
+```
+
 En operaciones que reciben información desde Frontend o Mobile, el flujo incorpora además un DTO de entrada:
 
 ```text
@@ -455,11 +512,14 @@ Actualmente se han identificado endpoints para las siguientes áreas:
 
 - Productos.
 - Búsqueda de productos.
+- Detalle de producto.
 - Emprendedores.
 - Artículos.
 - Favoritos.
 - Carrito de compras.
 
 Los contratos de entrada y salida asociados se encuentran centralizados en [[DTOs]].
+
+Por ahora, las funcionalidades [[Huella Verde del Producto]], [[Valoraciones de Producto]] y [[Productos Relacionados]] permanecen identificadas funcionalmente, pero sus endpoints y DTO específicos se mantienen pendientes de definición.
 
 Estos contratos serán documentados mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones funcionales del producto y los siguientes hitos.
