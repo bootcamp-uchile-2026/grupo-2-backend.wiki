@@ -24,6 +24,7 @@ El Backend deberá:
 - Evitar relaciones duplicadas entre un usuario y un mismo producto.
 - Verificar que el producto exista antes de agregarlo.
 - Mantener la relación entre el usuario y sus productos favoritos.
+- Entregar la información necesaria para representar los productos guardados.
 
 ---
 
@@ -33,11 +34,11 @@ La funcionalidad utilizará inicialmente las siguientes operaciones:
 
 ### Consultar Favoritos
 
-`GET /favoritos`
+**Endpoint asociado:**
+
+[GET /favoritos](Endpoints#get-favoritos)
 
 Permite obtener los productos favoritos asociados al usuario.
-
-Ver definición completa en [[Endpoints]].
 
 **DTO de salida:**
 
@@ -47,21 +48,35 @@ Ver definición completa en [[Endpoints]].
 
 ### Agregar Producto a Favoritos
 
-`POST /favoritos/:productoId`
+**Endpoint asociado:**
+
+[POST /favoritos/:productoId](Endpoints#post-favoritosproductoid)
 
 Permite asociar un producto a la lista de favoritos del usuario.
 
-Ver definición completa en [[Endpoints]].
+El producto se identifica mediante el parámetro `productoId` incluido en la ruta.
+
+No requiere DTO de entrada.
 
 ---
 
 ### Eliminar Producto de Favoritos
 
-`DELETE /favoritos/:productoId`
+**Endpoint asociado:**
+
+[DELETE /favoritos/:productoId](Endpoints#delete-favoritosproductoid)
 
 Permite eliminar un producto de la lista de favoritos del usuario.
 
-Ver definición completa en [[Endpoints]].
+El producto se identifica mediante el parámetro `productoId` incluido en la ruta.
+
+No requiere DTO de entrada.
+
+---
+
+La definición completa de los métodos HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
+
+La estructura de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
@@ -74,7 +89,7 @@ La gestión de favoritos deberá considerar inicialmente las siguientes reglas:
 - Un usuario solo podrá administrar sus propios favoritos.
 - La eliminación de un favorito no deberá eliminar el producto del catálogo.
 
-> **Pendiente de definición:** determinar cómo se identificará al usuario autenticado en esta etapa del proyecto.
+> **Pendiente de definición:** establecer el mecanismo mediante el cual el Backend identificará al usuario autenticado que realiza las operaciones sobre favoritos.
 
 ---
 
@@ -86,11 +101,12 @@ Header
    v
 Favoritos
    |
-   +---- Consultar favoritos
+   +---- GET /favoritos
    |
-   +---- Agregar producto
+   +---- POST /favoritos/:productoId
    |
-   +---- Eliminar producto
+   +---- DELETE /favoritos/:productoId
    |
    v
 Backend
+```
