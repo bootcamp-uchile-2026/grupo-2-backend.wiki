@@ -1,120 +1,70 @@
 # Artículos de nuestro Blog
 
-Esta funcionalidad permite obtener una selección de artículos publicados en el blog de EcoTienda para mostrarlos en la página de inicio.
+La funcionalidad **Artículos de nuestro Blog** permite presentar en la página de inicio una selección de contenidos publicados en el blog de EcoTienda.
 
-El Backend será responsable de entregar la información resumida de los artículos. La representación visual mediante tarjetas corresponde a Frontend y Mobile.
-
----
-
-### `GET /articulos?cantidad=3`
-
-Obtiene una lista de artículos publicados en el blog de EcoTienda.
-
-#### Parámetro Query
-
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de artículos que se desea obtener. |
-
-#### Ejemplo de solicitud
-
-```http
-GET /articulos?cantidad=3
-```
-
-#### Propósito
-
-Permitir que Frontend y Mobile obtengan una selección de artículos para representar la sección **Artículos de nuestro Blog** de la página de inicio.
-
-#### Datos de entrada
-
-No requiere body de entrada.
-
-Puede recibir el parámetro de consulta opcional:
-
-```text
-cantidad
-```
-
-#### Respuesta exitosa
-
-`200 OK`
-
-#### Respuesta
-
-```json
-[
-  {
-    "id": 15,
-    "titulo": "Cómo reducir residuos en el hogar",
-    "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
-    "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
-    "slug": "como-reducir-residuos-en-el-hogar"
-  },
-  {
-    "id": 16,
-    "titulo": "Beneficios de comprar productos locales",
-    "resumen": "Conoce el impacto positivo de apoyar a productores y emprendedores locales.",
-    "imagenUrl": "https://ejemplo.cl/imagenes/articulo-local.jpg",
-    "slug": "beneficios-productos-locales"
-  }
-]
-```
-
-#### DTO de salida
-
-`ArticuloResumenDto[]`
-
-Ver definición completa en [[DTOs#ArticuloResumenDto|DTOs - ArticuloResumenDto]]
+Desde la perspectiva Backend, esta funcionalidad consiste en proporcionar información resumida de los artículos que podrán ser mostrados por Frontend y Mobile.
 
 ---
 
-## Reglas Iniciales
+## Objetivo
+
+Proporcionar a las aplicaciones cliente una selección de artículos publicados para representar la sección **Artículos de nuestro Blog** de la página de inicio.
+
+---
+
+## Responsabilidad Backend
 
 El Backend deberá:
 
-- Obtener artículos publicados.
-- Entregar únicamente información necesaria para la vista resumida.
-- Permitir limitar la cantidad de artículos solicitados.
-- Entregar un identificador o referencia que permita acceder posteriormente al artículo completo.
-
-> **Pendiente de definición:** se deberá establecer el criterio de selección de los artículos mostrados en la página de inicio, por ejemplo, más recientes, destacados o seleccionados editorialmente.
+- Consultar los artículos publicados.
+- Excluir artículos que no se encuentren disponibles públicamente.
+- Aplicar el criterio de selección y orden definido por el negocio.
+- Limitar la cantidad de resultados cuando corresponda.
+- Proporcionar una referencia que permita acceder posteriormente al artículo completo.
 
 ---
 
-## Relación Backend
+## Contrato de API
+
+**Endpoint asociado:**
+
+[`GET /articulos?cantidad=3`](Endpoints#get-articuloscantidad3)
+
+**DTO de salida:**
+
+[ArticuloResumenDto[]](DTOs#articuloresumendto)
+
+La definición del parámetro `cantidad` y del contrato HTTP se encuentra centralizada en [[Endpoints]].
+
+La estructura de los datos resumidos de cada artículo se encuentra centralizada en [[DTOs]].
+
+---
+
+## Reglas de Negocio
+
+Los artículos mostrados deberán encontrarse publicados y disponibles para consulta.
+
+> **Pendiente de definición:** establecer el criterio utilizado para seleccionar los artículos de la página de inicio.
+
+Por ejemplo:
+
+- Artículos más recientes.
+- Artículos destacados.
+- Selección editorial.
+- Combinación de fecha y prioridad.
+
+---
+
+## Relación con la Página de Inicio
 
 ```text
-GET /articulos?cantidad=3
-           |
-           v
-ArticulosController
-           |
-           v
-ArticulosService
-           |
-           v
-obtenerArticulos()
-           |
-           v
-ArticuloResumenDto[]
-```
-
----
-
-## Responsabilidades
-
-### Frontend / Mobile
-
-- Mostrar imagen del artículo.
-- Mostrar título y resumen.
-- Construir las tarjetas de la sección.
-- Mostrar la opción "Leer más".
-- Navegar al detalle del artículo.
-
-### Backend
-
-- Consultar los artículos publicados.
-- Aplicar el criterio de selección correspondiente.
-- Limitar la cantidad de resultados cuando se indique.
-- Entregar la información mediante `ArticuloResumenDto`.
+Página de Inicio
+      |
+      v
+Artículos de nuestro Blog
+      |
+      v
+Consulta al Backend
+      |
+      v
+Selección de artículos publicados
