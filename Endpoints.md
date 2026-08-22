@@ -248,3 +248,18 @@ Los contratos de salida asociados se encuentran centralizados en la página [[DT
 - [ArticuloResumenDto](DTOs#articuloresumendto)
 
 Estos contratos serán documentados posteriormente mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones del producto y los siguientes hitos.
+
+## `GET /productos?buscar=termino`
+
+Obtiene productos del catálogo que coinciden con un término de búsqueda.
+
+### Query Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `buscar` | string | Sí | Texto utilizado para buscar productos dentro del catálogo |
+
+### Ejemplo
+
+```http
+GET /productos?buscar=bolsa
