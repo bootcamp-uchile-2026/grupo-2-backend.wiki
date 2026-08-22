@@ -324,3 +324,82 @@ Elimina un producto de la lista de favoritos del usuario.
 ### Respuesta esperada
 
 `204 No Content`
+# Carrito
+
+## `GET /carrito`
+
+Obtiene el carrito de compras asociado al usuario.
+
+### Funcionalidad asociada
+
+[[Carrito de Compras]]
+
+### DTO de salida
+
+[CarritoResumenDto](DTOs#carritoresumendto)
+
+### Respuesta esperada
+
+`200 OK`
+
+---
+
+## `POST /carrito/items`
+
+Agrega un producto al carrito de compras.
+
+### DTO de entrada
+
+[AgregarProductoCarritoDto](DTOs#agregarproductocarritodto)
+
+### Funcionalidad asociada
+
+[[Carrito de Compras]]
+
+### Respuesta esperada
+
+`201 Created`
+
+---
+
+## `PATCH /carrito/items/:productoId`
+
+Actualiza la cantidad de un producto existente en el carrito.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador del producto que se desea actualizar |
+
+### DTO de entrada
+
+[ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto)
+
+### Funcionalidad asociada
+
+[[Carrito de Compras]]
+
+### Respuesta esperada
+
+`200 OK`
+
+---
+
+## `DELETE /carrito/items/:productoId`
+
+Elimina un producto del carrito.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+
+### Funcionalidad asociada
+
+[[Carrito de Compras]]
+
+### Respuesta esperada
+
+`204 No Content`
