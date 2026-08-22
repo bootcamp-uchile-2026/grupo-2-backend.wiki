@@ -1,38 +1,62 @@
-### `GET /productos/nuevosProductos`
+# Novedades o Nuevos Productos
 
-Obtiene una lista de productos incorporados recientemente al catálogo de EcoTienda.
+La funcionalidad **Novedades o Nuevos Productos** permite mostrar en la página de inicio productos incorporados recientemente al catálogo de EcoTienda.
 
-#### Datos de entrada
+Desde la perspectiva Backend, esta funcionalidad consiste en identificar y proporcionar los productos que cumplen el criterio definido para ser considerados nuevos.
 
-No requiere body de entrada.
+---
 
-#### Respuesta exitosa
+## Objetivo
 
-`200 OK`
+Proporcionar a Frontend y Mobile una selección de productos recientemente incorporados al catálogo.
 
-#### Respuesta
+---
 
-```json
-[
-  {
-    "id": 103,
-    "nombre": "Leche Entera 1 Litro",
-    "precio": 1290,
-    "precioOferta": null,
-    "imagenUrl": "https://ejemplo.cl/imagenes/leche.jpg"
-  },
-  {
-    "id": 104,
-    "nombre": "Pan Hallulla (Kg)",
-    "precio": 1890,
-    "precioOferta": 1590,
-    "imagenUrl": "https://ejemplo.cl/imagenes/pan.jpg"
-  }
-]
-```
+## Responsabilidad Backend
 
-#### DTO de salida
+El Backend deberá:
 
-`ProductoResumenNuevosDto[]`
+- Consultar los productos disponibles.
+- Identificar los productos incorporados recientemente.
+- Ordenar los resultados según su fecha de incorporación.
+- Proporcionar la información requerida por las aplicaciones cliente.
 
-Ver definición completa en [[DTOs#ProductoResumenNuevosDto|DTOs - ProductoResumenNuevosDto]]
+---
+
+## Contrato de API
+
+**Endpoint asociado:**
+
+[`GET /productos/nuevosProductos`](Endpoints#get-productosnuevosproductos)
+
+**DTO de salida:**
+
+[ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto)
+
+La definición completa de la interfaz HTTP se encuentra en [[Endpoints]].
+
+La estructura de los datos devueltos se encuentra en [[DTOs]].
+
+---
+
+## Reglas de Negocio
+
+Los productos deberán cumplir el criterio establecido por EcoTienda para ser considerados nuevos.
+
+> **Pendiente de definición:** determinar si un producto será considerado nuevo según su fecha de incorporación, durante un período determinado o mediante una cantidad fija de los últimos productos registrados.
+
+---
+
+## Relación con la Página de Inicio
+
+```text
+Página de Inicio
+      |
+      v
+Novedades
+      |
+      v
+Consulta al Backend
+      |
+      v
+Productos recientemente incorporados
