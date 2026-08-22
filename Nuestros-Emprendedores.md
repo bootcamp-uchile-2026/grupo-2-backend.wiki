@@ -22,6 +22,7 @@ El Backend deberá:
 - Seleccionar únicamente información destinada a exposición pública.
 - Aplicar el criterio de selección y orden definido por el negocio.
 - Limitar la cantidad de resultados cuando corresponda.
+- Entregar la información necesaria para representar cada emprendedor.
 - Proporcionar los resultados a las aplicaciones cliente.
 
 ---
@@ -30,13 +31,17 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /emprendedores?cantidad=4`](Endpoints#get-emprendedorescantidad4)
+[GET /emprendedores](Endpoints#get-emprendedores)
+
+**Query Parameter asociado:**
+
+`cantidad`
 
 **DTO de salida:**
 
 [EmprendedorResumenDto[]](DTOs#emprendedorresumendto)
 
-La definición del parámetro `cantidad` y del contrato HTTP se encuentra centralizada en [[Endpoints]].
+La definición del parámetro `cantidad`, método HTTP, ruta y respuesta se encuentra centralizada en [[Endpoints]].
 
 La estructura de los datos públicos del emprendedor se encuentra centralizada en [[DTOs]].
 
@@ -45,6 +50,8 @@ La estructura de los datos públicos del emprendedor se encuentra centralizada e
 ## Reglas de Negocio
 
 La información mostrada deberá corresponder únicamente a emprendedores habilitados para aparecer públicamente en EcoTienda.
+
+La cantidad máxima de emprendedores devueltos podrá ser determinada mediante el parámetro `cantidad`.
 
 > **Pendiente de definición:** establecer el criterio utilizado para seleccionar y ordenar a los emprendedores mostrados en la página de inicio.
 
@@ -66,7 +73,11 @@ Página de Inicio
 Nuestros Emprendedores
       |
       v
-Consulta al Backend
+GET /emprendedores
       |
       v
-Selección de emprendedores
+Backend
+      |
+      v
+EmprendedorResumenDto[]
+```
