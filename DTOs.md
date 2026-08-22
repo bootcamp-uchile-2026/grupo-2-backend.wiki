@@ -66,7 +66,6 @@ El endpoint devuelve una lista:
 ProductoResumenNuevosDto[]
 ```
 
-```
 ---
 ### ProductoFavoritoDto
 
