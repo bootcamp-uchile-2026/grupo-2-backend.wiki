@@ -28,19 +28,19 @@ El Backend deberá:
 
 ## Contrato de API
 
-> **Pendiente de incorporación en [[Endpoints]]:** definir formalmente el endpoint correspondiente al detalle de producto.
+**Endpoint asociado:**
 
-Inicialmente se propone la siguiente operación:
+[GET /productos/:productoId](Endpoints#get-productosproductoid)
 
-`GET /productos/:productoId`
+El producto se identifica mediante el parámetro `productoId` incluido en la ruta.
 
-El producto será identificado mediante el parámetro `productoId` incluido en la ruta.
+**DTO de salida:**
 
-> **Pendiente de incorporación en [[DTOs]]:** definir un DTO de salida simple para representar el detalle del producto.
+[ProductoDetalleDto](DTOs#productodetalledto)
 
-La definición definitiva del método HTTP, parámetros y respuestas deberá mantenerse centralizada en [[Endpoints]].
+La definición completa del método HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
 
-La estructura definitiva de los datos de salida deberá mantenerse centralizada en [[DTOs]].
+La estructura de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
@@ -164,3 +164,15 @@ Catálogo / Inicio / Favoritos
             |
             v
      [[Carrito de Compras]]
+
+| Elemento | Estado |
+|---|---|
+| Funcionalidad identificada | Definida |
+| Consulta de producto por identificador | Definida |
+| Endpoint de detalle | Definido |
+| DTO de detalle | Definido |
+| Opciones de color y talla | Pendiente de definición |
+| Integración con carrito | Definida |
+| Huella Verde | Documentación independiente |
+| Valoraciones | Documentación independiente |
+| Productos relacionados | Documentación independiente |
