@@ -12,11 +12,11 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 
 | Método | Endpoint | Funcionalidad | DTO de salida |
 |---|---|---|---|
-| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | `ProductoOfertaDto[]` |
-| `GET` | `/productos/mas-vendidos?cantidad=5` | [[Productos más Populares]] | `ProductoMasVendidoDto[]` |
-| `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | `ProductoResumenNuevosDto[]` |
-| `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | `EmprendedorResumenDto[]` |
-| `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | `ArticuloResumenDto[]` |
+| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | [[DTOs#ProductoOfertaDto|ProductoOfertaDto[]]] |
+| `GET` | `/productos/mas-vendidos?cantidad=5` | [[Productos más Populares]] | [[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto[]]] |
+| `GET` | `/productos/nuevosProductos` | [[Novedades o Nuevos Productos]] | [[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto[]]] |
+| `GET` | `/emprendedores?cantidad=4` | [[Nuestros Emprendedores]] | [[DTOs#EmprendedorResumenDto|EmprendedorResumenDto[]]] |
+| `GET` | `/articulos?cantidad=3` | [[Artículos de nuestro Blog]] | [[DTOs#ArticuloResumenDto|ArticuloResumenDto[]]] |
 
 ---
 
@@ -26,15 +26,21 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 
 Obtiene los productos que poseen una oferta vigente.
 
-**Funcionalidad asociada:**  
+### Funcionalidad asociada
+
 [[Carrusel de Ofertas]]
 
-**DTO de salida:**  
-`ProductoOfertaDto[]`
+### Datos de entrada
 
-Ver definición en:
+No requiere body de entrada.
 
-[[DTOs#ProductoOfertaDto|DTOs - ProductoOfertaDto]]
+### DTO de salida
+
+[[DTOs#ProductoOfertaDto|ProductoOfertaDto[]]]
+
+### Respuesta esperada
+
+`200 OK`
 
 ---
 
@@ -46,17 +52,25 @@ Obtiene una cantidad determinada de los productos más vendidos de EcoTienda.
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `cantidad` | number | Sí | Cantidad de productos que se desea obtener |
+| `cantidad` | number | Sí | Cantidad de productos más vendidos que se desea obtener |
 
-**Funcionalidad asociada:**  
+### Ejemplo
+
+```http
+GET /productos/mas-vendidos?cantidad=5
+```
+
+### Funcionalidad asociada
+
 [[Productos más Populares]]
 
-**DTO de salida:**  
-`ProductoMasVendidoDto[]`
+### DTO de salida
 
-Ver definición en:
+[[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto[]]]
 
-[[DTOs#ProductoMasVendidoDto|DTOs - ProductoMasVendidoDto]]
+### Respuesta esperada
+
+`200 OK`
 
 ---
 
@@ -64,15 +78,21 @@ Ver definición en:
 
 Obtiene los productos recientemente incorporados al catálogo de EcoTienda.
 
-**Funcionalidad asociada:**  
+### Funcionalidad asociada
+
 [[Novedades o Nuevos Productos]]
 
-**DTO de salida:**  
-`ProductoResumenNuevosDto[]`
+### Datos de entrada
 
-Ver definición en:
+No requiere body de entrada.
 
-[[DTOs#ProductoResumenNuevosDto|DTOs - ProductoResumenNuevosDto]]
+### DTO de salida
+
+[[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto[]]]
+
+### Respuesta esperada
+
+`200 OK`
 
 ---
 
@@ -88,15 +108,23 @@ Obtiene una selección de emprendedores registrados en EcoTienda.
 |---|---|---|---|
 | `cantidad` | number | No | Cantidad máxima de emprendedores que se desea obtener |
 
-**Funcionalidad asociada:**  
+### Ejemplo
+
+```http
+GET /emprendedores?cantidad=4
+```
+
+### Funcionalidad asociada
+
 [[Nuestros Emprendedores]]
 
-**DTO de salida:**  
-`EmprendedorResumenDto[]`
+### DTO de salida
 
-Ver definición en:
+[[DTOs#EmprendedorResumenDto|EmprendedorResumenDto[]]]
 
-[[DTOs#EmprendedorResumenDto|DTOs - EmprendedorResumenDto]]
+### Respuesta esperada
+
+`200 OK`
 
 ---
 
@@ -112,25 +140,35 @@ Obtiene una selección de artículos publicados en el blog de EcoTienda.
 |---|---|---|---|
 | `cantidad` | number | No | Cantidad máxima de artículos que se desea obtener |
 
-**Funcionalidad asociada:**  
+### Ejemplo
+
+```http
+GET /articulos?cantidad=3
+```
+
+### Funcionalidad asociada
+
 [[Artículos de nuestro Blog]]
 
-**DTO de salida:**  
-`ArticuloResumenDto[]`
+### DTO de salida
 
-Ver definición en:
+[[DTOs#ArticuloResumenDto|ArticuloResumenDto[]]]
 
-[[DTOs#ArticuloResumenDto|DTOs - ArticuloResumenDto]]
+### Respuesta esperada
+
+`200 OK`
 
 ---
 
 # Respuestas HTTP
 
-Los endpoints de consulta definidos inicialmente utilizarán el método HTTP `GET`.
+Los endpoints definidos para la página de inicio utilizan inicialmente el método HTTP `GET`, ya que corresponden a operaciones de consulta.
 
-Una consulta procesada correctamente devolverá:
+Una solicitud procesada correctamente devolverá:
 
-`200 OK`
+```text
+200 OK
+```
 
 Cuando una consulta no encuentre elementos, podrá devolver una lista vacía:
 
@@ -138,7 +176,7 @@ Cuando una consulta no encuentre elementos, podrá devolver una lista vacía:
 []
 ```
 
-Esto indica que la solicitud fue procesada correctamente, pero no existen elementos que cumplan el criterio solicitado.
+Esto indica que la solicitud fue procesada correctamente, pero no existen elementos que cumplan con los criterios solicitados.
 
 ---
 
@@ -162,7 +200,7 @@ Frontend / Mobile
       Service
         |
         v
-DTO de respuesta
+DTO de salida
 ```
 
 Por ejemplo:
@@ -200,5 +238,13 @@ GET /emprendedores?cantidad=4
 
 GET /articulos?cantidad=3
 ```
+
+Los contratos de salida asociados se encuentran centralizados en la página [[DTOs]]:
+
+- [[DTOs#ProductoOfertaDto|ProductoOfertaDto]]
+- [[DTOs#ProductoMasVendidoDto|ProductoMasVendidoDto]]
+- [[DTOs#ProductoResumenNuevosDto|ProductoResumenNuevosDto]]
+- [[DTOs#EmprendedorResumenDto|EmprendedorResumenDto]]
+- [[DTOs#ArticuloResumenDto|ArticuloResumenDto]]
 
 Estos contratos serán documentados posteriormente mediante OpenAPI/Swagger y podrán evolucionar de acuerdo con las definiciones del producto y los siguientes hitos.
