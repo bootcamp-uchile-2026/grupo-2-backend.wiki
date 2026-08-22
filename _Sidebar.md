@@ -1,13 +1,17 @@
 # EcoTienda
 
 ## Inicio
-
 - [[Home]]
 
 ## Funcionalidades
 
-### Página de Inicio
+### Header
+- [[Búsqueda de Productos]]
+- [[Favoritos]]
+- [[Perfil de Usuario]]
+- [[Carrito de Compras]]
 
+### Página de Inicio
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
@@ -15,17 +19,14 @@
 - [[Artículos de nuestro Blog]]
 
 ## Arquitectura Backend
-
 - [[Funcionalidades Backend]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
 
 ## Contratos de API
-
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
 
 ## Desarrollo
-
 - [[Flujo de Git]]
