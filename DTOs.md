@@ -10,11 +10,11 @@ Los DTO permiten definir de forma explícita la estructura de los datos que reci
 
 ### ProductoResumenNuevosDto
 
-DTO de salida utilizado para representar productos incorporados recientemente al catálogo.
+DTO de salida utilizado para representar productos incorporados recientemente al catálogo de EcoTienda.
 
 #### Utilizado por
 
-`GET /productos/nuevosProductos`
+`GET /productos/nuevos`
 
 Página relacionada:
 
@@ -32,7 +32,7 @@ DTO de salida.
 | `nombre` | string | Sí | Nombre del producto |
 | `precio` | number | Sí | Precio normal del producto |
 | `precioOferta` | number \| null | No | Precio con descuento cuando corresponda |
-| `imagenUrl` | string | Sí | URL de la imagen del producto |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 #### Representación conceptual en TypeScript
 
@@ -44,6 +44,27 @@ export class ProductoResumenNuevosDto {
   precioOferta: number | null;
   imagenUrl: string;
 }
+```
+
+#### Ejemplo
+
+```json
+{
+  "id": 103,
+  "nombre": "Leche Entera 1 Litro",
+  "precio": 1290,
+  "precioOferta": null,
+  "imagenUrl": "https://ejemplo.cl/imagenes/leche.jpg"
+}
+```
+
+#### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoResumenNuevosDto[]
+```
 
 ```
 ---
@@ -125,7 +146,7 @@ DTO de salida utilizado para representar los productos más vendidos de EcoTiend
 
 #### Utilizado por
 
-`GET /productos/mas-vendidos?cantidad=5`
+`GET /productos/mas-vendidos`
 
 Página relacionada:
 
@@ -139,25 +160,23 @@ DTO de salida.
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
 | `marca` | string | Sí | Marca del producto |
-| `nombreProducto` | string | Sí | Nombre del producto |
-| `destacado` | boolean | Sí | Indica si el producto se encuentra destacado |
-| `precioOriginal` | number | Sí | Precio original del producto |
-| `precioDescuento` | number | Sí | Precio del producto aplicando descuento |
-| `descuentoPorcentaje` | number | Sí | Porcentaje de descuento aplicado |
-| `puntuacion` | number \| null | No | Puntuación o valoración del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `puntuacion` | number \| null | No | Puntuación o valoración promedio del producto |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 #### Representación conceptual en TypeScript
 
 ```typescript
 export class ProductoMasVendidoDto {
+  id: number;
   marca: string;
-  nombreProducto: string;
-  destacado: boolean;
-  precioOriginal: number;
-  precioDescuento: number;
-  descuentoPorcentaje: number;
+  nombre: string;
+  precio: number;
   puntuacion: number | null;
+  imagenUrl: string;
 }
 ```
 
@@ -165,23 +184,23 @@ export class ProductoMasVendidoDto {
 
 ```json
 {
+  "id": 25,
   "marca": "Totto",
-  "nombreProducto": "Maleta de Viaje Mediana Trip Negra",
-  "destacado": true,
-  "precioOriginal": 62990,
-  "precioDescuento": 28290,
-  "descuentoPorcentaje": 55,
-  "puntuacion": null
+  "nombre": "Maleta de Viaje Mediana Trip Negra",
+  "precio": 62990,
+  "puntuacion": 4.5,
+  "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
 }
 ```
 
 #### Respuesta del servicio
 
-El endpoint devuelve una lista de productos:
+El endpoint devuelve una lista:
 
 ```typescript
 ProductoMasVendidoDto[]
 ```
+---
 ### EmprendedorResumenDto
 
 DTO de salida utilizado para representar de forma resumida la información pública de un emprendedor de EcoTienda.
