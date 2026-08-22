@@ -8,7 +8,7 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 
 ---
 
-## Endpoints
+## Catálogo de Endpoints
 
 | Método | Endpoint | Funcionalidad | DTO de salida |
 |---|---|---|---|
@@ -21,6 +21,10 @@ La documentación detallada de cada operación se encuentra disponible en la pá
 | `GET` | `/favoritos` | [[Favoritos]] | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
 | `POST` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
 | `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No aplica |
+| `GET` | `/carrito` | [[Carrito de Compras]] | [CarritoResumenDto](DTOs#carritoresumendto) |
+| `POST` | `/carrito/items` | [[Carrito de Compras]] | No aplica |
+| `PATCH` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No aplica |
+| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No aplica |
 
 ---
 
