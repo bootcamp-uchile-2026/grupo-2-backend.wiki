@@ -1,25 +1,31 @@
-# Ecotienda
+# EcoTienda
 
 ## Inicio
 
 - [[Home]]
 
-## Página Inicio
+## Funcionalidades
 
-- [[Nuestros Emprendedores]]
-- [[Artículos de nuestro Blog]]
+### Página de Inicio
+
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
+- [[Nuestros Emprendedores]]
+- [[Artículos de nuestro Blog]]
 
-## Backend
+## Arquitectura Backend
 
 - [[Funcionalidades Backend]]
+- [[Módulos y Dominios]]
 - [[Servicios de la API]]
+
+## Contratos de API
+
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
+
+## Desarrollo
+
 - [[Flujo de Git]]
-
-
-
