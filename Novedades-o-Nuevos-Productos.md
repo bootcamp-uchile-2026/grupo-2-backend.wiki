@@ -35,12 +35,4 @@ No requiere body de entrada.
 
 `ProductoResumenNuevosDto[]`
 
-#### Descripción del DTO
-
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio normal del producto |
-| `precioOferta` | number \| null | No | Precio con descuento cuando corresponda |
-| `imagenUrl` | string | Sí | URL de la imagen del producto |
+Ver definición completa en [[DTOs#ProductoResumenNuevosDto|DTOs - ProductoResumenNuevosDto]]
