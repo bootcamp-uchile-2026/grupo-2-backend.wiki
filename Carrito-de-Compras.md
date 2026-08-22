@@ -1,16 +1,16 @@
 # Carrito de Compras
 
-La funcionalidad **Carrito de Compras** permite que un usuario mantenga una selección temporal de productos que desea adquirir.
+La funcionalidad **Carrito de Compras** permite que un comprador mantenga una selección temporal de productos que desea adquirir.
 
 Esta funcionalidad podrá ser utilizada desde distintas secciones de EcoTienda y tendrá acceso directo desde el Header.
 
-Desde la perspectiva Backend, consiste en mantener el carrito asociado al usuario y administrar los productos y cantidades incorporadas.
+Desde la perspectiva Backend, consiste en mantener el estado del carrito asociado al comprador o a su sesión y administrar los productos y cantidades incorporadas.
 
 ---
 
 ## Objetivo
 
-Permitir que Frontend y Mobile consulten y administren los productos incorporados al carrito de compras de un usuario.
+Permitir que Frontend y Mobile consulten y administren los productos incorporados al carrito de compras.
 
 ---
 
@@ -18,7 +18,7 @@ Permitir que Frontend y Mobile consulten y administren los productos incorporado
 
 El Backend deberá:
 
-- Consultar el carrito asociado al usuario.
+- Consultar el carrito asociado al comprador o a su sesión.
 - Permitir agregar productos al carrito.
 - Permitir modificar la cantidad de un producto.
 - Permitir eliminar productos del carrito.
@@ -26,7 +26,8 @@ El Backend deberá:
 - Validar las cantidades solicitadas.
 - Calcular los subtotales correspondientes.
 - Calcular el total del carrito.
-- Mantener la relación entre el usuario y su carrito.
+- Mantener el estado del carrito durante el proceso de compra.
+- Entregar la información necesaria para representar los productos incorporados.
 
 ---
 
@@ -36,7 +37,7 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /carrito`](Endpoints#get-carrito)
+[GET /carrito](Endpoints#get-carrito)
 
 **DTO de salida:**
 
@@ -48,7 +49,7 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`POST /carrito/items`](Endpoints#post-carritoitems)
+[POST /carrito/items](Endpoints#post-carritoitems)
 
 **DTO de entrada:**
 
@@ -60,7 +61,7 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`PATCH /carrito/items/:productoId`](Endpoints#patch-carritoitemsproductoid)
+[PATCH /carrito/items/:productoId](Endpoints#patch-carritoitemsproductoid)
 
 **DTO de entrada:**
 
@@ -72,7 +73,9 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`DELETE /carrito/items/:productoId`](Endpoints#delete-carritoitemsproductoid)
+[DELETE /carrito/items/:productoId](Endpoints#delete-carritoitemsproductoid)
+
+---
 
 La definición completa de métodos HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
 
@@ -88,35 +91,36 @@ La administración del carrito deberá considerar inicialmente las siguientes re
 - La cantidad solicitada deberá ser mayor que cero.
 - Un mismo producto no deberá generar elementos duplicados dentro del carrito.
 - Si un producto ya existe en el carrito, deberá definirse si la nueva cantidad reemplaza o incrementa la cantidad anterior.
-- El subtotal de cada elemento dependerá de su precio unitario y cantidad.
+- El subtotal de cada elemento deberá calcularse a partir del precio unitario y la cantidad.
 - El total del carrito deberá calcularse a partir de los elementos incorporados.
 - Eliminar un elemento del carrito no deberá eliminar el producto del catálogo.
-- Un usuario solo deberá administrar su propio carrito.
+- El carrito deberá mantenerse separado de los carritos de otros compradores o sesiones.
 
 > **Pendiente de definición:** establecer cómo se manejará la disponibilidad de stock cuando la cantidad solicitada sea superior al inventario disponible.
 
-> **Pendiente de definición:** determinar cómo se identificará al usuario autenticado durante esta etapa del proyecto.
+> **Pendiente de definición:** establecer cómo se identificará y persistirá el carrito tanto para usuarios autenticados como para compradores invitados.
 
 ---
 
 ## Flujo General
 
 ```text
-Usuario
-  |
-  v
+Comprador
+    |
+    v
 Carrito de Compras
-  |
-  +---- Consultar carrito
-  |
-  +---- Agregar producto
-  |
-  +---- Actualizar cantidad
-  |
-  +---- Eliminar producto
-  |
-  v
+    |
+    +---- GET /carrito
+    |
+    +---- POST /carrito/items
+    |
+    +---- PATCH /carrito/items/:productoId
+    |
+    +---- DELETE /carrito/items/:productoId
+    |
+    v
 Backend
-  |
-  v
+    |
+    v
 Estado actualizado del carrito
+```
