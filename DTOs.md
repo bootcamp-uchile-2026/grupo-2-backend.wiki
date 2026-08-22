@@ -79,6 +79,8 @@ Ejemplo:
   }
 ]
 ```
+---
+
 ### ProductoMasVendidoDto
 
 DTO de salida utilizado para representar los productos más vendidos de EcoTienda.
