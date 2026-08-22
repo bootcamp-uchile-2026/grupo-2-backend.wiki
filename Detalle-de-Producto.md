@@ -54,9 +54,10 @@ De acuerdo con el wireframe actual, el detalle de producto deberá permitir repr
 - Imágenes del producto.
 - Opciones de color, cuando corresponda.
 - Opciones de talla, cuando corresponda.
-- Cantidad que el comprador desea agregar al carrito.
 
-La estructura exacta de estos datos será definida posteriormente en el DTO correspondiente.
+Estos datos se encuentran representados mediante [ProductoDetalleDto](DTOs#productodetalledto).
+
+La cantidad que el comprador desea agregar al carrito corresponde a una interacción del proceso de compra y no forma parte del DTO de detalle del producto.
 
 ---
 
@@ -70,9 +71,9 @@ Actualmente el diseño considera:
 - Talla.
 - Cantidad.
 
-> **Pendiente de definición:** determinar cómo serán representadas las opciones disponibles de cada producto en el Backend.
+Para Hito 1, las opciones de color y talla se representarán de manera simple.
 
-> **Pendiente de definición:** establecer si color y talla corresponderán a atributos simples o a variantes específicas del producto.
+> **Pendiente de definición:** establecer si en etapas posteriores color y talla corresponderán a atributos simples o a variantes específicas del producto.
 
 Para Hito 1 no se definirá todavía un modelo complejo de variantes.
 
@@ -100,7 +101,7 @@ La lógica del carrito no se duplicará en esta página.
 
 El wireframe contempla una sección específica de **Huella Verde** asociada al producto.
 
-Su funcionamiento y reglas se documentarán de manera independiente en:
+Su funcionamiento y reglas se documentan de manera independiente en:
 
 [[Huella Verde del Producto]]
 
@@ -110,7 +111,7 @@ Su funcionamiento y reglas se documentarán de manera independiente en:
 
 El diseño contempla información relacionada con la valoración del producto y opiniones de compradores.
 
-Esta capacidad se documentará de manera independiente en:
+Esta capacidad se documenta de manera independiente en:
 
 [[Valoraciones de Producto]]
 
@@ -120,7 +121,7 @@ Esta capacidad se documentará de manera independiente en:
 
 El diseño contempla una selección de productos relacionados con el producto actualmente consultado.
 
-Esta capacidad se documentará de manera independiente en:
+Esta capacidad se documenta de manera independiente en:
 
 [[Productos Relacionados]]
 
@@ -154,16 +155,21 @@ Catálogo / Inicio / Favoritos
             |
             +---- Color / Talla / Cantidad
             |
-            +---- [[Huella Verde del Producto]]
+            +---- Huella Verde del Producto
             |
-            +---- [[Valoraciones de Producto]]
+            +---- Valoraciones de Producto
             |
-            +---- [[Productos Relacionados]]
+            +---- Productos Relacionados
             |
             +---- Agregar al carrito
             |
             v
-     [[Carrito de Compras]]
+     Carrito de Compras
+```
+
+---
+
+## Estado
 
 | Elemento | Estado |
 |---|---|
@@ -171,7 +177,8 @@ Catálogo / Inicio / Favoritos
 | Consulta de producto por identificador | Definida |
 | Endpoint de detalle | Definido |
 | DTO de detalle | Definido |
-| Opciones de color y talla | Pendiente de definición |
+| Opciones de color y talla | Definidas de forma simple |
+| Modelo complejo de variantes | Pendiente de definición |
 | Integración con carrito | Definida |
 | Huella Verde | Documentación independiente |
 | Valoraciones | Documentación independiente |
