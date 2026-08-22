@@ -144,3 +144,57 @@ El endpoint devuelve una lista de productos:
 ```typescript
 ProductoMasVendidoDto[]
 ```
+### EmprendedorResumenDto
+
+DTO de salida utilizado para representar de forma resumida la información pública de un emprendedor de EcoTienda.
+
+#### Utilizado por
+
+`GET /emprendedores?cantidad=4`
+
+Página relacionada:
+
+[[Nuestros Emprendedores]]
+
+#### Tipo
+
+DTO de salida.
+
+#### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del emprendedor |
+| `nombre` | string | Sí | Nombre público del emprendedor |
+| `descripcion` | string | Sí | Breve descripción del emprendedor o de su actividad |
+| `imagenUrl` | string | Sí | URL de la imagen o fotografía del emprendedor |
+
+#### Representación conceptual en TypeScript
+
+```typescript
+export class EmprendedorResumenDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+}
+```
+
+#### Ejemplo
+
+```json
+{
+  "id": 1,
+  "nombre": "Nombre Apellido",
+  "descripcion": "Emprendedora dedicada a la elaboración de productos sustentables.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedor-1.jpg"
+}
+```
+
+#### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+EmprendedorResumenDto[]
+```
