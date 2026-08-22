@@ -16,10 +16,11 @@ Proporcionar a las aplicaciones cliente una selección de artículos publicados 
 
 El Backend deberá:
 
-- Consultar los artículos publicados.
-- Excluir artículos que no se encuentren disponibles públicamente.
+- Consultar los artículos registrados.
+- Incluir únicamente artículos publicados y disponibles públicamente.
 - Aplicar el criterio de selección y orden definido por el negocio.
 - Limitar la cantidad de resultados cuando corresponda.
+- Entregar la información resumida necesaria para representar cada artículo.
 - Proporcionar una referencia que permita acceder posteriormente al artículo completo.
 
 ---
@@ -28,13 +29,17 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[`GET /articulos?cantidad=3`](Endpoints#get-articuloscantidad3)
+[GET /articulos](Endpoints#get-articulos)
+
+**Query Parameter asociado:**
+
+`cantidad`
 
 **DTO de salida:**
 
 [ArticuloResumenDto[]](DTOs#articuloresumendto)
 
-La definición del parámetro `cantidad` y del contrato HTTP se encuentra centralizada en [[Endpoints]].
+La definición del parámetro `cantidad`, método HTTP, ruta y respuesta se encuentra centralizada en [[Endpoints]].
 
 La estructura de los datos resumidos de cada artículo se encuentra centralizada en [[DTOs]].
 
@@ -42,9 +47,13 @@ La estructura de los datos resumidos de cada artículo se encuentra centralizada
 
 ## Reglas de Negocio
 
-Los artículos mostrados deberán encontrarse publicados y disponibles para consulta.
+Los artículos mostrados deberán encontrarse publicados y disponibles para consulta pública.
 
-> **Pendiente de definición:** establecer el criterio utilizado para seleccionar los artículos de la página de inicio.
+La cantidad máxima de artículos devueltos podrá ser determinada mediante el parámetro `cantidad`.
+
+Cada artículo deberá proporcionar una referencia que permita acceder posteriormente a su contenido completo.
+
+> **Pendiente de definición:** establecer el criterio utilizado para seleccionar y ordenar los artículos mostrados en la página de inicio.
 
 Por ejemplo:
 
@@ -64,7 +73,11 @@ Página de Inicio
 Artículos de nuestro Blog
       |
       v
-Consulta al Backend
+GET /articulos
       |
       v
-Selección de artículos publicados
+Backend
+      |
+      v
+ArticuloResumenDto[]
+```
