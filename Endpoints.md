@@ -264,3 +264,60 @@ Obtiene productos del catálogo que coinciden con un término de búsqueda.
 
 ```http
 GET /productos?buscar=bolsa
+# Favoritos
+
+## `GET /favoritos`
+
+Obtiene los productos favoritos asociados al usuario.
+
+### Funcionalidad asociada
+
+[[Favoritos]]
+
+### DTO de salida
+
+[ProductoFavoritoDto[]](DTOs#productofavoritodto)
+
+### Respuesta esperada
+
+`200 OK`
+
+---
+
+## `POST /favoritos/:productoId`
+
+Agrega un producto a la lista de favoritos del usuario.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador del producto que se desea agregar |
+
+### Funcionalidad asociada
+
+[[Favoritos]]
+
+### Respuesta esperada
+
+`201 Created`
+
+---
+
+## `DELETE /favoritos/:productoId`
+
+Elimina un producto de la lista de favoritos del usuario.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+
+### Funcionalidad asociada
+
+[[Favoritos]]
+
+### Respuesta esperada
+
+`204 No Content`
