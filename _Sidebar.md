@@ -21,6 +21,8 @@
 - [[Nuestros Emprendedores]]
 - [[Artículos de nuestro Blog]]
 
+### Página de Subcategoría
+
 ### Detalle de Producto
 
 - [[Detalle de Producto]]
