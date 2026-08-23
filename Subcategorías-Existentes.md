@@ -1,4 +1,4 @@
-#Subcategorías Existentes
+# Subcategorías Existentes
 
 ## Funcionalidad 
 La funcionalidad de Subcategorías Existentes permite al usuario visualizar los diferentes conjuntos de objetos que ofrece la categoría seleccionada. Desde la perspectiva del backend, consiste en entregar la opción de conocer la cantidad de áreas en las que está dividida cada categoría de productos.
