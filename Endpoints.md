@@ -175,6 +175,38 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 ---
 
+# Sub Productos
+
+## GET /categorias/{categoriaId}/subcategorias
+
+Obtiene las subcategorías asociadas a una categoría específica del catálogo, utilizadas para la navegación y filtrado de productos. 
+ 
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción | 
+| :--- | :--- | :--- | :--- | 
+| categoriaId | Number | Sí | Identificador de la categoría cuyas subcategorías se desean consultar. |
+
+### Ejemplo
+
+GET /categorias/3/subcategorias
+
+### Funcionalidad asociada
+
+Subcategorías existentes
+
+### DTO de salida
+SubCategoriaDto[]
+
+### Respuesta esperada
+
+200 OK
+ 
+
+
+
+---
+
 # Emprendedores
 
 ## `GET /emprendedores`
