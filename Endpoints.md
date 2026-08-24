@@ -175,6 +175,8 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 ---
 
+
+
 # Sub Productos
 
 ## GET /categorias/{categoriaId}/subcategorias
@@ -189,7 +191,7 @@ Obtiene las subcategorías asociadas a una categoría específica del catálogo,
 
 ### Ejemplo
 
-GET /categorias/3/subcategorias
+```GET /categorias/3/subcategorias```
 
 ### Funcionalidad asociada
 
@@ -200,9 +202,8 @@ SubCategoriaDto[]
 
 ### Respuesta esperada
 
-200 OK
+`200 OK`
  
-
 
 
 ---
