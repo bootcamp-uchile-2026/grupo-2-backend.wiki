@@ -24,7 +24,7 @@
 ### Página de Subcategoría
 
 - [[Subcategorías Existentes]]
-- [[Productos por defecto de subcategoría]] 
+- [[Productos por subcategoría]] 
 
 ### Detalle de Producto
 
