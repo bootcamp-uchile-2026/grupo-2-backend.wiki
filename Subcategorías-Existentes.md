@@ -19,3 +19,13 @@ El backend deberá:
 4. Entregar las subcategorías identificadas.
 
 ---
+
+## Contrato de API
+
+Endpoint asociado:
+
+GET /categorias/{categoriaId}/subcategorias
+
+DTO de salida:
+
+ProtuctosCategoriaDto[]
