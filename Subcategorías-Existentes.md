@@ -49,5 +49,32 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Relación con Página de SubCategorías 
 
+La página de **SubCategorías** se encuentra asociada a la categoría de productos seleccionada por el usuario desde la opción **Productos** de la barra superior.
+
+El flujo de navegación es el siguiente:
+
+**Barra superior**
+→ **Productos**
+→ **Categoría seleccionada**
+→ **Página de SubCategorías**
+→ **Subcategoría seleccionada**
+→ **Productos correspondientes**
+
+Por ejemplo:
+
+**Barra superior**
+→ **Productos**
+→ **Moda Natural**
+→ **Página de SubCategorías**
+→ **Poleras / Pantalones / Polerones / Calzado / Accesorios**
+
+Al ingresar a una categoría, Frontend/Mobile solicita al Backend las subcategorías correspondientes mediante:
+
+`GET /categorias/{categoriaId}/subcategorias`
+
+El Backend retorna un `SubCategoriaDto[]`, que permite a Frontend/Mobile conocer las subcategorías disponibles y mostrarlas como opciones de navegación.
+
+Cuando el usuario selecciona una subcategoría, esta información puede utilizarse posteriormente para consultar los productos asociados a dicha subcategoría.
+
 
 
