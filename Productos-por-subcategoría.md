@@ -1,21 +1,26 @@
 # Productos por subcategoría
 
 ## Funcionalidad 
-La funcionalidad de Productos por defecto de subcategoría es entregar los productos correspondientes a la primera subcategoria que se muestra por defecto
+La funcionalidad de Productos por subcategoría consiste en entregar los productos asociados a una subcategoría perteneciente a la categoría consultada.
+
+Al ingresar a la página de una categoría, Frontend/Mobile muestra las subcategorías disponibles y los productos correspondientes a la subcategoría que se encuentre visualizada inicialmente. El usuario puede cambiar posteriormente de subcategoría, solicitando los productos correspondientes.
+
+Desde la perspectiva de Backend, el servicio permite consultar los productos asociados a una subcategoría determinada.
 
 ---
 
 ## Objetivo
-(Texto)
+Entregar a Frontend y Mobile la información de los productos asociados a una subcategoría, para que puedan mostrar los productos correspondientes en la página de la categoría.
 
 ---
 
 ## Responsabilidad del Backend
 
 El backend deberá:
-1. (Texto)
-2. (Texto)
-3. (Texto)
+1. Recibir el identificador de la subcategoría consultada.
+2. Confirmar la existencia de subcategoría.
+3. Consultar los productos asociados a dicha subcategoría.
+4. Entregar la información de los productos correspondientes.
 
 ---
 
@@ -23,11 +28,11 @@ El backend deberá:
 
 **Endpoint asociado:**
 
-[GET (Texto)](Endpoints#get-(Texto sin mayúscula y todo junto))
+[GET/subcategorias/{subcategoriaId}/productos](Endpoints#get-subcategoriassubcategoriaIdproductos)
 
 **DTO de salida:**
 
-[(Texto)Dto[]](DTOs#(Texto sin mayúscula y todo junto)dto)
+[ProductoSubCategoriaDto[]](DTOs#productosubcategoriadto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
