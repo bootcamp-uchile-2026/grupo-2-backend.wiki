@@ -47,6 +47,7 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ---
 
-## Relación con Página de Sub Categorías 
+## Relación con Página de SubCategorías 
+
 
 
