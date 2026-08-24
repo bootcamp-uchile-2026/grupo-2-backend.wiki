@@ -179,7 +179,7 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 # Sub Productos
 
-## GET /categorias/{categoriaId}/subcategorias
+## `GET /categorias/{categoriaId}/subcategorias`
 
 Obtiene las subcategorías asociadas a una categoría específica del catálogo, utilizadas para la navegación y filtrado de productos. 
  
