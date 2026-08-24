@@ -395,6 +395,69 @@ ProductoDetalleDto
 
 ---
 
+
+
+# DTOs de Sub Categorías
+
+## SubCategoriaDto
+
+DTO de salida utilizado para representar las subcategorías disponibles dentro de una categoría del catálogo de EcoTienda.
+
+### Utilizado por
+
+`GET /categorias/{categoriaId}/subcategorias`
+
+Página relacionada:
+
+[[Subcategorías existentes]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único de la subcategoría  |
+| `nombre` | string | Sí | Nombre visible de la subcategoría  (ej: "Poleras", "Pantalones") |
+| `slug` | string | Sí | Identificador de texto amigable para la URL (ej: "poleras") |
+| `imagenUrl` | string | No | URL de la imagen representativa de la categoría |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class SubCategoriaDto {
+  id: number;
+  nombre: string;
+  slug: string;
+  imagenUrl?: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 1,
+  "nombre": "Poleras",
+  "slug": "poleras",
+  "imagenUrl": "https://ejemplo.cl/imagenes/categorias/poleras.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+SubCategoriaDto[]
+```
+
+---
+
+
+
 # DTOs de Emprendedores
 
 ## EmprendedorResumenDto
