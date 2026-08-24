@@ -45,4 +45,8 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 - El nombre de la subcategoría debe estar definido para permitir su identificación en la interfaz.
 - El slug de la subcategoría debe ser único dentro del ámbito definido por el sistema.
 
+---
+
+## Relación con Página de Sub Categorías 
+
 
