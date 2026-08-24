@@ -177,7 +177,7 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 
 
-# Sub Productos
+# Sub Categorías
 
 ## `GET /categorias/{categoriaId}/subcategorias`
 
