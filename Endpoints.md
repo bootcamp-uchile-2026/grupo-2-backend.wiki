@@ -191,11 +191,13 @@ Obtiene las subcategorías asociadas a una categoría específica del catálogo,
 
 ### Ejemplo
 
-```GET /categorias/3/subcategorias```
+```http
+GET /categorias/3/subcategorias
+```
 
 ### Funcionalidad asociada
 
-Subcategorías existentes
+[[Subcategorías existentes]]
 
 ### DTO de salida
 SubCategoriaDto[]
