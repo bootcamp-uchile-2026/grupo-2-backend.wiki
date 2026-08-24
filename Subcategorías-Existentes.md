@@ -22,10 +22,10 @@ El backend deberá:
 
 ## Contrato de API
 
-Endpoint asociado:
+**Endpoint asociado:**
 
 GET /categorias/{categoriaId}/subcategorias
 
-DTO de salida:
+**DTO de salida:**
 
 ProtuctosCategoriaDto[]
