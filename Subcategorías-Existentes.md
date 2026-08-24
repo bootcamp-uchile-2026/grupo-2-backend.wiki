@@ -24,7 +24,7 @@ El backend deberá:
 
 **Endpoint asociado:**
 
-[GET /categorias/{categoriaId}/subcategorias](Endpoints#get-categorias-categoriaId-subcategorias)
+[GET /categorias/{categoriaId}/subcategorias](Endpoints#get-categoriascategoriaIdsubcategorias)
 
 **DTO de salida:**
 
