@@ -29,3 +29,9 @@ GET /categorias/{categoriaId}/subcategorias
 **DTO de salida:**
 
 ProtuctosCategoriaDto[]
+
+La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
+
+La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
+
+---
