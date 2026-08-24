@@ -35,3 +35,14 @@ La definición completa del método HTTP, query parameters y respuestas se encue
 La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
+
+## Reglas de negocio
+
+- Una categoría debe contar con al menos una subcategoría para disponer de opciones de navegación dentro del catálogo.
+- Cada subcategoría debe estar asociada a una categoría.
+- Solo se deben retornar las subcategorías asociadas a la categoría solicitada.
+- Cada subcategoría debe poseer un identificador único.
+- El nombre de la subcategoría debe estar definido para permitir su identificación en la interfaz.
+- El slug de la subcategoría debe ser único dentro del ámbito definido por el sistema.
+
+
