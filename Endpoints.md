@@ -200,7 +200,7 @@ GET /categorias/3/subcategorias
 [[Subcategorías existentes]]
 
 ### DTO de salida
-SubCategoriaDto[]
+[[SubCategoriaDto[]]]
 
 ### Respuesta esperada
 
