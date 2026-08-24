@@ -28,7 +28,7 @@ El backend deberá:
 
 **DTO de salida:**
 
-SubCategoriaDto[]
+[SubCategoriaDto[]](DTOs#subcategoriadto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
