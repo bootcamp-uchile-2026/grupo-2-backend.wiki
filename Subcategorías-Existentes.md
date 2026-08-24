@@ -28,7 +28,7 @@ GET /categorias/{categoriaId}/subcategorias
 
 **DTO de salida:**
 
-ProductosCategoriaDto[]
+SubCategoriaDto[]
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
