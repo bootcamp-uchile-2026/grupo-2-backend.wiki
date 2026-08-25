@@ -1,16 +1,25 @@
-Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda y cómo se representará mediante la creación de módulos de NestJS.
+# Módulos y Dominios
+
+Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda y cómo esa organización se representa mediante módulos de NestJS.
+
+La arquitectura se orienta por dominios del negocio y no por componentes visuales de Frontend o Mobile.
 
 ---
 
-## Diferencia entre los dominios y módulos
+## Diferencia entre Dominio y Módulo
 
 Un **dominio** representa una parte del problema o negocio que la aplicación debe resolver.
 
-En el caso de EcoTienda, un dominio sería Productos.
+Por ejemplo:
 
+```text
+Productos
+Carrito
+Favoritos
+Usuarios
 ```
 
-Este dominio contiene conceptos, reglas de negocio y operaciones relacionadas.
+Cada dominio contiene conceptos, reglas de negocio y operaciones relacionadas.
 
 Un **módulo**, en cambio, corresponde a la forma en que NestJS organiza técnicamente el código asociado a una responsabilidad determinada.
 
@@ -20,7 +29,7 @@ Conceptualmente:
 Dominio
    |
    v
-Responsabilidad del negocio
+Problema o responsabilidad del negocio
    |
    v
 Módulo NestJS
@@ -31,6 +40,17 @@ Módulo NestJS
    |
    +---- DTOs
 ```
+
+De forma resumida:
+
+```text
+Dominio = qué parte del negocio estamos resolviendo.
+
+Módulo = cómo organizamos técnicamente esa parte del negocio en NestJS.
+```
+
+---
+
 ## Funcionalidad, Dominio y Módulo
 
 Una funcionalidad no corresponde necesariamente a un módulo independiente.
