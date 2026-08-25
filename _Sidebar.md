@@ -24,7 +24,8 @@
 ### Página de Subcategoría
 
 - [[Subcategorías Existentes]]
-- [[Productos por subcategoría]] 
+- [[Productos por subcategoría]]
+- [[Productos más Populares por Subcategoría ]] 
 
 ### Detalle de Producto
 
