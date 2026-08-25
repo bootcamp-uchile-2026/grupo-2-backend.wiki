@@ -1,4 +1,4 @@
-# Productos por subcategoría
+# Productos por Subcategoría
 
 ## Funcionalidad 
 La funcionalidad de Productos por subcategoría consiste en entregar los productos asociados a una subcategoría perteneciente a la categoría consultada.
