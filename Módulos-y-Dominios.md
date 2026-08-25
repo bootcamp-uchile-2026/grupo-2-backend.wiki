@@ -7,6 +7,7 @@ Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda 
 Un **dominio** representa una parte del problema o negocio que la aplicación debe resolver.
 
 En el caso de EcoTienda, un dominio sería Productos.
+
 ```
 
 Este dominio contiene conceptos, reglas de negocio y operaciones relacionadas.
