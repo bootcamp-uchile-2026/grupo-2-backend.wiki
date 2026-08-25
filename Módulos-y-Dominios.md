@@ -1,5 +1,3 @@
-# Módulos y Dominios
-
 Esta página documenta la organización inicial del Backend de EcoTienda por dominios y módulos de NestJS.
 
 Para el Hito 1 se consideran únicamente los dominios asociados a las funcionalidades actualmente identificadas en la Wiki.
