@@ -9,6 +9,7 @@ Desde la perspectiva Backend, esta funcionalidad consiste en consultar los produ
 ## Objetivo
 
 Proporcionar a Frontend y Mobile una selección de los 4 productos más vendidos de una subcategoría, para ser presentada al usuario como parte de la navegación y exploración de productos.
+
 ---
 
 ## Responsabilidad Backend
