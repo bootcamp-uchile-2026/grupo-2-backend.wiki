@@ -42,12 +42,25 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Reglas de negocio
 
-- (Texto)
-- (Texto)
-- (Texto)
+- Toda categoría debe tener al menos una subcategoría.
+- Un producto debe pertenecer a una única subcategoría.
+- Todo producto debe tener un precio definido y válido.
+- Un producto debe estar asociado a una subcategoría existente.
+- El identificador de cada producto debe ser único.
 
 ---
 
 ## Relación con Página de SubCategorías 
 
-(Texto)
+El usuario ingresa a Productos, selecciona una categoría y posteriormente visualiza una subcategoría, cuyos productos son obtenidos mediante este servicio.
+
+Relación entre Endpoint para identificar las subcategorías existentes:
+
+GET /categorias/{categoriaId}/subcategorias
+             ↓
+      Lista subcategorías
+             ↓
+GET /subcategorias/{subcategoriaId}/productos
+             ↓
+      Lista productos
+
