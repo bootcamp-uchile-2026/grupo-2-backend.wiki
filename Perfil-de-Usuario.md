@@ -90,26 +90,3 @@ Información del perfil
 ```
 
 ---
-
-## Diferencia con Autenticación
-
-**Perfil de Usuario** y **Autenticación** corresponden a responsabilidades distintas.
-
-```text
-Autenticación
-     |
-     +---- Iniciar sesión
-     |
-     +---- Crear cuenta
-     |
-     +---- Identificar al usuario
-
-Perfil de Usuario
-     |
-     +---- Consultar información de la cuenta
-     |
-     +---- Administrar información del perfil
-          (si se define posteriormente)
-```
-
-Las funcionalidades de inicio de sesión y registro deberán documentarse separadamente cuando sean incorporadas a la arquitectura Backend.
