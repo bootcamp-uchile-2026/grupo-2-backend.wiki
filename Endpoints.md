@@ -187,7 +187,7 @@ Obtiene las subcategorías asociadas a una categoría específica del catálogo,
 
 | Parámetro | Tipo | Requerido | Descripción | 
 | :--- | :--- | :--- | :--- | 
-| categoriaId | Number | Sí | Identificador de la categoría cuyas subcategorías se desean consultar. |
+| categoriaId | number | Sí | Identificador de la categoría cuyas subcategorías se desean consultar. |
 
 ### Ejemplo
 
@@ -205,10 +205,50 @@ GET /categorias/3/subcategorias
 ### Respuesta esperada
 
 `200 OK`
- 
+
+---
+
+## `GET/subcategorias/{subcategoriaId}/productos`
+
+Obtiene los productos asociados a una subcategoría específica del catálogo, permitiendo mostrar los productos correspondientes a la subcategoría actualmente visualizada.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción | 
+| :--- | :--- | :--- | :--- | 
+| subcategoriaId | number | Sí | Identificador de la subcategoría cuyos productos se desean consultar. |
+
+### Ejemplo
+
+```http
+GET /subcategorias/5/productos
+```
+
+### Funcionalidad asociada
+
+[[Productos por subcategoría]]
+
+### DTO de salida
+[[ProductoSubCategoriaDto[]]](DTOs#productosubcategoriadto)
+
+### Respuesta esperada
+
+`200 OK`
+
+### Consideraciones 
+
+Si la subcategoría indicada no existe, el backend deberá responder con:
+
+`404 Not Found`
+
+Si la subcategoría existe pero no posee productos asociados, puede retornar:
+
+`200 OK`
 
 
 ---
+
+
 
 # Emprendedores
 
