@@ -1,7 +1,5 @@
 
-Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda y cómo esa organización se representa mediante módulos de NestJS.
-
-La arquitectura se orienta por dominios del negocio y no por componentes visuales de Frontend o Mobile.
+Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda y cómo la representaremos mediante módulos de NestJS.
 
 ---
 
@@ -14,7 +12,6 @@ Por ejemplo:
 ```text
 Productos
 Carrito
-Favoritos
 Usuarios
 ```
 
@@ -40,13 +37,7 @@ Módulo NestJS
    +---- DTOs
 ```
 
-De forma resumida:
 
-```text
-Dominio = qué parte del negocio estamos resolviendo.
-
-Módulo = cómo organizamos técnicamente esa parte del negocio en NestJS.
-```
 
 ---
 
