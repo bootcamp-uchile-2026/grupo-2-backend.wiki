@@ -54,13 +54,24 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 El usuario ingresa a Productos, selecciona una categoría y posteriormente visualiza una subcategoría, cuyos productos son obtenidos mediante este servicio.
 
-Relación entre Endpoint para identificar las subcategorías existentes:
-
-GET /categorias/{categoriaId}/subcategorias
-             ↓
-      Lista subcategorías
-             ↓
-GET /subcategorias/{subcategoriaId}/productos
-             ↓
-      Lista productos
+```
+Productos
+   |
+   v
+Categoría seleccionada
+   |
+   +---- GET /categorias/{categoriaId}/subcategorias
+   |
+   v
+Subcategoría inicial
+   |
+   +---- GET /subcategorias/{subcategoriaId}/productos
+   |
+   v
+Productos de la subcategoría
+   |
+   +---- Cambio de subcategoría
+             |
+             +---- GET /subcategorias/{subcategoriaId}/productos
+```
 
