@@ -1,109 +1,57 @@
+# Módulos y Dominios
 
-Esta página describe cómo se organiza conceptualmente el Backend de EcoTienda y cómo la representaremos mediante módulos de NestJS.
+Esta página documenta la organización inicial del Backend de EcoTienda por dominios y módulos de NestJS.
 
----
-
-## Diferencia entre Dominio y Módulo
-
-Un **dominio** representa una parte del problema o negocio que la aplicación debe resolver.
-
-Por ejemplo:
-
-```text
-Productos
-Carrito
-Usuarios
-```
-
-Cada dominio contiene conceptos, reglas de negocio y operaciones relacionadas.
-
-Un **módulo**, en cambio, corresponde a la forma en que NestJS organiza técnicamente el código asociado a una responsabilidad determinada.
-
-Conceptualmente:
-
-```text
-Dominio
-   |
-   v
-Problema o responsabilidad del negocio
-   |
-   v
-Módulo NestJS
-   |
-   +---- Controller
-   |
-   +---- Service
-   |
-   +---- DTOs
-```
+Para el Hito 1 se consideran únicamente los dominios asociados a las funcionalidades actualmente identificadas en la Wiki.
 
 ---
 
-# Dominios Iniciales de EcoTienda
-
-Para el Hito 1 se identifican inicialmente los siguientes dominios:
+## Dominios Iniciales
 
 | Dominio | Módulo NestJS | Responsabilidad principal |
 |---|---|---|
-| Productos | `ProductosModule` | Gestionar consultas y funcionalidades asociadas al catálogo de productos |
-| Carrito | `CarritoModule` | Gestionar los productos incorporados al carrito de compras |
+| Productos | `ProductosModule` | Gestionar las funcionalidades asociadas al catálogo de productos |
 | Favoritos | `FavoritosModule` | Gestionar los productos guardados como favoritos |
-| Usuarios | `UsuariosModule` | Gestionar información asociada a los usuarios |
-| Emprendedores | `EmprendedoresModule` | Gestionar información pública de los emprendedores |
-| Artículos | `ArticulosModule` | Gestionar contenidos publicados en el blog |
+| Usuarios | `UsuariosModule` | Gestionar la información asociada al perfil de usuario |
+| Carrito | `CarritoModule` | Gestionar los productos y cantidades incorporados al carrito |
+| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores |
+| Artículos | `ArticulosModule` | Gestionar los contenidos publicados en el blog |
 
-Esta estructura podrá evolucionar de acuerdo con las necesidades de los siguientes hitos.
+La estructura podrá evolucionar a medida que se incorporen nuevas funcionalidades al proyecto.
 
 ---
 
 # Productos
 
-## Dominio
+## Módulo
 
-El dominio **Productos** concentra las funcionalidades relacionadas con la consulta y representación de productos del catálogo de EcoTienda.
+`ProductosModule`
 
-Actualmente incluye funcionalidades como:
+## Responsabilidades
+
+El módulo concentrará las funcionalidades relacionadas con la consulta y representación de productos del catálogo.
+
+Actualmente considera:
 
 - [[Búsqueda de Productos]]
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
 - [[Detalle de Producto]]
-- [[Productos Relacionados]]
 - [[Huella Verde del Producto]]
 - [[Valoraciones de Producto]]
+- [[Productos Relacionados]]
 
----
-
-## Módulo NestJS
-
-El dominio será representado inicialmente mediante:
+## Estructura Inicial
 
 ```text
 ProductosModule
-```
-
-Conceptualmente:
-
-```text
-ProductosModule
-│
 ├── ProductosController
-│
 ├── ProductosService
-│
 └── DTOs
 ```
 
-El Controller será responsable de recibir las solicitudes HTTP asociadas a productos.
-
-El Service concentrará la lógica necesaria para consultar y procesar la información correspondiente.
-
----
-
-## Operaciones Iniciales
-
-Algunas operaciones conceptuales del dominio serán:
+## Operaciones Identificadas
 
 ```typescript
 buscarProductos()
@@ -117,80 +65,40 @@ obtenerProductosNuevos()
 obtenerProductoPorId()
 ```
 
-Las funcionalidades de Huella Verde, Valoraciones y Productos Relacionados se encuentran identificadas, pero su organización interna podrá definirse posteriormente si aumenta su complejidad.
-
----
-
-# Carrito
-
-## Dominio
-
-El dominio **Carrito** representa la selección temporal de productos que un comprador desea adquirir.
-
-Actualmente considera:
-
-- Consultar carrito.
-- Agregar productos.
-- Actualizar cantidades.
-- Eliminar productos.
-
-Página relacionada:
-
-[[Carrito de Compras]]
-
----
-
-## Módulo NestJS
-
-```text
-CarritoModule
-│
-├── CarritoController
-│
-├── CarritoService
-│
-└── DTOs
-```
-
-Operaciones conceptuales:
-
-```typescript
-obtenerCarrito()
-
-agregarProducto()
-
-actualizarCantidad()
-
-eliminarProducto()
-```
+Las operaciones específicas de Huella Verde, Valoraciones y Productos Relacionados permanecerán pendientes hasta definir sus contratos de API.
 
 ---
 
 # Favoritos
 
-## Dominio
+## Módulo
 
-El dominio **Favoritos** administra la relación entre un usuario y los productos que desea guardar para consultar posteriormente.
+`FavoritosModule`
 
-Página relacionada:
+## Responsabilidades
+
+Gestionar la relación entre el usuario y los productos almacenados como favoritos.
+
+Funcionalidad asociada:
 
 [[Favoritos]]
 
----
+Actualmente considera:
 
-## Módulo NestJS
+- Consultar favoritos.
+- Agregar un producto a favoritos.
+- Eliminar un producto de favoritos.
+
+## Estructura Inicial
 
 ```text
 FavoritosModule
-│
 ├── FavoritosController
-│
 ├── FavoritosService
-│
 └── DTOs
 ```
 
-Operaciones conceptuales:
+## Operaciones Identificadas
 
 ```typescript
 obtenerFavoritos()
@@ -204,57 +112,97 @@ eliminarFavorito()
 
 # Usuarios
 
-## Dominio
+## Módulo
 
-El dominio **Usuarios** concentrará la información y operaciones asociadas a los usuarios de EcoTienda.
+`UsuariosModule`
 
-Actualmente se encuentra identificada la funcionalidad:
+## Responsabilidades
+
+Gestionar la información asociada a los usuarios de EcoTienda.
+
+Funcionalidad actualmente identificada:
 
 [[Perfil de Usuario]]
 
-El contrato definitivo del perfil y las reglas de autenticación todavía se encuentran pendientes de definición.
-
----
-
-## Módulo NestJS
-
-Inicialmente se considera:
+## Estructura Inicial
 
 ```text
 UsuariosModule
-│
 ├── UsuariosController
-│
 └── UsuariosService
 ```
 
-> **Pendiente de definición:** determinar si las funcionalidades de autenticación serán incorporadas dentro de este módulo o mediante un módulo independiente como `AuthModule`.
+> **Pendiente de definición:** establecer las operaciones y contratos asociados al perfil de usuario.
+
+---
+
+# Carrito
+
+## Módulo
+
+`CarritoModule`
+
+## Responsabilidades
+
+Gestionar el estado del carrito de compras y los productos incorporados durante el proceso de compra.
+
+Funcionalidad asociada:
+
+[[Carrito de Compras]]
+
+Actualmente considera:
+
+- Consultar el carrito.
+- Agregar productos.
+- Actualizar cantidades.
+- Eliminar productos.
+
+## Estructura Inicial
+
+```text
+CarritoModule
+├── CarritoController
+├── CarritoService
+└── DTOs
+```
+
+## Operaciones Identificadas
+
+```typescript
+obtenerCarrito()
+
+agregarProducto()
+
+actualizarCantidad()
+
+eliminarProducto()
+```
 
 ---
 
 # Emprendedores
 
-## Dominio
+## Módulo
 
-El dominio **Emprendedores** administra la información pública correspondiente a los emprendedores asociados a EcoTienda.
+`EmprendedoresModule`
 
-Actualmente soporta:
+## Responsabilidades
+
+Gestionar la información pública de los emprendedores asociados a EcoTienda.
+
+Funcionalidad asociada:
 
 [[Nuestros Emprendedores]]
 
----
-
-## Módulo NestJS
+## Estructura Inicial
 
 ```text
 EmprendedoresModule
-│
 ├── EmprendedoresController
-│
 └── EmprendedoresService
 ```
 
-Operación conceptual inicial:
+## Operación Identificada
 
 ```typescript
 obtenerEmprendedores()
@@ -264,27 +212,27 @@ obtenerEmprendedores()
 
 # Artículos
 
-## Dominio
+## Módulo
 
-El dominio **Artículos** administra los contenidos publicados en el blog de EcoTienda.
+`ArticulosModule`
 
-Actualmente soporta:
+## Responsabilidades
+
+Gestionar los contenidos publicados en el blog de EcoTienda.
+
+Funcionalidad asociada:
 
 [[Artículos de nuestro Blog]]
 
----
-
-## Módulo NestJS
+## Estructura Inicial
 
 ```text
 ArticulosModule
-│
 ├── ArticulosController
-│
 └── ArticulosService
 ```
 
-Operación conceptual inicial:
+## Operación Identificada
 
 ```typescript
 obtenerArticulos()
@@ -292,47 +240,26 @@ obtenerArticulos()
 
 ---
 
-# Organización General del Backend
+# Organización General
 
-Conceptualmente, la aplicación podrá organizarse de la siguiente manera:
+La estructura inicial del Backend considera los siguientes módulos:
 
 ```text
 AppModule
 │
 ├── ProductosModule
-│
-│   ├── ProductosController
-│   ├── ProductosService
-│   └── DTOs
-│
-├── CarritoModule
-│   ├── CarritoController
-│   ├── CarritoService
-│   └── DTOs
-│
 ├── FavoritosModule
-│   ├── FavoritosController
-│   ├── FavoritosService
-│   └── DTOs
-│
 ├── UsuariosModule
-│   ├── UsuariosController
-│   └── UsuariosService
-│
+├── CarritoModule
 ├── EmprendedoresModule
-│   ├── EmprendedoresController
-│   └── EmprendedoresService
-│
 └── ArticulosModule
-    ├── ArticulosController
-    └── ArticulosService
 ```
+
+Cada módulo podrá contener su Controller, Service y DTOs según las necesidades de las funcionalidades asociadas.
 
 ---
 
-# Posible Estructura de Carpetas
-
-Una posible organización inicial del proyecto NestJS será:
+# Estructura de Carpetas Propuesta
 
 ```text
 src/
@@ -341,12 +268,6 @@ src/
 │   ├── productos.module.ts
 │   ├── productos.controller.ts
 │   ├── productos.service.ts
-│   └── dto/
-│
-├── carrito/
-│   ├── carrito.module.ts
-│   ├── carrito.controller.ts
-│   ├── carrito.service.ts
 │   └── dto/
 │
 ├── favoritos/
@@ -359,6 +280,12 @@ src/
 │   ├── usuarios.module.ts
 │   ├── usuarios.controller.ts
 │   └── usuarios.service.ts
+│
+├── carrito/
+│   ├── carrito.module.ts
+│   ├── carrito.controller.ts
+│   ├── carrito.service.ts
+│   └── dto/
 │
 ├── emprendedores/
 │   ├── emprendedores.module.ts
@@ -374,89 +301,27 @@ src/
 └── main.ts
 ```
 
-Esta estructura es referencial y podrá evolucionar durante la implementación.
+La estructura es referencial y podrá ajustarse durante la implementación.
 
 ---
 
-# Relación entre Dominio y Flujo Backend
+# Relación con las Funcionalidades de la Wiki
 
-Conceptualmente:
-
-```text
-Funcionalidad
-      |
-      v
-Dominio
-      |
-      v
-Módulo NestJS
-      |
-      v
-Controller
-      |
-      v
-Service
-      |
-      v
-DTO
-```
-
-Ejemplo:
-
-```text
-Productos más Populares
-        |
-        v
-     Productos
-        |
-        v
- ProductosModule
-        |
-        v
-ProductosController
-        |
-        v
- ProductosService
-        |
-        v
-ProductoMasVendidoDto[]
-```
-
-Otro ejemplo:
-
-```text
-Agregar Producto al Carrito
-        |
-        v
-      Carrito
-        |
-        v
-   CarritoModule
-        |
-        v
- CarritoController
-        |
-        v
-  CarritoService
-        |
-        v
-AgregarProductoCarritoDto
-```
-
----
-
-# Criterio para Crear Nuevos Módulos
-
-No se creará un módulo independiente por cada elemento visual o funcionalidad de la interfaz.
-
-Una nueva funcionalidad podrá mantenerse dentro de un módulo existente mientras pertenezca al mismo dominio y comparta responsabilidades relacionadas.
-
-Podrá evaluarse la creación de nuevos módulos cuando:
-
-- La funcionalidad represente una responsabilidad claramente diferente.
-- El dominio aumente considerablemente su complejidad.
-- Existan múltiples operaciones propias de esa responsabilidad.
-- La separación permita mejorar la organización y mantenibilidad del Backend.
+| Funcionalidad | Dominio / Módulo |
+|---|---|
+| [[Búsqueda de Productos]] | `ProductosModule` |
+| [[Carrusel de Ofertas]] | `ProductosModule` |
+| [[Productos más Populares]] | `ProductosModule` |
+| [[Novedades o Nuevos Productos]] | `ProductosModule` |
+| [[Detalle de Producto]] | `ProductosModule` |
+| [[Huella Verde del Producto]] | `ProductosModule` |
+| [[Valoraciones de Producto]] | `ProductosModule` |
+| [[Productos Relacionados]] | `ProductosModule` |
+| [[Favoritos]] | `FavoritosModule` |
+| [[Perfil de Usuario]] | `UsuariosModule` |
+| [[Carrito de Compras]] | `CarritoModule` |
+| [[Nuestros Emprendedores]] | `EmprendedoresModule` |
+| [[Artículos de nuestro Blog]] | `ArticulosModule` |
 
 ---
 
@@ -465,10 +330,10 @@ Podrá evaluarse la creación de nuevos módulos cuando:
 | Dominio | Módulo | Estado |
 |---|---|---|
 | Productos | `ProductosModule` | Identificado |
-| Carrito | `CarritoModule` | Identificado |
 | Favoritos | `FavoritosModule` | Identificado |
 | Usuarios | `UsuariosModule` | Identificado |
+| Carrito | `CarritoModule` | Identificado |
 | Emprendedores | `EmprendedoresModule` | Identificado |
 | Artículos | `ArticulosModule` | Identificado |
 
-La implementación completa de los módulos podrá realizarse progresivamente de acuerdo con el alcance definido para el Hito 1 y los siguientes hitos.
+La implementación de los módulos se realizará progresivamente de acuerdo con el alcance del Hito 1.
