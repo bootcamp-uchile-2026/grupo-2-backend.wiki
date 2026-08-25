@@ -30,7 +30,7 @@ El Backend deberá:
 
 **Endpoint asociado:**
 
-[GET /subcategorias/{subcategoriaId}/productos/populares](Endpoints#get-subcategoriassubcategoriaIdproductospopulares)
+[GET /subcategorias/{subcategoriaId}/productos/populares](Endpoints#get-subcategoriassubcategoriaIdproductos-populares)
 
 **Query Parameter asociado:**
 
