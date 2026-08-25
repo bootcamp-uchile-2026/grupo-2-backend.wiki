@@ -456,6 +456,69 @@ SubCategoriaDto[]
 
 ---
 
+## ProductoSubCategoriaDto
+
+DTO de salida utilizado para representar los productos asociados a una subcategoría del catálogo de EcoTienda.
+
+### Utilizado por
+
+`GET /subcategorias/{subcategoriaId}/productos`
+
+Página relacionada:
+
+[[Productos por subcategoría]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `nombre` | string | Sí | Nombre visible del producto |
+| `descripcion` | string | Sí | Descripción del producto. |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | No | URL de la imagen representativa del producto |
+| `stock` | number | Sí | Cantidad disponible del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  imagenUrl?: string;
+  stock: number;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 15,
+  "nombre": "Polera de algodón orgánico",
+  "descripcion": "Polera confeccionada con algodón orgánico.",
+  "precio": 12990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera-algodon.jpg",
+  "stock": 25
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoSubCategoriaDto[]
+```
+
+---
+
 
 
 # DTOs de Emprendedores
