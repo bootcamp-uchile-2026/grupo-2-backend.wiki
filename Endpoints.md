@@ -177,6 +177,8 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 
 
+
+
 # Sub Categorías
 
 ## `GET /categorias/{categoriaId}/subcategorias`
@@ -207,6 +209,8 @@ GET /categorias/3/subcategorias
 `200 OK`
 
 ---
+
+
 
 ## `GET/subcategorias/{subcategoriaId}/productos`
 
@@ -245,8 +249,52 @@ Si la subcategoría existe pero no posee productos asociados, puede retornar:
 
 `200 OK`
 
+---
+
+
+
+## `GET/subcategorias/{subcategoriaId}/productos/populares`
+
+Obtiene los productos populares asociados a una subcategoría específica del catálogo, permitiendo mostrar los productos más vendidos correspondientes a la subcategoría actualmente visualizada.
+
+### Path Parameter
+
+| Parámetro | Tipo | Requerido | Descripción | 
+| :--- | :--- | :--- | :--- | 
+| subcategoriaId | number | Sí | Identificador de la subcategoría cuyos productos populares se desean obtener. |
+
+### Ejemplo
+
+```http
+GET /subcategorias/12/productos/populares
+```
+
+### Funcionalidad asociada
+
+[[[Productos más Populares por Subcategoría]]]
+
+### DTO de salida
+[[PopularSubCategoriaDto[]]](DTOs#popularsubcategoriadto)
+
+### Respuesta esperada
+
+`200 OK`
+
+Retorna un arreglo de objetos PopularSubCategoriaDto con los productos más populares de la subcategoría indicada.
+
+### Consideraciones 
+
+Si la subcategoría indicada no existe, el backend deberá responder con:
+
+`404 Not Found`
+
+Si la subcategoría existe pero no posee productos asociados, puede retornar:
+
+`200 OK`
 
 ---
+
+
 
 
 
