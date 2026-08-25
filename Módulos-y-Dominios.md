@@ -37,51 +37,6 @@ Módulo NestJS
    +---- DTOs
 ```
 
-
-
----
-
-## Funcionalidad, Dominio y Módulo
-
-Una funcionalidad no corresponde necesariamente a un módulo independiente.
-
-Por ejemplo:
-
-```text
-Funcionalidad:
-Obtener productos más vendidos
-
-Dominio:
-Productos
-
-Módulo NestJS:
-ProductosModule
-```
-
-Otro ejemplo:
-
-```text
-Funcionalidad:
-Consultar detalle de producto
-
-Dominio:
-Productos
-
-Módulo NestJS:
-ProductosModule
-```
-
-Por esta razón, EcoTienda no utilizará inicialmente módulos como:
-
-```text
-CarruselOfertasModule
-ProductosPopularesModule
-NuevosProductosModule
-DetalleProductoModule
-```
-
-Estas funcionalidades pertenecen al dominio de Productos y podrán ser gestionadas desde un mismo módulo.
-
 ---
 
 # Dominios Iniciales de EcoTienda
