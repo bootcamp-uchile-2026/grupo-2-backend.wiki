@@ -263,6 +263,12 @@ Obtiene los productos populares asociados a una subcategoría específica del ca
 | :--- | :--- | :--- | :--- | 
 | subcategoriaId | number | Sí | Identificador de la subcategoría cuyos productos populares se desean obtener. |
 
+### Query Parameter
+
+| Parámetro | Tipo | Requerido | Descripción | 
+| :--- | :--- | :--- | :--- | 
+| cantidad | number | No | Cantidad máxima de productos populares a retornar. Por defecto es 4. El Backend no retornará más de 4 productos. |
+
 ### Ejemplo
 
 ```http
