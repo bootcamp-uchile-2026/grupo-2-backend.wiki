@@ -34,7 +34,7 @@ El Backend deberá:
 
 **Query Parameter asociado:**
 
-cantidad: cantidad máxima de productos populares que se desean obtener. Por defecto, el Frontend puede solicitar 4 productos.
+cantidad: cantidad máxima de productos populares que se desean obtener. Si no se especifica, se utilizará un valor predeterminado de 4. El Backend no retornará más de 4 productos, independientemente del valor solicitado.
 
 **DTO de salida:**
 
