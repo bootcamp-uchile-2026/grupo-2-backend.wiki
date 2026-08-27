@@ -1,4 +1,3 @@
-````markdown
 # DTOs
 
 Esta página centraliza los Data Transfer Objects utilizados por la API Backend de EcoTienda.
@@ -1168,8 +1167,6 @@ Actualmente se encuentran definidos DTO para las siguientes áreas:
 - Emprendedores.
 - Artículos.
 - Carrito de compras.
-
-Los DTO de salida permiten controlar qué información interna del Backend es expuesta hacia Frontend y Mobile.
 
 Los contratos definidos en esta página deberán mantenerse sincronizados con [[Endpoints]] y con la documentación OpenAPI/Swagger de la API.
 ````
