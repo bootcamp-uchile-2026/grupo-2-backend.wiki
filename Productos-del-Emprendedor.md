@@ -1,54 +1,65 @@
 # Productos del Emprendedor
 
-La funcionalidad **Productos del Emprendedor** permite que los usuarios de EcoTienda puedan consultar los productos asociados a un emprendedor determinado.
+La funcionalidad **Productos del Emprendedor** permite que los usuarios de **BuenOrigen** consulten los productos asociados a un emprendedor determinado.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en identificar al emprendedor solicitado, consultar los productos asociados a dicho emprendimiento y entregar la información necesaria para que Frontend y Mobile puedan representarlos.
+Desde la perspectiva Backend, esta funcionalidad consiste en identificar al emprendedor solicitado, verificar que exista y consultar los productos asociados mediante la relación `emprendedorId`.
 
-La presentación visual de los productos, tarjetas, filtros, paginación y navegación corresponden a Frontend y Mobile.
+La presentación visual de los productos, tarjetas, filtros, paginación y navegación corresponde a Frontend y Mobile.
 
 ---
 
-## Objetivo
+# Objetivo
 
 Proporcionar a Frontend y Mobile el listado de productos pertenecientes a un emprendedor específico.
 
 ---
 
-## Responsabilidad Backend
+# Estado
 
-El Backend deberá:
+**Implementado**
+
+La funcionalidad se encuentra implementada mediante:
+
+```text
+EmprendedoresModule
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+ProductosService
+        |
+        v
+ProductoResumenDto[]
+```
+
+---
+
+# Responsabilidad Backend
+
+Actualmente el Backend debe:
 
 - Recibir el identificador del emprendedor solicitado.
+- Transformar el parámetro `emprendedorId` a número.
 - Verificar que el emprendedor exista.
 - Consultar los productos asociados al emprendedor.
-- Excluir productos que no correspondan al emprendedor consultado.
-- Entregar únicamente la información necesaria para representar cada producto.
-- Informar cuando el emprendedor solicitado no exista.
-- Entregar una lista vacía cuando el emprendedor exista, pero no posea productos asociados.
+- Seleccionar únicamente productos cuyo `emprendedorId` corresponda al emprendedor solicitado.
+- Transformar los productos a `ProductoResumenDto`.
+- Informar mediante `404 Not Found` cuando el emprendedor no exista.
+- Entregar una lista vacía cuando el emprendedor exista pero no posea productos asociados.
 
 ---
 
-## Contrato de API
+# Contrato de API
 
-**Endpoint asociado:**
+## Endpoint
 
-[GET /emprendedores/:emprendedorId/productos](Endpoints#get-emprendedoresemprendedoridproductos)
-
-**DTO de salida:**
-
-[ProductoEmprendedorDto\[\]](DTOs#productoemprendedordto)
-
-La definición del método HTTP, ruta, parámetros y respuesta se encuentra centralizada en [[Endpoints]].
-
-La estructura completa de los datos de salida se encuentra centralizada en [[DTOs]].
-
----
-
-## Parámetro de Entrada
-
-El endpoint recibe el identificador del emprendedor mediante un parámetro de ruta:
-
-`emprendedorId`
+```http
+GET /emprendedores/:emprendedorId/productos
+```
 
 Ejemplo:
 
@@ -56,29 +67,161 @@ Ejemplo:
 GET /emprendedores/2/productos
 ```
 
-El Backend deberá utilizar este identificador para buscar al emprendedor y posteriormente consultar sus productos asociados.
+## Parámetro de Ruta
+
+```text
+emprendedorId
+```
+
+Tipo esperado:
+
+```text
+number
+```
+
+## DTO de salida
+
+```typescript
+ProductoResumenDto[]
+```
+
+La definición general del endpoint se encuentra centralizada en:
+
+[[Endpoints]]
+
+La estructura del DTO se encuentra documentada en:
+
+[[DTOs]]
 
 ---
 
-## Información de los Productos
+# Parámetro `emprendedorId`
 
-Cada producto podrá contener información como:
+El Controller recibe el identificador mediante:
 
-- Identificador del producto.
-- Nombre del producto.
-- Marca.
-- Precio.
-- Imagen principal.
+```typescript
+@Param('emprendedorId', ParseIntPipe) emprendedorId: number
+```
 
-La estructura exacta de los datos expuestos será definida mediante `ProductoEmprendedorDto`.
+Los parámetros de una URL llegan originalmente como texto.
+
+Por ejemplo:
+
+```http
+GET /emprendedores/2/productos
+```
+
+entrega inicialmente:
+
+```text
+"2"
+```
+
+`ParseIntPipe` lo transforma en:
+
+```typescript
+2
+```
+
+Conceptualmente:
+
+```text
+HTTP
+"2"
+ |
+ v
+ParseIntPipe
+ |
+ v
+2
+ |
+ v
+EmprendedoresController
+```
 
 ---
 
-## Relación entre Emprendedor y Producto
+# Validación del Identificador
 
-Un emprendedor podrá tener uno o varios productos asociados.
+Si el parámetro no puede convertirse a un número entero:
 
-La relación conceptual será:
+```http
+GET /emprendedores/abc/productos
+```
+
+`ParseIntPipe` genera:
+
+```text
+400 Bad Request
+```
+
+antes de que la solicitud llegue al Service.
+
+Conceptualmente:
+
+```text
+emprendedorId
+      |
+      v
+ParseIntPipe
+      |
+ +----+----+
+ |         |
+válido   inválido
+ |         |
+ v         v
+number    400
+ |       Bad Request
+ v
+Service
+```
+
+---
+
+# Verificación del Emprendedor
+
+Antes de buscar los productos, `EmprendedoresService` comprueba que el emprendedor exista.
+
+Conceptualmente:
+
+```typescript
+const emprendedorEncontrado = this.emprendedores.find(
+  (emprendedor) => emprendedor.id === emprendedorId,
+);
+```
+
+Si no existe:
+
+```typescript
+if (!emprendedorEncontrado) {
+  throw new NotFoundException('Emprendedor no encontrado');
+}
+```
+
+Por lo tanto:
+
+```text
+emprendedorId
+      |
+      v
+Buscar emprendedor
+      |
+ +----+----+
+ |         |
+Existe   No existe
+ |         |
+ v         v
+Buscar    404
+productos Not Found
+```
+
+---
+
+# Relación entre Emprendedor y Producto
+
+Un emprendedor puede tener múltiples productos asociados.
+
+Conceptualmente:
 
 ```text
 Emprendedor
@@ -90,36 +233,344 @@ Emprendedor
 Producto
 ```
 
-Cada producto deberá identificar al emprendedor al cual pertenece.
+La relación se representa actualmente mediante:
+
+```typescript
+emprendedorId: number;
+```
+
+dentro del modelo `Producto`.
+
+Por ejemplo:
+
+```typescript
+{
+  id: 10,
+  emprendedorId: 2,
+  nombre: 'Bolsa Reutilizable'
+}
+```
+
+indica que el producto pertenece al emprendedor:
+
+```text
+id = 2
+```
+
+---
+
+# Búsqueda de Productos
+
+La búsqueda de productos no se realiza directamente dentro de `EmprendedoresService`.
+
+Después de verificar que el emprendedor exista, se utiliza:
+
+```text
+ProductosService
+```
+
+mediante:
+
+```typescript
+this.productosService.obtenerProductosPorEmprendedor(
+  emprendedorId,
+);
+```
+
+Conceptualmente:
+
+```text
+EmprendedoresService
+        |
+        | emprendedorId
+        v
+ProductosService
+        |
+        | filter()
+        v
+Producto.emprendedorId === emprendedorId
+        |
+        v
+ProductoResumenDto[]
+```
+
+---
+
+# Separación de Responsabilidades
+
+La responsabilidad de comprobar que el emprendedor exista pertenece actualmente a:
+
+```text
+EmprendedoresService
+```
+
+Mientras que la lógica de consultar productos pertenece a:
+
+```text
+ProductosService
+```
+
+Conceptualmente:
+
+```text
+EmprendedoresService
+        |
+        | verifica
+        v
+    Emprendedor
+        |
+        | solicita productos
+        v
+ProductosService
+        |
+        | filtra
+        v
+    Producto[]
+```
+
+Esto evita duplicar lógica relacionada con productos dentro del dominio Emprendedores.
+
+---
+
+# Comunicación entre Módulos
+
+Para que `EmprendedoresService` pueda utilizar `ProductosService`, existe una relación entre ambos módulos.
+
+Conceptualmente:
+
+```text
+EmprendedoresModule
+        |
+        | imports
+        v
+ProductosModule
+```
+
+`ProductosModule` exporta:
+
+```text
+ProductosService
+```
+
+permitiendo que pueda ser utilizado desde `EmprendedoresService`.
+
+La dependencia se recibe mediante inyección de dependencias:
+
+```typescript
+constructor(
+  private readonly productosService: ProductosService,
+) {}
+```
+
+---
+
+# Filtrado por `emprendedorId`
+
+Dentro de `ProductosService`, los productos se seleccionan mediante su relación con el emprendedor.
+
+Conceptualmente:
+
+```typescript
+const productosEmprendedor = this.productos.filter(
+  (producto) => producto.emprendedorId === emprendedorId,
+);
+```
+
+Por ejemplo, si existen:
+
+```text
+Producto A → emprendedorId = 1
+Producto B → emprendedorId = 2
+Producto C → emprendedorId = 2
+Producto D → emprendedorId = 3
+```
+
+y se consulta:
+
+```http
+GET /emprendedores/2/productos
+```
+
+se seleccionan:
+
+```text
+Producto B
+Producto C
+```
+
+---
+
+# DTO de Salida
+
+La operación utiliza:
+
+```text
+ProductoResumenDto
+```
+
+con la siguiente estructura:
+
+```typescript
+export class ProductoResumenDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+Por lo tanto, la respuesta del endpoint corresponde a:
+
+```typescript
+ProductoResumenDto[]
+```
+
+---
+
+# ProductoResumenDto como DTO Reutilizable
+
+Esta funcionalidad inicialmente consideró la creación de:
+
+```text
+ProductoEmprendedorDto
+```
+
+Sin embargo, esa estructura duplicaba información que podía representarse mediante un DTO resumido reutilizable.
+
+Por esta razón, actualmente se utiliza:
+
+```text
+ProductoResumenDto
+```
+
+Conceptualmente:
+
+```text
+ANTES
+
+Productos del Emprendedor
+        |
+        v
+ProductoEmprendedorDto[]
+
+
+ACTUALMENTE
+
+Productos del Emprendedor
+        |
+        v
+ProductoResumenDto[]
+```
+
+Esto permite utilizar un contrato genérico para representar productos resumidos sin crear un DTO exclusivamente por el contexto donde aparece.
+
+---
+
+# Modelo vs DTO
+
+El modelo `Producto` contiene más información que la necesaria para esta operación.
 
 Por ejemplo:
 
 ```text
-Producto
-    |
-    v
+id
+subcategoriaId
 emprendedorId
+marca
+nombre
+descripcion
+precio
+precioOferta
+imagenUrl
+imagenes
+stock
+puntuacion
+ventasUltimoMes
+fechaCreacion
+colores
+tallas
 ```
 
-Esta relación permitirá al Backend obtener únicamente los productos correspondientes al emprendedor consultado.
+Sin embargo, la respuesta solamente necesita:
+
+```text
+id
+marca
+nombre
+precio
+imagenUrl
+```
+
+Conceptualmente:
+
+```text
+Producto
+    |
+    | filter por emprendedorId
+    v
+Productos del Emprendedor
+    |
+    | map()
+    v
+ProductoResumenDto[]
+```
 
 ---
 
-## Reglas de Negocio
+# Flujo Completo de la Operación
 
-Para obtener los productos de un emprendedor deberán cumplirse las siguientes condiciones:
-
-- El `emprendedorId` debe corresponder a un emprendedor existente.
-- Cada producto deberá estar asociado a un emprendedor.
-- Solo deberán retornarse productos pertenecientes al emprendedor consultado.
-- Si el emprendedor existe y no posee productos asociados, el Backend deberá devolver una lista vacía.
-- Si el emprendedor no existe, el Backend deberá responder con un error `404 Not Found`.
-
-> **Pendiente de definición:** determinar si los productos deberán cumplir además condiciones como estado activo, publicación vigente, stock disponible u otras reglas de negocio antes de ser mostrados.
+```text
+GET /emprendedores/2/productos
+              |
+              v
+        ParseIntPipe
+              |
+              v
+   emprendedorId: number
+              |
+              v
+ EmprendedoresController
+              |
+              v
+  EmprendedoresService
+              |
+              | find()
+              v
+   ¿Existe emprendedor?
+        |
+   +----+----+
+   |         |
+  Sí         No
+   |         |
+   v         v
+Productos   404
+Service    Not Found
+   |
+   | filter()
+   v
+Productos con
+emprendedorId = 2
+   |
+   | map()
+   v
+ProductoResumenDto[]
+   |
+   v
+ 200 OK
+```
 
 ---
 
-## Ejemplo de Respuesta
+# Ejemplo de Solicitud
+
+```http
+GET /emprendedores/2/productos
+```
+
+---
+
+# Ejemplo de Respuesta
 
 ```json
 [
@@ -140,29 +591,101 @@ Para obtener los productos de un emprendedor deberán cumplirse las siguientes c
 ]
 ```
 
+Respuesta HTTP:
+
+```text
+200 OK
+```
+
 ---
 
-## Emprendedor sin Productos
+# Emprendedor sin Productos
 
-Si el emprendedor existe, pero no posee productos asociados, el Backend deberá responder con una lista vacía:
+Si el emprendedor existe pero ningún producto posee su `emprendedorId`, el resultado de:
+
+```typescript
+filter()
+```
+
+será:
+
+```typescript
+[]
+```
+
+Por lo tanto, el Backend responde:
 
 ```json
 []
 ```
 
-Este caso no deberá considerarse un error.
+con:
+
+```text
+200 OK
+```
+
+Esto no se considera un error.
+
+Conceptualmente:
+
+```text
+Emprendedor existe
+       |
+       v
+Buscar productos
+       |
+       v
+0 coincidencias
+       |
+       v
+[]
+       |
+       v
+200 OK
+```
 
 ---
 
-## Manejo de Errores
+# Manejo de Errores
 
-Si el identificador recibido no corresponde a un emprendedor existente, el Backend deberá responder:
+## Identificador inválido
+
+Ejemplo:
 
 ```http
+GET /emprendedores/abc/productos
+```
+
+Respuesta:
+
+```text
+400 Bad Request
+```
+
+Gestionado por:
+
+```text
+ParseIntPipe
+```
+
+---
+
+## Emprendedor inexistente
+
+Ejemplo:
+
+```http
+GET /emprendedores/999/productos
+```
+
+Si el emprendedor no existe:
+
+```text
 404 Not Found
 ```
 
-Ejemplo de respuesta:
+Ejemplo conceptual:
 
 ```json
 {
@@ -174,9 +697,38 @@ Ejemplo de respuesta:
 
 ---
 
-## Relación con el Perfil de Emprendedor
+# Respuestas HTTP
 
-Desde el perfil público de un emprendedor, Frontend y Mobile podrán solicitar los productos asociados mediante este endpoint.
+| Código | Situación |
+| --- | --- |
+| `200 OK` | Productos obtenidos correctamente |
+| `200 OK` con `[]` | El emprendedor existe pero no posee productos |
+| `400 Bad Request` | `emprendedorId` no corresponde a un entero válido |
+| `404 Not Found` | El emprendedor solicitado no existe |
+
+---
+
+# Relación con el Perfil de Emprendedor
+
+Desde [[Perfil de Emprendedor]], Frontend y Mobile pueden solicitar los productos asociados mediante:
+
+```http
+GET /emprendedores/:emprendedorId/productos
+```
+
+Conceptualmente:
+
+```text
+Perfil de Emprendedor
+          |
+          v
+GET /emprendedores/:emprendedorId
+          |
+          v
+EmprendedorDetalleDto
+```
+
+y de manera independiente:
 
 ```text
 Perfil de Emprendedor
@@ -185,78 +737,155 @@ Perfil de Emprendedor
 GET /emprendedores/:emprendedorId/productos
           |
           v
-Backend
-          |
-          v
-ProductoEmprendedorDto[]
-          |
-          v
-Listado de Productos
+ProductoResumenDto[]
 ```
 
-Ver [[Perfil de Emprendedor]].
+De esta forma, el perfil y los productos utilizan contratos independientes.
 
 ---
 
-## Relación con el Backend
+# Documentación Swagger
 
-```text
-Frontend / Mobile
-       |
-       | GET /emprendedores/:emprendedorId/productos
-       v
-EmprendedoresController
-       |
-       v
-EmprendedoresService
-       |
-       | verificar emprendedor
-       v
-Emprendedor
-       |
-       | buscar productos asociados
-       v
-Productos
-       |
-       | transformar información
-       v
-ProductoEmprendedorDto[]
-       |
-       v
-Frontend / Mobile
-```
+El endpoint se encuentra documentado mediante:
 
----
-
-## Consideraciones para Swagger
-
-El endpoint deberá documentarse utilizando los decoradores de Swagger correspondientes.
-
-Se deberá documentar:
-
-- La descripción de la operación.
-- El parámetro `emprendedorId`.
-- El DTO de respuesta `ProductoEmprendedorDto`.
-- Que la respuesta corresponde a un arreglo.
-- La respuesta exitosa `200 OK`.
-- La respuesta `404 Not Found` cuando el emprendedor no exista.
-
-Decoradores esperados:
-
-```text
+```typescript
 @ApiOperation()
 @ApiParam()
 @ApiOkResponse()
 @ApiNotFoundResponse()
 ```
 
+El parámetro:
+
+```text
+emprendedorId
+```
+
+se documenta como:
+
+```text
+Number
+```
+
+La respuesta exitosa corresponde a:
+
+```typescript
+ProductoResumenDto[]
+```
+
+y se documenta como arreglo mediante:
+
+```typescript
+@ApiOkResponse({
+  type: ProductoResumenDto,
+  isArray: true,
+})
+```
+
+Para mayor información consultar:
+
+[[OpenAPI y Swagger]]
+
 ---
 
-## Pendientes de Definición
+# Reglas de Negocio Actuales
 
+Actualmente las reglas pueden resumirse como:
 
-> **Pendiente de definición:** Se permitirá ordenar los productos por precio, popularidad, fecha de creación u otros criterios.
+```text
+1. emprendedorId debe ser un entero válido.
 
-> **Pendiente de definición:** Se excluiran productos sin stock, desactivados o no publicados.
+2. El emprendedor debe existir.
 
-> **Pendiente de definición:** Se utilizará el mismo DTO en otras funcionalidades o si `ProductoEmprendedorDto` será exclusivo para este endpoint.
+3. Si no existe:
+      404 Not Found.
+
+4. Si existe:
+      buscar productos mediante ProductosService.
+
+5. Seleccionar productos cuyo:
+      producto.emprendedorId === emprendedorId.
+
+6. Transformarlos a:
+      ProductoResumenDto[].
+
+7. Si no existen productos:
+      retornar [].
+```
+
+---
+
+# Reglas que Actualmente no se Aplican
+
+La implementación actual no filtra todavía productos según:
+
+```text
+stock
+estadoActivo
+estadoPublicacion
+fechaPublicacion
+disponibilidad
+```
+
+Por lo tanto, actualmente el criterio utilizado es:
+
+```text
+producto.emprendedorId === emprendedorId
+```
+
+---
+
+# Posibles Mejoras Futuras
+
+Posteriormente podrán evaluarse:
+
+- Excluir productos sin stock.
+- Incorporar estado activo o publicado.
+- Incorporar paginación.
+- Ordenar por precio.
+- Ordenar por popularidad.
+- Ordenar por fecha de creación.
+- Incorporar filtros.
+- Permitir búsqueda dentro de los productos del emprendedor.
+
+Estas mejoras deberán incorporarse únicamente cuando sean requeridas por las reglas de negocio de BuenOrigen.
+
+---
+
+# Relación con la Arquitectura
+
+La funcionalidad cruza dos dominios:
+
+```text
+Emprendedores
++
+Productos
+```
+
+y utiliza:
+
+```text
+EmprendedoresModule
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+ProductosService
+        |
+        v
+ProductoResumenDto[]
+```
+
+Páginas relacionadas:
+
+- [[Nuestros Emprendedores]]
+- [[Perfil de Emprendedor]]
+- [[Endpoints]]
+- [[DTOs]]
+- [[Servicios de la API]]
+- [[OpenAPI y Swagger]]
+- [[Módulos y Dominios]]
