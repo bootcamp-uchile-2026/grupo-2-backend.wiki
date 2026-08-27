@@ -1,12 +1,12 @@
 # Perfil
 
 ## Funcionalidad 
-Proporcionar las funcionalidades necesarias para la creación, acceso y consulta de la cuenta del usuario.
+Permite al usuario crear una cuenta y consultar la información asociada a su perfil dentro de la plataforma.
 
 ---
 
 ## Objetivo
-(Texto)
+Proporcionar las funcionalidades necesarias para registrar al usuario y permitir la consulta de su información personal una vez autenticado.
 
 ---
 
