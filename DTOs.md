@@ -1,3 +1,4 @@
+````markdown
 # DTOs
 
 Esta página centraliza los Data Transfer Objects utilizados por la API Backend de EcoTienda.
@@ -31,7 +32,7 @@ DTO de salida.
 | `id` | number | Sí | Identificador único del producto |
 | `nombre` | string | Sí | Nombre del producto |
 | `precio` | number | Sí | Precio normal del producto |
-| `precioOferta` | number \| null | No | Precio con descuento cuando corresponda |
+| `precioOferta` | number \| null | Sí, puede ser `null` | Precio con descuento cuando corresponda. Si no existe oferta, su valor es `null` |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
@@ -51,10 +52,10 @@ export class ProductoResumenNuevosDto {
 ```json
 {
   "id": 103,
-  "nombre": "Leche Entera 1 Litro",
-  "precio": 1290,
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
   "precioOferta": null,
-  "imagenUrl": "https://ejemplo.cl/imagenes/leche.jpg"
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
 }
 ```
 
@@ -92,7 +93,7 @@ DTO de salida.
 | `marca` | string | Sí | Marca del producto |
 | `nombre` | string | Sí | Nombre del producto |
 | `precio` | number | Sí | Precio actual del producto |
-| `puntuacion` | number \| null | No | Puntuación o valoración promedio del producto |
+| `puntuacion` | number \| null | Sí, puede ser `null` | Puntuación o valoración promedio del producto. Puede ser `null` si todavía no posee valoración |
 | `imagenUrl` | string | Sí | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
@@ -113,11 +114,11 @@ export class ProductoMasVendidoDto {
 ```json
 {
   "id": 25,
-  "marca": "Totto",
-  "nombre": "Maleta de Viaje Mediana Trip Negra",
-  "precio": 62990,
+  "marca": "EcoWear",
+  "nombre": "Polera de Algodón Orgánico",
+  "precio": 12990,
   "puntuacion": 4.5,
-  "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
+  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
 }
 ```
 
@@ -177,13 +178,13 @@ export class ProductoOfertaDto {
 
 ```json
 {
-  "id": 25,
-  "marca": "Totto",
-  "nombre": "Maleta de Viaje Mediana Trip Negra",
-  "precioOriginal": 62990,
-  "precioDescuento": 28290,
-  "descuentoPorcentaje": 55,
-  "imagenUrl": "https://ejemplo.cl/imagenes/maleta-trip-negra.jpg"
+  "id": 1,
+  "marca": "EcoWear",
+  "nombre": "Polera de algodón",
+  "precioOriginal": 12990,
+  "precioDescuento": 9990,
+  "descuentoPorcentaje": 23,
+  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
 }
 ```
 
@@ -354,8 +355,8 @@ export class ProductoDetalleDto {
   precio: number;
   descripcion: string;
   imagenes: string[];
-  colores: string[];
-  tallas: string[];
+  colores?: string[];
+  tallas?: string[];
 }
 ```
 
@@ -391,11 +392,203 @@ El endpoint devuelve un producto:
 ProductoDetalleDto
 ```
 
-> La estructura podrá ampliarse posteriormente si se definen nuevas necesidades para variantes, stock u otras características del producto.
+---
+
+## HuellaVerdeProductoDto
+
+DTO de salida utilizado para representar la información de sustentabilidad asociada a un producto de EcoTienda.
+
+### Utilizado por
+
+`GET /productos/:productoId/huella-verde`
+
+Página relacionada:
+
+[[Huella Verde del Producto]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `calificacionSustentable` | number \| null | Sí, puede ser `null` | Calificación sustentable del producto en una escala de 1 a 5 |
+| `materiales` | string[] | Sí | Lista de materiales utilizados en la elaboración del producto |
+| `elaboracion` | string \| null | Sí, puede ser `null` | Descripción resumida del proceso de elaboración del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class HuellaVerdeProductoDto {
+  calificacionSustentable: number | null;
+  materiales: string[];
+  elaboracion: string | null;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "calificacionSustentable": 4.8,
+  "materiales": [
+    "Algodón orgánico",
+    "Tintes naturales"
+  ],
+  "elaboracion": "Producto confeccionado utilizando algodón orgánico y procesos de bajo impacto ambiental."
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve:
+
+```typescript
+HuellaVerdeProductoDto
+```
+
+Si el producto existe pero todavía no posee información completa de Huella Verde, podrá devolver:
+
+```json
+{
+  "calificacionSustentable": null,
+  "materiales": [],
+  "elaboracion": null
+}
+```
 
 ---
 
+## ValoracionDetalleDto
 
+DTO de salida utilizado para representar una valoración pública asociada a un producto de EcoTienda.
+
+### Utilizado por
+
+`GET /productos/:productoId/valoraciones`
+
+Página relacionada:
+
+[[Valoraciones de Producto]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único de la valoración |
+| `autor` | string | Sí | Nombre público del autor de la valoración |
+| `comentario` | string | Sí | Comentario realizado sobre el producto |
+| `puntuacion` | number | Sí | Puntuación otorgada al producto en una escala de 1 a 5 |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ValoracionDetalleDto {
+  id: number;
+  autor: string;
+  comentario: string;
+  puntuacion: number;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 1,
+  "autor": "María",
+  "comentario": "Muy buen producto y excelente calidad.",
+  "puntuacion": 5
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ValoracionDetalleDto[]
+```
+
+Si el producto existe pero no posee valoraciones públicas, devuelve:
+
+```json
+[]
+```
+
+---
+
+## ProductoRelacionadoDto
+
+DTO de salida utilizado para representar productos relacionados con el producto que se encuentra consultando el comprador.
+
+### Utilizado por
+
+`GET /productos/:productoId/relacionados`
+
+Página relacionada:
+
+[[Productos Relacionados]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `marca` | string | Sí | Marca del producto |
+| `nombre` | string | Sí | Nombre del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoRelacionadoDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 2,
+  "marca": "EcoWear",
+  "nombre": "Polera orgánica",
+  "precio": 15990,
+  "imagenUrl": "https://ejemplo.cl/productos/polera-organica.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoRelacionadoDto[]
+```
+
+Si el producto existe pero no posee productos relacionados, devuelve:
+
+```json
+[]
+```
+
+---
 
 # DTOs de Sub Categorías
 
@@ -409,7 +602,7 @@ DTO de salida utilizado para representar las subcategorías disponibles dentro d
 
 Página relacionada:
 
-[[Subcategorías existentes]]
+[[Subcategorías Existentes]]
 
 ### Tipo
 
@@ -419,10 +612,10 @@ DTO de salida.
 
 | Campo | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `id` | number | Sí | Identificador único de la subcategoría  |
-| `nombre` | string | Sí | Nombre visible de la subcategoría  (ej: "Poleras", "Pantalones") |
-| `slug` | string | Sí | Identificador de texto amigable para la URL (ej: "poleras") |
-| `imagenUrl` | string | No | URL de la imagen representativa de la categoría |
+| `id` | number | Sí | Identificador único de la subcategoría |
+| `nombre` | string | Sí | Nombre visible de la subcategoría, por ejemplo: "Poleras" |
+| `slug` | string | Sí | Identificador de texto amigable para la URL, por ejemplo: "poleras" |
+| `imagenUrl` | string | No | URL de la imagen representativa de la subcategoría |
 
 ### Representación conceptual en TypeScript
 
@@ -466,7 +659,7 @@ DTO de salida utilizado para representar los productos asociados a una subcatego
 
 Página relacionada:
 
-[[Productos por subcategoría]]
+[[Productos por Subcategoría]]
 
 ### Tipo
 
@@ -478,7 +671,7 @@ DTO de salida.
 |---|---|---|---|
 | `id` | number | Sí | Identificador único del producto |
 | `nombre` | string | Sí | Nombre visible del producto |
-| `descripcion` | string | Sí | Descripción del producto. |
+| `descripcion` | string | Sí | Descripción del producto |
 | `precio` | number | Sí | Precio actual del producto |
 | `imagenUrl` | string | No | URL de la imagen representativa del producto |
 | `stock` | number | Sí | Cantidad disponible del producto |
@@ -486,7 +679,7 @@ DTO de salida.
 ### Representación conceptual en TypeScript
 
 ```typescript
-export class ProductoDto {
+export class ProductoSubCategoriaDto {
   id: number;
   nombre: string;
   descripcion: string;
@@ -519,7 +712,62 @@ ProductoSubCategoriaDto[]
 
 ---
 
+## PopularSubCategoriaDto
 
+DTO de salida utilizado para representar productos populares pertenecientes a una subcategoría específica.
+
+### Utilizado por
+
+`GET /subcategorias/{subcategoriaId}/productos/populares`
+
+Página relacionada:
+
+[[Productos más Populares por Subcategoría]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | number | Sí | Identificador único del producto |
+| `nombre` | string | Sí | Nombre visible del producto |
+| `precio` | number | Sí | Precio actual del producto |
+| `imagenUrl` | string | No | URL de la imagen principal del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class PopularSubCategoriaDto {
+  id: number;
+  nombre: string;
+  precio: number;
+  imagenUrl?: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 15,
+  "nombre": "Polera de algodón orgánico",
+  "precio": 12990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera-algodon.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+PopularSubCategoriaDto[]
+```
+
+---
 
 # DTOs de Emprendedores
 
@@ -829,3 +1077,99 @@ export class CarritoResumenDto {
   "total": 16970
 }
 ```
+
+---
+
+# Relación entre DTOs y Endpoints
+
+Los DTO definidos en esta página representan los contratos de datos utilizados por los endpoints documentados en [[Endpoints]].
+
+Conceptualmente:
+
+```text
+Endpoint
+   |
+   v
+Controller
+   |
+   v
+Service
+   |
+   v
+DTO de salida
+   |
+   v
+Frontend / Mobile
+```
+
+Por ejemplo:
+
+```text
+GET /productos/1/valoraciones
+        |
+        v
+ProductosController
+        |
+        v
+ProductosService
+        |
+        v
+ValoracionDetalleDto[]
+```
+
+Otro ejemplo:
+
+```text
+GET /productos/1/huella-verde
+        |
+        v
+ProductosController
+        |
+        v
+ProductosService
+        |
+        v
+HuellaVerdeProductoDto
+```
+
+Y para productos relacionados:
+
+```text
+GET /productos/1/relacionados?cantidad=4
+        |
+        v
+ProductosController
+        |
+        v
+ProductosService
+        |
+        v
+ProductoRelacionadoDto[]
+```
+
+---
+
+# Resumen
+
+Actualmente se encuentran definidos DTO para las siguientes áreas:
+
+- Productos nuevos.
+- Productos más vendidos.
+- Productos en oferta.
+- Búsqueda de productos.
+- Productos favoritos.
+- Detalle de producto.
+- Huella Verde del Producto.
+- Valoraciones de Producto.
+- Productos Relacionados.
+- Subcategorías.
+- Productos por Subcategoría.
+- Productos populares por Subcategoría.
+- Emprendedores.
+- Artículos.
+- Carrito de compras.
+
+Los DTO de salida permiten controlar qué información interna del Backend es expuesta hacia Frontend y Mobile.
+
+Los contratos definidos en esta página deberán mantenerse sincronizados con [[Endpoints]] y con la documentación OpenAPI/Swagger de la API.
+````
