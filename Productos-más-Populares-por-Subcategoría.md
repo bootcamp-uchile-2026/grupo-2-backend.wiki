@@ -38,7 +38,7 @@ cantidad: cantidad máxima de productos populares que se desean obtener. Si no s
 
 **DTO de salida:**
 
-[PopularesSubCategoriaDto[]](DTOs#popularessubcategoriadto)
+[PopularSubCategoriaDto[]](DTOs#popularsubcategoriadto)
 
 La definición del parámetro `cantidad`, método HTTP, ruta y respuesta se encuentra centralizada en [[Endpoints]].
 
