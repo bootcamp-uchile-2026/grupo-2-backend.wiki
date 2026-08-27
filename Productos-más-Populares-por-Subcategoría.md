@@ -60,19 +60,11 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Relación con la Página de Categorías
 
-GET /categorias
-       │
-       ▼
-Seleccionar una categoría
-       │
-       ▼
-GET /categorias/{categoriaId}/subcategorias
-       │
-       ▼
-Seleccionar una subcategoría
-       │
-       ▼
-GET /subcategorias/{subcategoriaId}/productos/populares
-       │
-       ▼
-Productos más populares
+```mermaid
+flowchart TD
+    A["GET /categorias"] --> B["Seleccionar una categoría"]
+    B --> C["GET /categorias/{categoriaId}/subcategorias"]
+    C --> D["Seleccionar una subcategoría"]
+    D --> E["GET /subcategorias/{subcategoriaId}/productos/populares"]
+    E --> F["Productos más populares"]
+```
