@@ -34,6 +34,10 @@
 - [[Valoraciones de Producto]]
 - [[Productos Relacionados]]
 
+### Cuenta de Usuario
+
+- [[Perfil]]
+
 ## Arquitectura Backend
 
 - [[Funcionalidades Backend]]
