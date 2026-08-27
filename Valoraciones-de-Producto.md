@@ -1,198 +1,250 @@
 # Valoraciones de Producto
 
-La funcionalidad **Valoraciones de Producto** permite mostrar las evaluaciones públicas asociadas a un producto disponible en EcoTienda.
+La funcionalidad **Valoraciones de Producto** permite mostrar las evaluaciones públicas asociadas a un producto disponible en **BuenOrigen**.
 
-Esta información será presentada dentro del detalle del producto y permitirá que Frontend y Mobile muestren los comentarios y puntuaciones realizados por otros usuarios.
+Esta información puede presentarse dentro del detalle del producto y permite que Frontend y Mobile muestren comentarios y puntuaciones realizadas sobre un producto determinado.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en obtener las valoraciones públicas asociadas al producto consultado.
-
----
-
-## Objetivo
-
-Proporcionar a Frontend y Mobile las valoraciones públicas asociadas a un producto.
+Desde la perspectiva Backend, esta funcionalidad consiste en recibir el identificador de un producto, verificar que exista, consultar sus valoraciones y devolver únicamente aquellas habilitadas para exposición pública.
 
 ---
 
-## Responsabilidad Backend
+# Objetivo
 
-El Backend deberá:
+Proporcionar a Frontend y Mobile las valoraciones públicas asociadas a un producto determinado.
 
-- Identificar el producto consultado.
+---
+
+# Estado
+**Implementado**
+
+La funcionalidad se encuentra implementada mediante:
+
+```text
+ProductosModule
+      |
+      v
+ProductosController
+      |
+      v
+ProductosService
+      |
+      v
+ValoracionDetalleDto[]
+```
+
+Actualmente la funcionalidad permite únicamente:
+
+```text
+Consultar valoraciones públicas
+```
+
+La creación, modificación o eliminación de valoraciones permanece pendiente.
+
+---
+
+# Responsabilidad Backend
+
+Actualmente el Backend debe:
+
+- Recibir el identificador del producto.
+- Transformar `productoId` a un número entero.
 - Verificar que el producto exista.
 - Consultar las valoraciones asociadas al producto.
-- Entregar únicamente las valoraciones habilitadas para exposición pública.
-- Entregar el autor público de la valoración.
-- Entregar el comentario asociado.
-- Entregar la puntuación asignada al producto.
-- Manejar correctamente el caso en que un producto todavía no tenga valoraciones.
+- Seleccionar únicamente las valoraciones cuya propiedad `publicada` sea `true`.
+- Entregar el nombre público del autor.
+- Entregar el comentario.
+- Entregar la puntuación.
+- Transformar las valoraciones a `ValoracionDetalleDto`.
+- Retornar una lista vacía cuando el producto exista pero no tenga valoraciones públicas.
+- Responder `404 Not Found` cuando el producto no exista.
 
 ---
 
-## Contrato de API
+# Contrato de API
 
-Las valoraciones serán obtenidas mediante un endpoint asociado a un producto.
-
-### Endpoint
+## Endpoint
 
 ```http
 GET /productos/:productoId/valoraciones
 ```
 
-### Parámetro de ruta
+Ejemplo:
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | `number` | Sí | Identificador único del producto cuyas valoraciones se desean consultar. |
+```http
+GET /productos/1/valoraciones
+```
 
-### Respuesta
-
-El endpoint devolverá una lista:
+## Parámetro de Ruta
 
 ```text
+productoId
+```
+
+Tipo esperado:
+
+```text
+number
+```
+
+## DTO de salida
+
+```typescript
 ValoracionDetalleDto[]
 ```
 
-La definición general de los endpoints deberá mantenerse centralizada en [[Endpoints]].
+La definición general del endpoint se encuentra centralizada en:
 
-La definición de los DTO deberá mantenerse centralizada en [[DTOs]].
+[[Endpoints]]
+
+La estructura completa del DTO se encuentra documentada en:
+
+[[DTOs]]
 
 ---
 
-## DTO asociado
+# Parámetro `productoId`
 
-Cada valoración será representada mediante:
+El Controller recibe el identificador mediante:
+
+```typescript
+@Param('productoId', ParseIntPipe) productoId: number
+```
+
+Los parámetros recibidos mediante HTTP llegan inicialmente como texto.
+
+Por ejemplo:
+
+```http
+GET /productos/1/valoraciones
+```
+
+entrega inicialmente:
 
 ```text
-ValoracionDetalleDto
+"1"
 ```
+
+`ParseIntPipe` transforma el valor en:
+
+```typescript
+1
+```
+
+antes de entregarlo al método del Controller.
 
 Conceptualmente:
 
-```ts
-export class ValoracionDetalleDto {
-  id: number;
-  autor: string;
-  comentario: string;
-  puntuacion: number;
-}
-```
-
-El endpoint devolverá:
-
-```ts
-ValoracionDetalleDto[]
-```
-
----
-
-## Estructura
-
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | `number` | Sí | Identificador único de la valoración. |
-| `autor` | `string` | Sí | Nombre público del autor de la valoración. |
-| `comentario` | `string` | Sí | Comentario realizado sobre el producto. |
-| `puntuacion` | `number` | Sí | Puntuación otorgada al producto en una escala de 1 a 5. |
-
----
-
-## Ejemplo de respuesta
-
-```json
-[
-  {
-    "id": 1,
-    "autor": "María",
-    "comentario": "Muy buen producto y excelente calidad.",
-    "puntuacion": 5
-  },
-  {
-    "id": 2,
-    "autor": "Carlos",
-    "comentario": "Buena calidad y materiales.",
-    "puntuacion": 4
-  }
-]
+```text
+HTTP
+"1"
+ |
+ v
+ParseIntPipe
+ |
+ v
+1
+ |
+ v
+ProductosController
 ```
 
 ---
 
-## Producto sin valoraciones
+# Validación mediante ParseIntPipe
 
-Si el producto existe pero todavía no posee valoraciones públicas, el Backend deberá responder con una lista vacía:
+Una solicitud válida:
 
-```json
-[]
+```http
+GET /productos/1/valoraciones
 ```
 
-La ausencia de valoraciones no significa que el producto no exista.
-
----
-
-## Puntuación
-
-Cada valoración utilizará una escala numérica de:
+permite transformar correctamente:
 
 ```text
-1 a 5
+"1"
 ```
 
-donde:
+en:
+
+```typescript
+1
+```
+
+Sin embargo:
+
+```http
+GET /productos/abc/valoraciones
+```
+
+contiene un identificador que no puede convertirse a un número entero.
+
+En este caso NestJS responde:
 
 ```text
-1 → Evaluación mínima
-2
-3
-4
-5 → Evaluación máxima
+400 Bad Request
 ```
 
-La puntuación será representada mediante:
+antes de ejecutar la lógica de `ProductosService`.
 
-```ts
-puntuacion: number;
-```
-
----
-
-## Comentario
-
-Cada valoración contendrá un comentario asociado al producto.
-
-Ejemplo:
+Conceptualmente:
 
 ```text
-Muy buen producto y excelente calidad.
-```
-
-La propiedad será representada mediante:
-
-```ts
-comentario: string;
+productoId
+    |
+    v
+ParseIntPipe
+    |
+ +--+--+
+ |     |
+Sí     No
+ |     |
+ v     v
+number 400 Bad Request
+ |
+ v
+ProductosService
 ```
 
 ---
 
-## Autor
+# Verificación del Producto
 
-Cada valoración deberá identificar al autor mediante un nombre destinado a exposición pública.
+Antes de consultar las valoraciones, el Service verifica que el producto solicitado exista.
 
-Ejemplo:
+Conceptualmente:
 
-```json
-{
-  "autor": "María"
-}
+```text
+Producto[]
+    |
+    | find()
+    v
+producto.id === productoId
+    |
+ +--+--+
+ |     |
+Sí     No
+ |     |
+ v     v
+Producto  undefined
 ```
 
-La API no deberá exponer información privada del usuario.
+Si el producto no existe:
+
+```text
+NotFoundException
+```
+
+y la API responde:
+
+```text
+404 Not Found
+```
 
 ---
 
-## Modelo Backend
+# Modelo de Valoración
 
-Las valoraciones se mantendrán separadas del modelo principal `Producto`.
+Las valoraciones se mantienen separadas del modelo principal `Producto`.
 
 Conceptualmente:
 
@@ -212,9 +264,9 @@ Valoracion
    +---- publicada
 ```
 
-Una representación conceptual será:
+Una representación conceptual corresponde a:
 
-```ts
+```typescript
 export class Valoracion {
   id: number;
   productoId: number;
@@ -225,34 +277,29 @@ export class Valoracion {
 }
 ```
 
-La propiedad:
+---
 
-```ts
+# Relación entre Producto y Valoración
+
+Un producto puede poseer múltiples valoraciones.
+
+La relación conceptual es:
+
+```text
+Producto 1 -------- N Valoraciones
+```
+
+Cada valoración pertenece a un producto mediante:
+
+```typescript
 productoId: number;
 ```
 
-permitirá asociar cada valoración con un producto específico.
-
-La propiedad:
-
-```ts
-publicada: boolean;
-```
-
-permitirá determinar si la valoración puede ser mostrada públicamente.
-
----
-
-## Relación con Producto
-
-Un producto podrá tener múltiples valoraciones.
-
-Conceptualmente:
+Por ejemplo:
 
 ```text
 Producto
-   |
-   | id = 1
+id = 1
    |
    +---- Valoración 1 → productoId = 1
    |
@@ -261,215 +308,810 @@ Producto
    +---- Valoración 3 → productoId = 1
 ```
 
-La relación será:
+---
+
+# Selección por Producto
+
+El Backend selecciona únicamente las valoraciones pertenecientes al producto solicitado.
+
+Conceptualmente:
 
 ```text
-Producto 1 -------- N Valoraciones
+Valoracion[]
+      |
+      | filter()
+      v
+valoracion.productoId === productoId
 ```
 
-Cada valoración pertenecerá a un único producto mediante `productoId`.
+Por ejemplo, si existen:
+
+```text
+Valoración A → productoId = 1
+Valoración B → productoId = 2
+Valoración C → productoId = 1
+```
+
+y se consulta:
+
+```http
+GET /productos/1/valoraciones
+```
+
+se seleccionan inicialmente:
+
+```text
+Valoración A
+Valoración C
+```
 
 ---
 
-## Valoraciones Públicas
+# Valoraciones Públicas
 
-Solo deberán entregarse valoraciones cuya propiedad:
+Además de pertenecer al producto solicitado, una valoración debe encontrarse habilitada para exposición pública.
 
-```ts
-publicada
+Actualmente esta condición se representa mediante:
+
+```typescript
+publicada: boolean;
 ```
 
-sea:
+Solo se entregan valoraciones cuyo valor sea:
 
-```ts
-true
+```typescript
+publicada === true
 ```
 
-Ejemplo conceptual:
+Conceptualmente:
 
 ```text
 Valoraciones del producto
         |
         +---- Valoración 1
         |       publicada: true
-        |       ↓
-        |     mostrar
+        |             |
+        |             v
+        |          mostrar
         |
         +---- Valoración 2
-        |       publicada: true
-        |       ↓
-        |     mostrar
+        |       publicada: false
+        |             |
+        |             v
+        |         no mostrar
         |
         +---- Valoración 3
-                publicada: false
-                ↓
-              no mostrar
+                publicada: true
+                      |
+                      v
+                   mostrar
 ```
 
 ---
 
-## Flujo Backend
+# Filtrado Completo
 
-El flujo general será:
+La selección puede representarse conceptualmente como:
 
 ```text
-Frontend / Mobile
-       |
-       | GET /productos/:productoId/valoraciones
-       v
-ProductosController
-       |
-       v
-ProductosService
-       |
-       +---- Buscar producto
-       |
-       +---- Verificar existencia
-       |
-       +---- Buscar valoraciones
-       |
-       +---- Filtrar por productoId
-       |
-       +---- Filtrar valoraciones públicas
-       |
-       +---- Transformar a DTO
-       |
-       v
-ValoracionDetalleDto[]
-       |
-       v
-Frontend / Mobile
-```
-
----
-
-## Reglas de Negocio
-
-La funcionalidad deberá considerar las siguientes reglas:
-
-- Cada valoración deberá estar asociada a un producto existente.
-- El `productoId` deberá corresponder a un producto válido.
-- Cada valoración pertenecerá a un único producto.
-- Un producto podrá tener múltiples valoraciones.
-- La puntuación utilizará una escala numérica de `1` a `5`.
-- Solo deberán exponerse valoraciones cuya propiedad `publicada` sea `true`.
-- No deberán exponerse datos privados del autor.
-- Un producto podrá existir sin tener valoraciones.
-- Si el producto existe pero no posee valoraciones públicas, el Backend deberá devolver `[]`.
-- Si el producto consultado no existe, el Backend deberá responder con `404 Not Found`.
-
----
-
-## Respuestas HTTP
-
-### Producto encontrado con valoraciones
-
-```http
-200 OK
-```
-
-Respuesta:
-
-```text
+Valoracion[]
+      |
+      | filtrar por productoId
+      v
+Valoraciones del producto
+      |
+      | filtrar publicada === true
+      v
+Valoraciones públicas
+      |
+      | map()
+      v
 ValoracionDetalleDto[]
 ```
 
-### Producto encontrado sin valoraciones
+Por lo tanto, una valoración debe cumplir ambas condiciones:
+
+```text
+valoracion.productoId === productoId
+             +
+valoracion.publicada === true
+             |
+             v
+     Valoración pública
+```
+
+---
+
+# ValoracionDetalleDto
+
+Cada valoración pública se transforma a:
+
+```text
+ValoracionDetalleDto
+```
+
+con la siguiente estructura:
+
+```typescript
+export class ValoracionDetalleDto {
+  id: number;
+  autor: string;
+  comentario: string;
+  puntuacion: number;
+}
+```
+
+El endpoint devuelve:
+
+```typescript
+ValoracionDetalleDto[]
+```
+
+---
+
+# Información Expuesta
+
+El contrato de salida contiene:
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | number | Identificador único de la valoración |
+| `autor` | string | Nombre público del autor |
+| `comentario` | string | Comentario realizado sobre el producto |
+| `puntuacion` | number | Puntuación entregada |
+
+La propiedad interna:
+
+```text
+productoId
+```
+
+no necesita ser devuelta porque el producto ya está identificado mediante la URL.
+
+La propiedad:
+
+```text
+publicada
+```
+
+tampoco necesita exponerse porque se utiliza internamente como criterio de filtrado.
+
+Conceptualmente:
+
+```text
+Valoracion
+     |
+     | productoId → filtrar
+     | publicada  → filtrar
+     |
+     v
+ValoracionDetalleDto
+     |
+     +---- id
+     +---- autor
+     +---- comentario
+     +---- puntuacion
+```
+
+---
+
+# Puntuación
+
+Cada valoración utiliza:
+
+```typescript
+puntuacion: number;
+```
+
+Actualmente se considera conceptualmente una escala:
+
+```text
+1 a 5
+```
+
+donde:
+
+```text
+1 → Evaluación mínima
+2
+3
+4
+5 → Evaluación máxima
+```
+
+Por ejemplo:
+
+```json
+{
+  "puntuacion": 5
+}
+```
+
+---
+
+# Puntuación Individual vs Puntuación Promedio
+
+La propiedad:
+
+```text
+puntuacion
+```
+
+de `ValoracionDetalleDto` corresponde a la evaluación de **una valoración individual**.
+
+Por ejemplo:
+
+```text
+María  → 5
+Carlos → 4
+Ana    → 5
+```
+
+El endpoint actualmente devuelve cada valoración de forma independiente.
+
+No calcula en esta operación:
+
+```text
+promedio
+cantidad total
+distribución por estrellas
+```
+
+Estas funcionalidades podrán incorporarse posteriormente si son requeridas.
+
+---
+
+# Comentario
+
+Cada valoración posee:
+
+```typescript
+comentario: string;
+```
+
+Por ejemplo:
+
+```text
+Muy buen producto y excelente calidad.
+```
+
+Este comentario forma parte de la información pública retornada por la API.
+
+---
+
+# Autor
+
+Cada valoración contiene:
+
+```typescript
+autor: string;
+```
+
+que representa el nombre público utilizado para mostrar la valoración.
+
+Por ejemplo:
+
+```json
+{
+  "autor": "María"
+}
+```
+
+La respuesta no debe incluir información privada del usuario.
+
+Actualmente no se exponen mediante este DTO datos como:
+
+```text
+correo electrónico
+contraseña
+identificador de autenticación
+dirección
+teléfono
+```
+
+---
+
+# Flujo Completo de la Operación
+
+```text
+GET /productos/1/valoraciones
+             |
+             v
+       ParseIntPipe
+             |
+             v
+      productoId: 1
+             |
+             v
+    ProductosController
+             |
+             v
+     ProductosService
+             |
+             | find()
+             v
+     ¿Existe producto?
+        |
+   +----+----+
+   |         |
+  Sí         No
+   |         |
+   v         v
+Buscar      404
+valoraciones Not Found
+   |
+   | filter productoId
+   v
+Valoraciones del producto
+   |
+   | filter publicada
+   v
+Valoraciones públicas
+   |
+   | map()
+   v
+ValoracionDetalleDto[]
+   |
+   v
+ 200 OK
+```
+
+---
+
+# Ejemplo de Solicitud
 
 ```http
+GET /productos/1/valoraciones
+```
+
+---
+
+# Ejemplo de Respuesta
+
+```json
+[
+  {
+    "id": 1,
+    "autor": "María",
+    "comentario": "Muy buen producto y excelente calidad.",
+    "puntuacion": 5
+  },
+  {
+    "id": 2,
+    "autor": "Carlos",
+    "comentario": "Buena calidad y materiales.",
+    "puntuacion": 4
+  }
+]
+```
+
+Respuesta HTTP:
+
+```text
 200 OK
 ```
 
-Respuesta:
+---
+
+# Producto sin Valoraciones Públicas
+
+Si el producto existe pero no posee valoraciones que cumplan:
+
+```typescript
+publicada === true
+```
+
+el Backend devuelve:
 
 ```json
 []
 ```
 
-### Producto inexistente
+con:
 
-```http
+```text
+200 OK
+```
+
+Esto no se considera un error.
+
+Conceptualmente:
+
+```text
+Producto existe
+       |
+       v
+Buscar valoraciones
+       |
+       v
+0 valoraciones públicas
+       |
+       v
+[]
+       |
+       v
+200 OK
+```
+
+---
+
+# Producto con Valoraciones no Publicadas
+
+También puede ocurrir que existan valoraciones asociadas al producto, pero todas tengan:
+
+```typescript
+publicada: false
+```
+
+Por ejemplo:
+
+```text
+Valoración A → publicada: false
+Valoración B → publicada: false
+```
+
+En ese caso la respuesta pública será igualmente:
+
+```json
+[]
+```
+
+con:
+
+```text
+200 OK
+```
+
+---
+
+# Diferencia entre Producto Inexistente y Producto sin Valoraciones
+
+Es importante distinguir ambos casos.
+
+```text
+Producto no existe
+        |
+        v
 404 Not Found
 ```
 
-El Backend deberá indicar que el producto solicitado no existe.
-
----
-
-## Relación con Detalle de Producto
-
-Las valoraciones corresponden a información ampliada asociada a [[Detalle de Producto]].
+Mientras que:
 
 ```text
-Detalle de Producto
+Producto existe
+pero no posee
+valoraciones públicas
         |
-        +------------------------------+
-        |                              |
-        v                              v
-Información principal            Valoraciones
-                                      |
-                                      +---- Autor
-                                      |
-                                      +---- Comentario
-                                      |
-                                      +---- Puntuación
+        v
+200 OK
+[]
 ```
 
-Las valoraciones serán obtenidas mediante un endpoint independiente.
+La ausencia de valoraciones no significa que el producto no exista.
 
 ---
 
-## Registro de nuevas valoraciones
+# Manejo de Errores
 
-En esta primera implementación se desarrollará únicamente la **consulta de valoraciones públicas**.
+## Identificador inválido
 
-La creación de nuevas valoraciones será definida posteriormente.
+Ejemplo:
 
-> **Pendiente de definición:** establecer si solamente los compradores que hayan adquirido el producto podrán realizar una valoración.
+```http
+GET /productos/abc/valoraciones
+```
 
-> **Pendiente de definición:** establecer el mecanismo de autenticación necesario para registrar una valoración.
+Respuesta:
 
-> **Pendiente de definición:** establecer si las nuevas valoraciones deberán pasar por un proceso de moderación antes de ser publicadas.
+```text
+400 Bad Request
+```
 
-> **Pendiente de definición:** establecer si un usuario podrá realizar más de una valoración sobre el mismo producto.
+Gestionado mediante:
 
-Por lo tanto, todavía no se define un endpoint `POST` para esta funcionalidad.
+```text
+ParseIntPipe
+```
 
 ---
 
-## Posibles ampliaciones futuras
+## Producto inexistente
 
-En una etapa posterior se podrá ampliar la respuesta para incluir información resumida como:
+Ejemplo:
 
+```http
+GET /productos/999/valoraciones
+```
+
+Si el producto no existe:
+
+```text
+404 Not Found
+```
+
+---
+
+# Respuestas HTTP
+
+| Código | Situación |
+| --- | --- |
+| `200 OK` | Valoraciones públicas obtenidas correctamente |
+| `200 OK` con `[]` | El producto existe pero no posee valoraciones públicas |
+| `400 Bad Request` | `productoId` no corresponde a un entero válido |
+| `404 Not Found` | El producto solicitado no existe |
+
+---
+
+# Reglas de Negocio Actuales
+
+Actualmente las reglas implementadas pueden resumirse como:
+
+```text
+1. productoId debe poder convertirse a entero.
+
+2. El producto debe existir.
+
+3. Si no existe:
+      404 Not Found.
+
+4. Buscar valoraciones asociadas mediante productoId.
+
+5. Considerar únicamente:
+      publicada === true.
+
+6. Transformar las valoraciones públicas a:
+      ValoracionDetalleDto[].
+
+7. Si no existen valoraciones públicas:
+      retornar [].
+```
+
+---
+
+# Consulta vs Registro de Valoraciones
+
+Actualmente la funcionalidad implementada corresponde únicamente a:
+
+```text
+CONSULTAR
+```
+
+mediante:
+
+```http
+GET /productos/:productoId/valoraciones
+```
+
+Todavía no existe un endpoint como:
+
+```http
+POST /productos/:productoId/valoraciones
+```
+
+para crear una nueva valoración.
+
+Por lo tanto:
+
+```text
+Consulta pública         Implementada
+Creación                 Pendiente
+Edición                  Pendiente
+Eliminación              Pendiente
+Moderación administrativa  Pendiente
+```
+
+---
+
+# Registro de Nuevas Valoraciones
+
+Si posteriormente se implementa la creación de valoraciones, deberán definirse reglas relacionadas con:
+
+- Usuario autenticado.
+- Compra previa del producto.
+- Cantidad máxima de valoraciones por usuario y producto.
+- Puntuación válida.
+- Comentario obligatorio u opcional.
+- Fecha de publicación.
+- Moderación.
+- Estado de publicación.
+
+Estas reglas no forman parte actualmente del endpoint de consulta.
+
+---
+
+# Moderación
+
+La propiedad:
+
+```typescript
+publicada: boolean;
+```
+
+permite actualmente distinguir entre valoraciones visibles y no visibles.
+
+Sin embargo, la funcionalidad administrativa que modifica este estado todavía no se encuentra implementada.
+
+Conceptualmente podría evolucionar hacia:
+
+```text
+Usuario crea valoración
+        |
+        v
+publicada: false
+        |
+        v
+Moderación
+        |
+    +---+---+
+    |       |
+Aprobar   Rechazar
+    |
+    v
+publicada: true
+```
+
+Este flujo deberá definirse posteriormente si BuenOrigen incorpora moderación.
+
+---
+
+# Posibles Ampliaciones Futuras
+
+Posteriormente podrá evaluarse incorporar:
+
+- Creación de valoraciones.
+- Fecha de publicación.
 - Puntuación promedio.
 - Cantidad total de valoraciones.
 - Distribución de puntuaciones.
-- Fecha de publicación.
+- Compra verificada.
 - Identificación del usuario autenticado.
-- Información sobre compra verificada.
+- Edición de una valoración.
+- Eliminación de una valoración.
+- Moderación.
+- Reporte de comentarios.
+- Paginación.
+- Ordenamiento por fecha.
+- Ordenamiento por puntuación.
 
 Estas funcionalidades no forman parte del contrato actual.
 
 ---
 
-## Estado
+# Relación con Detalle de Producto
 
-| Elemento | Estado |
-|---|---|
-| Funcionalidad identificada | Definida |
-| Asociación con producto | Definida |
-| Endpoint de consulta | Definido: `GET /productos/:productoId/valoraciones` |
-| DTO específico | Definido: `ValoracionDetalleDto` |
-| Respuesta | Definida: `ValoracionDetalleDto[]` |
-| Modelo Backend | Definido: `Valoracion` |
-| Relación Producto–Valoración | Definida: `1:N` |
-| Escala de puntuación | Definida: `1 a 5` |
-| Exposición de valoraciones públicas | Definida |
-| Producto sin valoraciones | Definido: `[]` |
-| Producto inexistente | Definido: `404 Not Found` |
-| Puntuación promedio | No incluida en la versión actual |
-| Total de valoraciones | No incluido en la versión actual |
-| Endpoint para crear valoración | Pendiente de definición |
-| Autenticación para valorar | Pendiente de definición |
-| Moderación de nuevas valoraciones | Pendiente de definición |
-| Restricción por compra realizada | Pendiente de definición |
+Las valoraciones corresponden a información ampliada relacionada con:
+
+[[Detalle de Producto]]
+
+pero se consultan mediante un endpoint independiente.
+
+```text
+Detalle de Producto
+        |
+        +-----------------------------+
+        |                             |
+        v                             v
+ProductoDetalleDto              Valoraciones
+                                      |
+                                      v
+                           ValoracionDetalleDto[]
+```
+
+Esto permite que Frontend pueda cargar la información de valoraciones independientemente del detalle principal del producto.
+
+---
+
+# Separación de Responsabilidades
+
+La información general del producto se obtiene mediante:
+
+```http
+GET /productos/:productoId
+```
+
+y devuelve:
+
+```text
+ProductoDetalleDto
+```
+
+Mientras que:
+
+```http
+GET /productos/:productoId/valoraciones
+```
+
+devuelve:
+
+```text
+ValoracionDetalleDto[]
+```
+
+Conceptualmente:
+
+```text
+Producto
+   |
+   +--> Información principal
+   |          |
+   |          v
+   |   ProductoDetalleDto
+   |
+   +--> Valoraciones públicas
+              |
+              v
+      ValoracionDetalleDto[]
+```
+
+---
+
+# Documentación Swagger
+
+El endpoint se encuentra documentado mediante decoradores de `@nestjs/swagger`.
+
+Entre ellos:
+
+```typescript
+@ApiOperation()
+@ApiParam()
+@ApiOkResponse()
+@ApiNotFoundResponse()
+```
+
+El parámetro:
+
+```text
+productoId
+```
+
+se documenta como:
+
+```text
+Number
+```
+
+La respuesta exitosa corresponde a un arreglo de:
+
+```typescript
+ValoracionDetalleDto
+```
+
+Para mayor información consultar:
+
+[[OpenAPI y Swagger]]
+
+---
+
+# Relación con la Arquitectura
+
+La funcionalidad pertenece actualmente al dominio:
+
+```text
+Productos
+```
+
+y utiliza:
+
+```text
+ProductosModule
+      |
+      v
+ProductosController
+      |
+      v
+ProductosService
+      |
+      v
+ValoracionDetalleDto[]
+```
+
+Páginas relacionadas:
+
+- [[Detalle de Producto]]
+- [[Huella Verde del Producto]]
+- [[Productos Relacionados]]
+- [[Endpoints]]
+- [[DTOs]]
+- [[Servicios de la API]]
+- [[OpenAPI y Swagger]]
+- [[Módulos y Dominios]]
