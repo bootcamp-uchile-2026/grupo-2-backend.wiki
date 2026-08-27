@@ -12,27 +12,38 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 
 ## Catálogo de Endpoints
 
-| Método   | Endpoint                                       | Funcionalidad                    | DTO de entrada                                                    | DTO de salida                                                 |
-| -------- | ---------------------------------------------- | -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| `GET`    | `/productos/ofertas`                           | [[Carrusel de Ofertas]]          | No requiere                                                       | [ProductoOfertaDto\[\]](DTOs#productoofertadto)               |
-| `GET`    | `/productos/mas-vendidos`                      | [[Productos más Populares]]      | No requiere                                                       | [ProductoMasVendidoDto\[\]](DTOs#productomasvendidodto)       |
-| `GET`    | `/productos/nuevos`                            | [[Novedades o Nuevos Productos]] | No requiere                                                       | [ProductoResumenNuevosDto\[\]](DTOs#productoresumennuevosdto) |
-| `GET`    | `/productos`                                   | [[Búsqueda de Productos]]        | No requiere                                                       | [ProductoBusquedaDto\[\]](DTOs#productobusquedadto)           |
-| `GET`    | `/productos/:productoId`                       | [[Detalle de Producto]]          | No requiere                                                       | [ProductoDetalleDto](DTOs#productodetalledto)                 |
-| `GET`    | `/productos/:productoId/huella-verde`          | [[Huella Verde del Producto]]    | No requiere                                                       | [HuellaVerdeProductoDto](DTOs#huellaverdeproductodto)         |
-| `GET`    | `/productos/:productoId/valoraciones`          | [[Valoraciones de Producto]]     | No requiere                                                       | [ValoracionDetalleDto\[\]](DTOs#valoraciondetalledto)         |
-| `GET`    | `/productos/:productoId/relacionados`          | [[Productos Relacionados]]       | No requiere                                                       | [ProductoRelacionadoDto\[\]](DTOs#productorelacionadodto)     |
-| `GET`    | `/emprendedores`                               | [[Nuestros Emprendedores]]       | No requiere                                                       | [EmprendedorResumenDto\[\]](DTOs#emprendedorresumendto)       |
-| `GET`    | `/emprendedores/:emprendedorId`                | [[Perfil de Emprendedor]]        | No requiere                                                       | [EmprendedorDetalleDto](DTOs#emprendedordetalledto)           |
-| `GET`    | `/emprendedores/:emprendedorId/productos`      | [[Productos del Emprendedor]]    | No requiere                                                       | [ProductoResumenDto\[\]](DTOs#productoresumendto)     |
-| `GET`    | `/articulos`                                   | [[Artículos de nuestro Blog]]    | No requiere                                                       | [ArticuloResumenDto\[\]](DTOs#articuloresumendto)             |
-| `GET`    | `/favoritos`                                   | [[Favoritos]]                    | No requiere                                                       | [ProductoFavoritoDto\[\]](DTOs#productofavoritodto)           |
-| `POST`   | `/favoritos/:productoId`                       | [[Favoritos]]                    | No requiere                                                       | No definido                                                   |
-| `DELETE` | `/favoritos/:productoId`                       | [[Favoritos]]                    | No requiere                                                       | No requiere                                                   |
-| `GET`    | `/carrito`                                     | [[Carrito de Compras]]           | No requiere                                                       | [CarritoResumenDto](DTOs#carritoresumendto)                   |
-| `POST`   | `/carrito/items`                               | [[Carrito de Compras]]           | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto)       | No definido                                                   |
-| `PATCH`  | `/carrito/items/:productoId`                   | [[Carrito de Compras]]           | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido                                                   |
-| `DELETE` | `/carrito/items/:productoId`                   | [[Carrito de Compras]]           | No requiere                                                       | No requiere                                                   |
+
+- **Implementado:** el endpoint se encuentra actualmente disponible en el código Backend(en la rama develop).
+- **Pendiente:** el endpoint se encuentra definido en la Wiki, pero todavía no ha sido implementado en el código.
+
+| Método   | Endpoint                                          | Funcionalidad                                  | Estado          | Archivo de código |
+| -------- | ------------------------------------------------- | ---------------------------------------------- | --------------- | ----------------- |
+| `GET`    | `/productos/ofertas`                              | [[Carrusel de Ofertas]]                        |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/mas-vendidos`                         | [[Productos más Populares]]                    |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/nuevos`                               | [[Novedades o Nuevos Productos]]               |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos`                                      | [[Búsqueda de Productos]]                      |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/:productoId`                          | [[Detalle de Producto]]                        |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/:productoId/huella-verde`             | [[Huella Verde del Producto]]                  |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/:productoId/valoraciones`             | [[Valoraciones de Producto]]                   |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/productos/:productoId/relacionados`             | [[Productos Relacionados]]                     |  Implementado | [productos.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.controller.ts) |
+| `GET`    | `/categorias/:categoriaId/subcategorias`          | [[Subcategorías Existentes]]                   |  Implementado | [subcategorias.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/subcategorias/subcategorias.controller.ts) |
+| `GET`    | `/subcategorias/:subcategoriaId/productos`        | [[Productos por Subcategoría]]                 |  Implementado | [subcategorias.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/subcategorias/subcategorias.controller.ts) |
+| `GET`    | `/subcategorias/:subcategoriaId/productos/populares` | [[Productos más Populares por Subcategoría]] |  Implementado | [subcategorias.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/subcategorias/subcategorias.controller.ts) |
+| `GET`    | `/emprendedores`                                  | [[Nuestros Emprendedores]]                     |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
+| `GET`    | `/emprendedores/:emprendedorId`                   | [[Perfil de Emprendedor]]                      |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
+| `GET`    | `/emprendedores/:emprendedorId/productos`         | [[Productos del Emprendedor]]                  |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
+| `GET`    | `/articulos`                                      | [[Artículos de nuestro Blog]]                  | Pendiente    | — |
+| `GET`    | `/favoritos`                                      | [[Favoritos]]                                  | Pendiente    | — |
+| `POST`   | `/favoritos/:productoId`                         | [[Favoritos]]                                  | Pendiente    | — |
+| `DELETE` | `/favoritos/:productoId`                         | [[Favoritos]]                                  | Pendiente    | — |
+| `GET`    | `/carrito`                                        | [[Carrito de Compras]]                         | Pendiente    | — |
+| `POST`   | `/carrito/items`                                  | [[Carrito de Compras]]                         | endiente    | — |
+| `PATCH`  | `/carrito/items/:productoId`                     | [[Carrito de Compras]]                         | Pendiente    | — |
+| `DELETE` | `/carrito/items/:productoId`                     | [[Carrito de Compras]]                         |Pendiente    | — |
+
+---
+
+Implementado se refiere a si está en la rama develop
 
 ---
 
