@@ -36,6 +36,7 @@
 
 ### Cuenta de Usuario
 
+- [[Autenticación]]
 - [[Perfil]]
 
 ## Arquitectura Backend
