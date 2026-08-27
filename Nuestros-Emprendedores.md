@@ -25,7 +25,7 @@ La operación permite:
 
 # Estado
 
-✅ **Implementado**
+**Implementado**
 
 La funcionalidad se encuentra implementada mediante:
 
