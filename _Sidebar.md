@@ -1,4 +1,4 @@
-# EcoTienda
+# BuenOrigen
 
 ## Inicio
 
@@ -10,7 +10,6 @@
 
 - [[Búsqueda de Productos]]
 - [[Favoritos]]
-- [[Perfil de Usuario]]
 - [[Carrito de Compras]]
 
 ### Página de Inicio
@@ -18,7 +17,6 @@
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
-- [[Nuestros Emprendedores]]
 - [[Artículos de nuestro Blog]]
 
 ### Emprendedores
@@ -43,8 +41,8 @@
 ### Cuenta de Usuario
 
 - [[Autenticación]]
-- [[Perfil de Usuario]]
 - [[Registro de Usuario]]
+- [[Perfil de Usuario]]
 - [[Direcciones]]
 - [[Mis Compras]]
 - [[Devoluciones]]
