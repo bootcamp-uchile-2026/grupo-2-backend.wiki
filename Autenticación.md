@@ -13,9 +13,11 @@ Validar la identidad del usuario y proporcionar el mecanismo necesario para acce
 ## Responsabilidad del Backend
 
 El backend deberá:
-1. Recibir las credenciales del usuario.
-2. Validar las credenciales proporcionadas.
-3. Generar y entregar un mecanismo de autenticación para las solicitudes posteriores.
+1. Recibir las credenciales ingresadas por el usuario.
+2. Validar las credenciales contra la información registrada.
+3. Identificar al usuario correspondiente cuando las credenciales sean válidas.
+4. Generar y entregar el mecanismo de autenticación necesario para acceder a los recursos protegidos.
+5. Controlar los intentos fallidos de autenticación y aplicar las medidas de seguridad correspondientes.
 
 ---
 
@@ -37,12 +39,29 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Reglas de negocio
 
-- (Texto)
-- (Texto)
-- (Texto)
+- Las credenciales ingresadas deben estar asociadas a un único usuario registrado.
+- El usuario tendrá un máximo de 3 intentos fallidos consecutivos de autenticación antes de aplicar una medida de restricción temporal.
+- El contador de intentos fallidos deberá asociarse al usuario y no únicamente a la sesión del navegador.
+- El sistema deberá contar con mecanismos adicionales para prevenir intentos masivos de autenticación sobre diferentes cuentas.
+- Los intentos fallidos se contabilizarán cuando las credenciales proporcionadas no permitan autenticar correctamente al usuario.
+- Las contraseñas no deberán almacenarse en texto plano y deberán utilizar un mecanismo seguro de hash.
+- Las credenciales válidas permitirán generar el mecanismo de autenticación necesario para acceder a los recursos protegidos.
 
 ---
 
-## Relación con Página de SubCategorías 
+## Relación con Página de Mi Cuenta 
 
-(Texto)
+flowchart TD
+    A[Mi Cuenta] --> B[Ingresar]
+    B --> C[POST /auth/login]
+    C --> D{¿Credenciales válidas?}
+
+    D -->|Sí| E[Usuario autenticado]
+    D -->|No| F[Registrar intento fallido]
+
+    F --> G{¿Alcanza 3 intentos?}
+    G -->|No| B
+    G -->|Sí| H[Aplicar restricción temporal]
+
+    E --> I[Perfil de Usuario]
+    I --> J[GET /usuarios/me]
