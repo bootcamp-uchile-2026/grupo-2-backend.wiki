@@ -53,9 +53,9 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 flowchart TD
     A[Mi Cuenta] --> B[Mis Compras]
     B --> C[Consultar compras]
-    C --> D[GET /compras]
+    C --> D["GET /compras"]
     D --> E[Identificar usuario autenticado]
     E --> F[Consultar compras del usuario]
-    F --> G[ComprasDto[]]
+    F --> G[ComprasDto (Lista)]
     G --> B
 ```
