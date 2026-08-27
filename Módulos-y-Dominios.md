@@ -12,13 +12,13 @@ Actualmente existen dominios que ya cuentan con módulos implementados y otros q
 
 | Dominio | Módulo NestJS | Responsabilidad principal | Estado |
 | --- | --- | --- | --- |
-| Productos | `ProductosModule` | Gestionar las funcionalidades asociadas al catálogo de productos | ✅ Implementado |
-| Subcategorías | `SubcategoriasModule` | Gestionar subcategorías y consultas de productos asociadas a ellas | ✅ Implementado |
-| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores y sus productos | ✅ Implementado |
-| Favoritos | `FavoritosModule` | Gestionar los productos guardados como favoritos | ⬜ Pendiente |
-| Usuarios | `UsuariosModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas | ⬜ Pendiente |
-| Carrito | `CarritoModule` | Gestionar los productos y cantidades incorporados al carrito | ⬜ Pendiente |
-| Artículos | `ArticulosModule` | Gestionar los contenidos publicados en el blog | ⬜ Pendiente |
+| Productos | `ProductosModule` | Gestionar las funcionalidades asociadas al catálogo de productos |  Implementado |
+| Subcategorías | `SubcategoriasModule` | Gestionar subcategorías y consultas de productos asociadas a ellas |  Implementado |
+| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores y sus productos |  Implemetado |
+| Favoritos | `FavoritosModule` | Gestionar los productos guardados como favoritos |  Pendiente |
+| Usuarios | `UsuariosModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas |  Pendiente |
+| Carrito | `CarritoModule` | Gestionar los productos y cantidades incorporados al carrito |  Pendiente |
+| Artículos | `ArticulosModule` | Gestionar los contenidos publicados en el blog |  Pendiente |
 
 La estructura podrá continuar evolucionando a medida que se incorporen nuevas funcionalidades de BuenOrigen.
 
@@ -32,7 +32,7 @@ La estructura podrá continuar evolucionando a medida que se incorporen nuevas f
 
 ## Estado
 
-✅ Implementado
+Implementado
 
 ## Responsabilidades
 
@@ -120,7 +120,7 @@ Esto permite reutilizar la lógica de productos sin duplicar los datos o las ope
 
 ## Estado
 
-✅ Implementado
+ Implementado
 
 ## Responsabilidades
 
@@ -176,7 +176,7 @@ La necesidad de crear un módulo específico para Categorías podrá evaluarse s
 
 ## Estado
 
-✅ Implementado
+ Implementado
 
 ## Responsabilidades
 
@@ -270,7 +270,7 @@ ProductoResumenDto[]
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidades
 
@@ -316,7 +316,7 @@ Los contratos preliminares se encuentran documentados en [[Endpoints]] y [[DTOs]
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidades
 
@@ -356,7 +356,7 @@ UsuariosModule
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidades
 
@@ -405,7 +405,7 @@ Los DTO preliminares asociados al carrito se encuentran definidos en [[DTOs]].
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidades
 
@@ -457,13 +457,13 @@ Conceptualmente, la arquitectura proyectada podrá evolucionar hacia:
 ```text
 AppModule
 │
-├── ProductosModule                  ✅
-├── SubcategoriasModule              ✅
-├── EmprendedoresModule              ✅
-├── FavoritosModule                  ⬜
-├── UsuariosModule                   ⬜
-├── CarritoModule                    ⬜
-└── ArticulosModule                  ⬜
+├── ProductosModule                  
+├── SubcategoriasModule              
+├── EmprendedoresModule              
+├── FavoritosModule                  
+├── UsuariosModule                   
+├── CarritoModule                    
+└── ArticulosModule                  
 ```
 
 ---
@@ -522,25 +522,25 @@ Esta estructura refleja la implementación actual y podrá evolucionar durante e
 
 | Funcionalidad | Dominio / Módulo | Estado |
 | --- | --- | --- |
-| [[Búsqueda de Productos]] | `ProductosModule` | ✅ Implementado |
-| [[Carrusel de Ofertas]] | `ProductosModule` | ✅ Implementado |
-| [[Productos más Populares]] | `ProductosModule` | ✅ Implementado |
-| [[Novedades o Nuevos Productos]] | `ProductosModule` | ✅ Implementado |
-| [[Detalle de Producto]] | `ProductosModule` | ✅ Implementado |
-| [[Huella Verde del Producto]] | `ProductosModule` | ✅ Implementado |
-| [[Valoraciones de Producto]] | `ProductosModule` | ✅ Implementado |
-| [[Productos Relacionados]] | `ProductosModule` | ✅ Implementado |
-| [[Subcategorías Existentes]] | `SubcategoriasModule` | ✅ Implementado |
-| [[Productos por Subcategoría]] | `SubcategoriasModule` | ✅ Implementado |
-| [[Productos más Populares por Subcategoría]] | `SubcategoriasModule` | ✅ Implementado |
-| [[Nuestros Emprendedores]] | `EmprendedoresModule` | ✅ Implementado |
-| [[Perfil de Emprendedor]] | `EmprendedoresModule` | ✅ Implementado |
-| [[Productos del Emprendedor]] | `EmprendedoresModule` / `ProductosModule` | ✅ Implementado |
-| [[Favoritos]] | `FavoritosModule` | ⬜ Pendiente |
-| [[Perfil de Usuario]] | `UsuariosModule` | ⬜ Pendiente |
-| [[Autenticación]] | Por definir | ⬜ Pendiente |
-| [[Carrito de Compras]] | `CarritoModule` | ⬜ Pendiente |
-| [[Artículos de nuestro Blog]] | `ArticulosModule` | ⬜ Pendiente |
+| [[Búsqueda de Productos]] | `ProductosModule` |  Implementado |
+| [[Carrusel de Ofertas]] | `ProductosModule` |  Implementado |
+| [[Productos más Populares]] | `ProductosModule` |  Implementado |
+| [[Novedades o Nuevos Productos]] | `ProductosModule` |  Implementado |
+| [[Detalle de Producto]] | `ProductosModule` |  Implementado |
+| [[Huella Verde del Producto]] | `ProductosModule` |  Implementado |
+| [[Valoraciones de Producto]] | `ProductosModule` |  Implementado |
+| [[Productos Relacionados]] | `ProductosModule` |  Implementado |
+| [[Subcategorías Existentes]] | `SubcategoriasModule` |  Implementado |
+| [[Productos por Subcategoría]] | `SubcategoriasModule` |  Implementado |
+| [[Productos más Populares por Subcategoría]] | `SubcategoriasModule` |  Implementado |
+| [[Nuestros Emprendedores]] | `EmprendedoresModule` |  Implementado |
+| [[Perfil de Emprendedor]] | `EmprendedoresModule` |  Implementado |
+| [[Productos del Emprendedor]] | `EmprendedoresModule` / `ProductosModule` |  Implementado |
+| [[Favoritos]] | `FavoritosModule` |  Pendiente |
+| [[Perfil de Usuario]] | `UsuariosModule` |  Pendiente |
+| [[Autenticación]] | Por definir |  Pendiente |
+| [[Carrito de Compras]] | `CarritoModule` |  Pendiente |
+| [[Artículos de nuestro Blog]] | `ArticulosModule` |  Pendiente |
 
 ---
 
@@ -574,7 +574,7 @@ De esta forma se evita duplicar responsabilidades entre servicios.
 
 ---
 
-# Criterio para Crear un Módulo
+# Crear un Módulo
 
 Que una funcionalidad aparezca en el sitemap o en Frontend no implica automáticamente que deba existir un módulo Backend independiente.
 
@@ -606,12 +606,12 @@ Mientras que una sección exclusivamente visual de Frontend podría no requerir 
 
 | Dominio | Módulo | Estado |
 | --- | --- | --- |
-| Productos | `ProductosModule` | ✅ Implementado |
-| Subcategorías | `SubcategoriasModule` | ✅ Implementado |
-| Emprendedores | `EmprendedoresModule` | ✅ Implementado |
-| Favoritos | `FavoritosModule` | ⬜ Pendiente |
-| Usuarios | `UsuariosModule` | ⬜ Pendiente |
-| Carrito | `CarritoModule` | ⬜ Pendiente |
-| Artículos | `ArticulosModule` | ⬜ Pendiente |
+| Productos | `ProductosModule` |  Implementado |
+| Subcategorías | `SubcategoriasModule` |  Implementado |
+| Emprendedores | `EmprendedoresModule` |  Implementado |
+| Favoritos | `FavoritosModule` |  Pendiente |
+| Usuarios | `UsuariosModule` |  Pendiente |
+| Carrito | `CarritoModule` |  Pendiente |
+| Artículos | `ArticulosModule` |  Pendiente |
 
 El estado específico de los endpoints asociados a estos módulos se encuentra centralizado en [[Endpoints]].
