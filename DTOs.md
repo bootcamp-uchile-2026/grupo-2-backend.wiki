@@ -1,1274 +1,877 @@
-# DTOs
+# Funcionalidades Backend
 
-Esta página centraliza los Data Transfer Objects utilizados por la API Backend de EcoTienda.
+Esta página identifica las principales funcionalidades que deberá soportar la API Backend de **BuenOrigen**.
 
-Los DTO permiten definir de forma explícita la estructura de los datos que recibe y devuelve cada servicio, facilitando la integración entre Backend, Frontend y Mobile.
+Las funcionalidades se determinan a partir de los requerimientos del producto, el backlog, el sitemap, la arquitectura funcional y los flujos definidos por UX/UI.
 
----
-
-# DTOs de Productos
-
-## ProductoResumenNuevosDto
-
-DTO de salida utilizado para representar productos incorporados recientemente al catálogo de EcoTienda.
-
-### Utilizado por
-
-`GET /productos/nuevos`
-
-Página relacionada:
-
-[[Novedades o Nuevos Productos]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo          | Tipo           | Requerido            | Descripción                                                                      |
-| -------------- | -------------- | -------------------- | -------------------------------------------------------------------------------- |
-| `id`           | number         | Sí                   | Identificador único del producto                                                 |
-| `nombre`       | string         | Sí                   | Nombre del producto                                                              |
-| `precio`       | number         | Sí                   | Precio normal del producto                                                       |
-| `precioOferta` | number \| null | Sí, puede ser `null` | Precio con descuento cuando corresponda. Si no existe oferta, su valor es `null` |
-| `imagenUrl`    | string         | Sí                   | URL de la imagen principal del producto                                          |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoResumenNuevosDto {
-  id: number;
-  nombre: string;
-  precio: number;
-  precioOferta: number | null;
-  imagenUrl: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 103,
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "precioOferta": null,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoResumenNuevosDto[]
-```
+El Backend no es responsable de la representación visual de estas funcionalidades, sino de proporcionar los datos, aplicar las reglas de negocio y ejecutar las operaciones necesarias para que las aplicaciones Frontend y Mobile puedan implementarlas.
 
 ---
 
-## ProductoMasVendidoDto
+# Objetivo
 
-DTO de salida utilizado para representar los productos más vendidos de EcoTienda.
+Identificar las necesidades funcionales que requieren soporte Backend y relacionarlas con:
 
-### Utilizado por
+- Los dominios de negocio.
+- Los módulos de NestJS.
+- Los Services responsables.
+- Los endpoints de la API.
+- Los DTO utilizados para comunicar información.
+- El estado actual de implementación.
 
-`GET /productos/mas-vendidos`
+La definición detallada de los contratos HTTP se encuentra centralizada en [[Endpoints]].
 
-Página relacionada:
-
-[[Productos más Populares]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo        | Tipo           | Requerido            | Descripción                                                                                    |
-| ------------ | -------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| `id`         | number         | Sí                   | Identificador único del producto                                                               |
-| `marca`      | string         | Sí                   | Marca del producto                                                                             |
-| `nombre`     | string         | Sí                   | Nombre del producto                                                                            |
-| `precio`     | number         | Sí                   | Precio actual del producto                                                                     |
-| `puntuacion` | number \| null | Sí, puede ser `null` | Puntuación o valoración promedio del producto. Puede ser `null` si todavía no posee valoración |
-| `imagenUrl`  | string         | Sí                   | URL de la imagen principal del producto                                                        |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoMasVendidoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  puntuacion: number | null;
-  imagenUrl: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 25,
-  "marca": "EcoWear",
-  "nombre": "Polera de Algodón Orgánico",
-  "precio": 12990,
-  "puntuacion": 4.5,
-  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoMasVendidoDto[]
-```
+La estructura de los datos utilizados por estos contratos se encuentra centralizada en [[DTOs]].
 
 ---
 
-## ProductoOfertaDto
+# Estados
 
-DTO de salida utilizado para representar productos que poseen una oferta vigente en EcoTienda.
+Para representar el avance de cada funcionalidad se utilizarán los siguientes estados:
 
-### Utilizado por
+- **Implementada:** existe actualmente soporte Backend para la funcionalidad.
+- **Pendiente:** la funcionalidad ha sido identificada, pero todavía no ha sido implementada.
+- **Parcial / por definir:** existe parte de la funcionalidad o todavía existen reglas de negocio pendientes de definición.
 
-`GET /productos/ofertas`
+---
 
-Página relacionada:
+# Funcionalidades de la Página de Inicio
+
+La página de inicio de BuenOrigen consume información proveniente de distintos dominios Backend.
+
+Actualmente se identifican las siguientes funcionalidades.
+
+---
+
+## Productos en Oferta
+
+Funcionalidad relacionada:
 
 [[Carrusel de Ofertas]]
 
-### Tipo
+### Necesidad Backend
 
-DTO de salida.
+La aplicación deberá poder obtener los productos que poseen una oferta.
 
-### Estructura
+El Backend deberá:
 
-| Campo                 | Tipo   | Requerido | Descripción                                    |
-| --------------------- | ------ | --------- | ---------------------------------------------- |
-| `id`                  | number | Sí        | Identificador único del producto               |
-| `marca`               | string | Sí        | Marca del producto                             |
-| `nombre`              | string | Sí        | Nombre del producto                            |
-| `precioOriginal`      | number | Sí        | Precio normal del producto antes del descuento |
-| `precioDescuento`     | number | Sí        | Precio final con descuento aplicado            |
-| `descuentoPorcentaje` | number | Sí        | Porcentaje de descuento aplicado               |
-| `imagenUrl`           | string | Sí        | URL de la imagen principal del producto        |
+- Consultar los productos del catálogo.
+- Identificar los productos que poseen precio de oferta.
+- Entregar el precio normal.
+- Entregar el precio de oferta.
+- Calcular el porcentaje de descuento.
+- Entregar la información necesaria para representar cada producto.
 
-### Representación conceptual en TypeScript
+### Dominio
 
-```typescript
-export class ProductoOfertaDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precioOriginal: number;
-  precioDescuento: number;
-  descuentoPorcentaje: number;
-  imagenUrl: string;
-}
+Productos.
+
+### Módulo
+
+`ProductosModule`
+
+### Service
+
+`ProductosService`
+
+### Endpoint
+
+```http
+GET /productos/ofertas
 ```
 
-### Ejemplo
+### Estado
 
-```json
-{
-  "id": 1,
-  "marca": "EcoWear",
-  "nombre": "Polera de algodón",
-  "precioOriginal": 12990,
-  "precioDescuento": 9990,
-  "descuentoPorcentaje": 23,
-  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
-}
-```
+ Implementada.
 
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoOfertaDto[]
-```
+> **Pendiente de evolución:** incorporar reglas temporales de vigencia de oferta si posteriormente se agregan fechas de inicio y término.
 
 ---
 
-## ProductoBusquedaDto
+## Productos más Populares
 
-DTO de salida utilizado para representar productos encontrados mediante una búsqueda en el catálogo de EcoTienda.
+Funcionalidad relacionada:
 
-### Utilizado por
+[[Productos más Populares]]
 
-`GET /productos`
+### Necesidad Backend
 
-Página relacionada:
+La aplicación deberá poder obtener una selección de los productos más vendidos o populares de BuenOrigen.
 
-[[Búsqueda de Productos]]
+El Backend deberá:
 
-### Tipo
+- Consultar los productos disponibles.
+- Ordenarlos según el criterio de popularidad definido.
+- Limitar los resultados según la cantidad solicitada.
+- Entregar información resumida de cada producto.
 
-DTO de salida.
+### Criterio actual
 
-### Estructura
+Actualmente se utiliza:
 
-| Campo       | Tipo   | Requerido | Descripción                             |
-| ----------- | ------ | --------- | --------------------------------------- |
-| `id`        | number | Sí        | Identificador único del producto        |
-| `marca`     | string | Sí        | Marca del producto                      |
-| `nombre`    | string | Sí        | Nombre del producto                     |
-| `precio`    | number | Sí        | Precio actual del producto              |
-| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoBusquedaDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
+```text
+ventasUltimoMes
 ```
 
-### Ejemplo
+como criterio para ordenar los productos.
 
-```json
-{
-  "id": 25,
-  "marca": "EcoHome",
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
+### Dominio
+
+Productos.
+
+### Módulo
+
+`ProductosModule`
+
+### Service
+
+`ProductosService`
+
+### Endpoint
+
+```http
+GET /productos/mas-vendidos?cantidad=5
 ```
 
-### Respuesta del servicio
+### Estado
 
-El endpoint devuelve una lista:
-
-```typescript
-ProductoBusquedaDto[]
-```
+ Implementada.
 
 ---
 
-## ProductoFavoritoDto
+## Nuevos Productos
 
-DTO de salida utilizado para representar un producto guardado en la lista de favoritos del comprador.
+Funcionalidad relacionada:
 
-### Utilizado por
+[[Novedades o Nuevos Productos]]
 
-`GET /favoritos`
+### Necesidad Backend
 
-Página relacionada:
+La aplicación deberá permitir mostrar los productos incorporados recientemente al catálogo de BuenOrigen.
 
-[[Favoritos]]
+El Backend deberá:
 
-### Tipo
+- Consultar los productos.
+- Ordenarlos por fecha de creación.
+- Presentar primero los productos más recientes.
+- Entregar información resumida de cada producto.
 
-DTO de salida.
+### Criterio actual
 
-### Estructura
+Actualmente se utiliza:
 
-| Campo       | Tipo   | Requerido | Descripción                             |
-| ----------- | ------ | --------- | --------------------------------------- |
-| `id`        | number | Sí        | Identificador único del producto        |
-| `marca`     | string | Sí        | Marca del producto                      |
-| `nombre`    | string | Sí        | Nombre del producto                     |
-| `precio`    | number | Sí        | Precio actual del producto              |
-| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoFavoritoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
+```text
+fechaCreacion
 ```
 
-### Ejemplo
+para determinar el orden de los productos.
 
-```json
-{
-  "id": 25,
-  "marca": "EcoHome",
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
+### Dominio
+
+Productos.
+
+### Módulo
+
+`ProductosModule`
+
+### Service
+
+`ProductosService`
+
+### Endpoint
+
+```http
+GET /productos/nuevos
 ```
 
-### Respuesta del servicio
+### Estado
 
-El endpoint devuelve una lista:
-
-```typescript
-ProductoFavoritoDto[]
-```
+ Implementada.
 
 ---
 
-## ProductoDetalleDto
+## Nuestros Emprendedores
 
-DTO de salida utilizado para representar la información principal de un producto en su vista de detalle.
-
-### Utilizado por
-
-`GET /productos/:productoId`
-
-Página relacionada:
-
-[[Detalle de Producto]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo         | Tipo     | Requerido | Descripción                            |
-| ------------- | -------- | --------- | -------------------------------------- |
-| `id`          | number   | Sí        | Identificador único del producto       |
-| `nombre`      | string   | Sí        | Nombre del producto                    |
-| `precio`      | number   | Sí        | Precio actual del producto             |
-| `descripcion` | string   | Sí        | Descripción del producto               |
-| `imagenes`    | string[] | Sí        | Imágenes asociadas al producto         |
-| `colores`     | string[] | No        | Colores disponibles cuando corresponda |
-| `tallas`      | string[] | No        | Tallas disponibles cuando corresponda  |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoDetalleDto {
-  id: number;
-  nombre: string;
-  precio: number;
-  descripcion: string;
-  imagenes: string[];
-  colores?: string[];
-  tallas?: string[];
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 25,
-  "nombre": "Polera Sustentable",
-  "precio": 18990,
-  "descripcion": "Polera confeccionada con materiales de origen sustentable.",
-  "imagenes": [
-    "https://ejemplo.cl/imagenes/polera-1.jpg",
-    "https://ejemplo.cl/imagenes/polera-2.jpg"
-  ],
-  "colores": [
-    "Negro",
-    "Blanco"
-  ],
-  "tallas": [
-    "S",
-    "M",
-    "L"
-  ]
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve un producto:
-
-```typescript
-ProductoDetalleDto
-```
-
----
-
-## HuellaVerdeProductoDto
-
-DTO de salida utilizado para representar la información de sustentabilidad asociada a un producto de EcoTienda.
-
-### Utilizado por
-
-`GET /productos/:productoId/huella-verde`
-
-Página relacionada:
-
-[[Huella Verde del Producto]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo                     | Tipo           | Requerido            | Descripción                                                   |
-| ------------------------- | -------------- | -------------------- | ------------------------------------------------------------- |
-| `calificacionSustentable` | number \| null | Sí, puede ser `null` | Calificación sustentable del producto en una escala de 1 a 5  |
-| `materiales`              | string[]       | Sí                   | Lista de materiales utilizados en la elaboración del producto |
-| `elaboracion`             | string \| null | Sí, puede ser `null` | Descripción resumida del proceso de elaboración del producto  |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class HuellaVerdeProductoDto {
-  calificacionSustentable: number | null;
-  materiales: string[];
-  elaboracion: string | null;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "calificacionSustentable": 4.8,
-  "materiales": [
-    "Algodón orgánico",
-    "Tintes naturales"
-  ],
-  "elaboracion": "Producto confeccionado utilizando algodón orgánico y procesos de bajo impacto ambiental."
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve:
-
-```typescript
-HuellaVerdeProductoDto
-```
-
-Si el producto existe pero todavía no posee información completa de Huella Verde, podrá devolver:
-
-```json
-{
-  "calificacionSustentable": null,
-  "materiales": [],
-  "elaboracion": null
-}
-```
-
----
-
-## ValoracionDetalleDto
-
-DTO de salida utilizado para representar una valoración pública asociada a un producto de EcoTienda.
-
-### Utilizado por
-
-`GET /productos/:productoId/valoraciones`
-
-Página relacionada:
-
-[[Valoraciones de Producto]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo        | Tipo   | Requerido | Descripción                                            |
-| ------------ | ------ | --------- | ------------------------------------------------------ |
-| `id`         | number | Sí        | Identificador único de la valoración                   |
-| `autor`      | string | Sí        | Nombre público del autor de la valoración              |
-| `comentario` | string | Sí        | Comentario realizado sobre el producto                 |
-| `puntuacion` | number | Sí        | Puntuación otorgada al producto en una escala de 1 a 5 |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ValoracionDetalleDto {
-  id: number;
-  autor: string;
-  comentario: string;
-  puntuacion: number;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 1,
-  "autor": "María",
-  "comentario": "Muy buen producto y excelente calidad.",
-  "puntuacion": 5
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ValoracionDetalleDto[]
-```
-
-Si el producto existe pero no posee valoraciones públicas, devuelve:
-
-```json
-[]
-```
-
----
-
-## ProductoRelacionadoDto
-
-DTO de salida utilizado para representar productos relacionados con el producto que se encuentra consultando el comprador.
-
-### Utilizado por
-
-`GET /productos/:productoId/relacionados`
-
-Página relacionada:
-
-[[Productos Relacionados]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo       | Tipo   | Requerido | Descripción                             |
-| ----------- | ------ | --------- | --------------------------------------- |
-| `id`        | number | Sí        | Identificador único del producto        |
-| `marca`     | string | Sí        | Marca del producto                      |
-| `nombre`    | string | Sí        | Nombre del producto                     |
-| `precio`    | number | Sí        | Precio actual del producto              |
-| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoRelacionadoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 2,
-  "marca": "EcoWear",
-  "nombre": "Polera orgánica",
-  "precio": 15990,
-  "imagenUrl": "https://ejemplo.cl/productos/polera-organica.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoRelacionadoDto[]
-```
-
-Si el producto existe pero no posee productos relacionados, devuelve:
-
-```json
-[]
-```
-
----
-
-# DTOs de Sub Categorías
-
-## SubCategoriaDto
-
-DTO de salida utilizado para representar las subcategorías disponibles dentro de una categoría del catálogo de EcoTienda.
-
-### Utilizado por
-
-`GET /categorias/{categoriaId}/subcategorias`
-
-Página relacionada:
-
-[[Subcategorías Existentes]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo       | Tipo   | Requerido | Descripción                                                         |
-| ----------- | ------ | --------- | ------------------------------------------------------------------- |
-| `id`        | number | Sí        | Identificador único de la subcategoría                              |
-| `nombre`    | string | Sí        | Nombre visible de la subcategoría, por ejemplo: "Poleras"           |
-| `slug`      | string | Sí        | Identificador de texto amigable para la URL, por ejemplo: "poleras" |
-| `imagenUrl` | string | No        | URL de la imagen representativa de la subcategoría                  |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class SubCategoriaDto {
-  id: number;
-  nombre: string;
-  slug: string;
-  imagenUrl?: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 1,
-  "nombre": "Poleras",
-  "slug": "poleras",
-  "imagenUrl": "https://ejemplo.cl/imagenes/categorias/poleras.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-SubCategoriaDto[]
-```
-
----
-
-## ProductoSubCategoriaDto
-
-DTO de salida utilizado para representar los productos asociados a una subcategoría del catálogo de EcoTienda.
-
-### Utilizado por
-
-`GET /subcategorias/{subcategoriaId}/productos`
-
-Página relacionada:
-
-[[Productos por Subcategoría]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo         | Tipo   | Requerido | Descripción                                  |
-| ------------- | ------ | --------- | -------------------------------------------- |
-| `id`          | number | Sí        | Identificador único del producto             |
-| `nombre`      | string | Sí        | Nombre visible del producto                  |
-| `descripcion` | string | Sí        | Descripción del producto                     |
-| `precio`      | number | Sí        | Precio actual del producto                   |
-| `imagenUrl`   | string | No        | URL de la imagen representativa del producto |
-| `stock`       | number | Sí        | Cantidad disponible del producto             |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoSubCategoriaDto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  precio: number;
-  imagenUrl?: string;
-  stock: number;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 15,
-  "nombre": "Polera de algodón orgánico",
-  "descripcion": "Polera confeccionada con algodón orgánico.",
-  "precio": 12990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera-algodon.jpg",
-  "stock": 25
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoSubCategoriaDto[]
-```
-
----
-
-## PopularSubCategoriaDto
-
-DTO de salida utilizado para representar productos populares pertenecientes a una subcategoría específica.
-
-### Utilizado por
-
-`GET /subcategorias/{subcategoriaId}/productos/populares`
-
-Página relacionada:
-
-[[Productos más Populares por Subcategoría]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo       | Tipo   | Requerido | Descripción                             |
-| ----------- | ------ | --------- | --------------------------------------- |
-| `id`        | number | Sí        | Identificador único del producto        |
-| `nombre`    | string | Sí        | Nombre visible del producto             |
-| `precio`    | number | Sí        | Precio actual del producto              |
-| `imagenUrl` | string | No        | URL de la imagen principal del producto |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class PopularSubCategoriaDto {
-  id: number;
-  nombre: string;
-  precio: number;
-  imagenUrl?: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 15,
-  "nombre": "Polera de algodón orgánico",
-  "precio": 12990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera-algodon.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-PopularSubCategoriaDto[]
-```
-
----
-
-# DTOs de Emprendedores
-
-## EmprendedorResumenDto
-
-DTO de salida utilizado para representar de forma resumida la información pública de un emprendedor de EcoTienda.
-
-### Utilizado por
-
-`GET /emprendedores`
-
-Página relacionada:
+Funcionalidad relacionada:
 
 [[Nuestros Emprendedores]]
 
-### Tipo
+### Necesidad Backend
 
-DTO de salida.
+La página de inicio deberá poder mostrar una selección de emprendedores disponibles en BuenOrigen.
 
-### Estructura
+El Backend deberá:
 
-| Campo         | Tipo   | Requerido | Descripción                                         |
-| ------------- | ------ | --------- | --------------------------------------------------- |
-| `id`          | number | Sí        | Identificador único del emprendedor                 |
-| `nombre`      | string | Sí        | Nombre público del emprendedor                      |
-| `descripcion` | string | Sí        | Breve descripción del emprendedor o de su actividad |
-| `imagenUrl`   | string | Sí        | URL de la imagen o fotografía del emprendedor       |
+- Consultar los emprendedores registrados.
+- Entregar información resumida.
+- Permitir limitar la cantidad de resultados cuando corresponda.
 
-### Representación conceptual en TypeScript
+### Dominio
 
-```typescript
-export class EmprendedorResumenDto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  imagenUrl: string;
-}
+Emprendedores.
+
+### Módulo
+
+`EmprendedoresModule`
+
+### Service
+
+`EmprendedoresService`
+
+### Endpoint
+
+```http
+GET /emprendedores
 ```
 
-### Ejemplo
+Opcionalmente:
 
-```json
-{
-  "id": 1,
-  "nombre": "EcoRaíz",
-  "descripcion": "Emprendimiento dedicado a la elaboración de productos sustentables.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/ecoraiz.jpg"
-}
+```http
+GET /emprendedores?cantidad=4
 ```
 
-### Respuesta del servicio
+### Estado
 
-El endpoint devuelve una lista:
-
-```typescript
-EmprendedorResumenDto[]
-```
+ Implementada.
 
 ---
 
-## EmprendedorDetalleDto
+## Artículos del Blog
 
-DTO de salida utilizado para representar la información pública detallada de un emprendedor de EcoTienda.
-
-### Utilizado por
-
-`GET /emprendedores/:emprendedorId`
-
-Página relacionada:
-
-[[Perfil de Emprendedor]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo         | Tipo   | Requerido | Descripción                                                 |
-| ------------- | ------ | --------- | ----------------------------------------------------------- |
-| `id`          | number | Sí        | Identificador único del emprendedor                         |
-| `nombre`      | string | Sí        | Nombre público del emprendimiento                           |
-| `descripcion` | string | Sí        | Descripción general del emprendimiento                      |
-| `imagenUrl`   | string | Sí        | URL de la imagen principal o representativa del emprendedor |
-| `historia`    | string | Sí        | Historia o presentación detallada del emprendimiento        |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class EmprendedorDetalleDto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  imagenUrl: string;
-  historia: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 2,
-  "nombre": "EcoRaíz",
-  "descripcion": "Emprendimiento dedicado a la elaboración de productos sustentables para el hogar.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/ecoraiz.jpg",
-  "historia": "EcoRaíz nació con el objetivo de crear alternativas sustentables para el uso cotidiano."
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve:
-
-```typescript
-EmprendedorDetalleDto
-```
-
-Si el emprendedor solicitado no existe, el Backend deberá responder:
-
-```text
-404 Not Found
-```
-
----
-
-
----
-
-# DTOs de Artículos
-
-## ArticuloResumenDto
-
-DTO de salida utilizado para representar de forma resumida un artículo publicado en el blog de EcoTienda.
-
-### Utilizado por
-
-`GET /articulos`
-
-Página relacionada:
+Funcionalidad relacionada:
 
 [[Artículos de nuestro Blog]]
 
-### Tipo
+### Necesidad Backend
 
-DTO de salida.
+La página de inicio deberá poder obtener una selección de artículos publicados en el blog de BuenOrigen.
 
-### Estructura
+El Backend deberá:
 
-| Campo       | Tipo   | Requerido | Descripción                                             |
-| ----------- | ------ | --------- | ------------------------------------------------------- |
-| `id`        | number | Sí        | Identificador único del artículo                        |
-| `titulo`    | string | Sí        | Título del artículo                                     |
-| `resumen`   | string | Sí        | Texto breve utilizado como vista previa                 |
-| `imagenUrl` | string | Sí        | URL de la imagen asociada al artículo                   |
-| `slug`      | string | Sí        | Identificador legible utilizado para acceder al detalle |
+- Consultar los artículos publicados.
+- Entregar información resumida.
+- Permitir limitar la cantidad de resultados cuando corresponda.
 
-### Representación conceptual en TypeScript
+### Dominio
 
-```typescript
-export class ArticuloResumenDto {
-  id: number;
-  titulo: string;
-  resumen: string;
-  imagenUrl: string;
-  slug: string;
-}
+Artículos.
+
+### Módulo Propuesto
+
+`ArticulosModule`
+
+### Service Propuesto
+
+`ArticulosService`
+
+### Endpoint identificado
+
+```http
+GET /articulos
 ```
 
-### Ejemplo
+### Estado
 
-```json
-{
-  "id": 15,
-  "titulo": "Cómo reducir residuos en el hogar",
-  "resumen": "Consejos prácticos para disminuir el uso de productos desechables.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/articulo-residuos.jpg",
-  "slug": "como-reducir-residuos-en-el-hogar"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ArticuloResumenDto[]
-```
+ Pendiente.
 
 ---
 
-# DTOs de Carrito
-
-## AgregarProductoCarritoDto
-
-DTO de entrada utilizado para agregar un producto al carrito de compras.
-
-### Utilizado por
-
-`POST /carrito/items`
-
-Página relacionada:
-
-[[Carrito de Compras]]
-
-### Tipo
-
-DTO de entrada.
-
-### Estructura
-
-| Campo        | Tipo   | Requerido | Descripción                                     |
-| ------------ | ------ | --------- | ----------------------------------------------- |
-| `productoId` | number | Sí        | Identificador del producto que se desea agregar |
-| `cantidad`   | number | Sí        | Cantidad de unidades solicitadas                |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class AgregarProductoCarritoDto {
-  productoId: number;
-  cantidad: number;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "productoId": 25,
-  "cantidad": 2
-}
-```
+# Funcionalidades de Productos
 
 ---
 
-## ActualizarCantidadCarritoDto
+## Búsqueda de Productos
 
-DTO de entrada utilizado para modificar la cantidad de un producto existente en el carrito.
+Funcionalidad relacionada:
 
-### Utilizado por
+[[Búsqueda de Productos]]
 
-`PATCH /carrito/items/:productoId`
+### Necesidad Backend
 
-Página relacionada:
+Permitir buscar productos del catálogo mediante un término proporcionado por el usuario.
 
-[[Carrito de Compras]]
+El Backend deberá:
 
-### Tipo
+- Recibir el término de búsqueda.
+- Compararlo con la información disponible de los productos.
+- Entregar los productos coincidentes.
+- Retornar una lista vacía cuando no existan coincidencias.
 
-DTO de entrada.
+### Dominio
 
-### Estructura
+Productos.
 
-| Campo      | Tipo   | Requerido | Descripción                             |
-| ---------- | ------ | --------- | --------------------------------------- |
-| `cantidad` | number | Sí        | Nueva cantidad de unidades del producto |
+### Endpoint
 
-### Representación conceptual en TypeScript
-
-```typescript
-export class ActualizarCantidadCarritoDto {
-  cantidad: number;
-}
+```http
+GET /productos?buscar=bolsa
 ```
 
-### Ejemplo
+### Estado
 
-```json
-{
-  "cantidad": 3
-}
-```
+ Implementada.
 
 ---
 
-## CarritoItemDto
+## Detalle de Producto
 
-DTO utilizado para representar cada producto incorporado al carrito de compras.
+Funcionalidad relacionada:
 
-### Tipo
+[[Detalle de Producto]]
 
-DTO de salida.
+### Necesidad Backend
 
-### Estructura
+Permitir consultar la información detallada de un producto específico.
 
-| Campo            | Tipo   | Requerido | Descripción                               |
-| ---------------- | ------ | --------- | ----------------------------------------- |
-| `productoId`     | number | Sí        | Identificador único del producto          |
-| `nombre`         | string | Sí        | Nombre del producto                       |
-| `precioUnitario` | number | Sí        | Precio aplicado a una unidad del producto |
-| `cantidad`       | number | Sí        | Cantidad de unidades incorporadas         |
-| `subtotal`       | number | Sí        | Subtotal correspondiente al producto      |
+El Backend deberá:
 
-### Representación conceptual en TypeScript
+- Recibir el identificador del producto.
+- Verificar que el producto exista.
+- Obtener su información detallada.
+- Informar mediante `404 Not Found` cuando no exista.
 
-```typescript
-export class CarritoItemDto {
-  productoId: number;
-  nombre: string;
-  precioUnitario: number;
-  cantidad: number;
-  subtotal: number;
-}
+### Endpoint
+
+```http
+GET /productos/:productoId
 ```
 
-### Ejemplo
+### Estado
 
-```json
-{
-  "productoId": 25,
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precioUnitario": 5990,
-  "cantidad": 2,
-  "subtotal": 11980
-}
-```
+ Implementada.
 
 ---
 
-## CarritoResumenDto
+## Huella Verde del Producto
 
-DTO de salida utilizado para representar el estado actual del carrito de compras.
+Funcionalidad relacionada:
 
-### Utilizado por
+[[Huella Verde del Producto]]
 
-`GET /carrito`
+### Necesidad Backend
 
-Página relacionada:
+Permitir consultar información relacionada con la sustentabilidad de un producto.
 
-[[Carrito de Compras]]
+Actualmente considera:
 
-### Tipo
+- Calificación sustentable.
+- Materiales.
+- Información sobre elaboración.
 
-DTO de salida.
+### Endpoint
 
-### Estructura
-
-| Campo                    | Tipo             | Requerido | Descripción                                    |
-| ------------------------ | ---------------- | --------- | ---------------------------------------------- |
-| `items`                  | CarritoItemDto[] | Sí        | Productos incorporados al carrito              |
-| `cantidadTotalProductos` | number           | Sí        | Suma total de unidades incorporadas al carrito |
-| `total`                  | number           | Sí        | Valor total calculado del carrito              |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class CarritoResumenDto {
-  items: CarritoItemDto[];
-  cantidadTotalProductos: number;
-  total: number;
-}
+```http
+GET /productos/:productoId/huella-verde
 ```
 
-### Ejemplo
+### Estado
 
-```json
-{
-  "items": [
-    {
-      "productoId": 25,
-      "nombre": "Bolsa Reutilizable de Algodón",
-      "precioUnitario": 5990,
-      "cantidad": 2,
-      "subtotal": 11980
-    },
-    {
-      "productoId": 32,
-      "nombre": "Shampoo Sólido",
-      "precioUnitario": 4990,
-      "cantidad": 1,
-      "subtotal": 4990
-    }
-  ],
-  "cantidadTotalProductos": 3,
-  "total": 16970
-}
-```
+ Implementada.
 
 ---
 
-# Relación entre DTOs y Endpoints
+## Valoraciones de Producto
 
-Los DTO definidos en esta página representan los contratos de datos utilizados por los endpoints documentados en [[Endpoints]].
+Funcionalidad relacionada:
 
-Conceptualmente:
+[[Valoraciones de Producto]]
+
+### Necesidad Backend
+
+Permitir consultar las valoraciones públicas asociadas a un producto.
+
+El Backend deberá:
+
+- Verificar que el producto exista.
+- Consultar sus valoraciones.
+- Considerar únicamente valoraciones públicas.
+- Entregar una lista vacía si el producto no posee valoraciones públicas.
+
+### Endpoint
+
+```http
+GET /productos/:productoId/valoraciones
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+## Productos Relacionados
+
+Funcionalidad relacionada:
+
+[[Productos Relacionados]]
+
+### Necesidad Backend
+
+Permitir obtener productos relacionados con el producto actualmente consultado.
+
+### Criterio actual
+
+Los productos relacionados deberán:
+
+- Pertenecer a la misma subcategoría.
+- Ser distintos del producto consultado.
+- Ordenarse mediante `ventasUltimoMes`.
+- Limitarse según la cantidad solicitada.
+
+### Endpoint
+
+```http
+GET /productos/:productoId/relacionados?cantidad=4
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+# Funcionalidades de Subcategorías
+
+---
+
+## Subcategorías Existentes
+
+Funcionalidad relacionada:
+
+[[Subcategorías Existentes]]
+
+### Necesidad Backend
+
+Permitir obtener las subcategorías pertenecientes a una categoría determinada.
+
+### Dominio
+
+Subcategorías.
+
+### Módulo
+
+`SubcategoriasModule`
+
+### Service
+
+`SubcategoriasService`
+
+### Endpoint
+
+```http
+GET /categorias/:categoriaId/subcategorias
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+## Productos por Subcategoría
+
+Funcionalidad relacionada:
+
+[[Productos por Subcategoría]]
+
+### Necesidad Backend
+
+Permitir consultar los productos pertenecientes a una subcategoría específica.
+
+El Backend deberá:
+
+- Verificar la subcategoría.
+- Consultar productos mediante `subcategoriaId`.
+- Retornar una lista vacía cuando la subcategoría exista pero no tenga productos.
+
+### Endpoint
+
+```http
+GET /subcategorias/:subcategoriaId/productos
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+## Productos Populares por Subcategoría
+
+Funcionalidad relacionada:
+
+[[Productos más Populares por Subcategoría]]
+
+### Necesidad Backend
+
+Permitir consultar los productos más populares pertenecientes a una subcategoría.
+
+### Endpoint
+
+```http
+GET /subcategorias/:subcategoriaId/productos/populares
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+# Funcionalidades Públicas de Emprendedores
+
+---
+
+## Directorio de Emprendedores
+
+Funcionalidad relacionada:
+
+[[Nuestros Emprendedores]]
+
+### Necesidad Backend
+
+Permitir obtener los emprendedores disponibles en BuenOrigen.
+
+Puede utilizarse tanto para:
+
+- El directorio general.
+- Una selección limitada para la página de inicio.
+
+### Endpoint
+
+```http
+GET /emprendedores
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+## Perfil de Emprendedor
+
+Funcionalidad relacionada:
+
+[[Perfil de Emprendedor]]
+
+### Necesidad Backend
+
+Permitir consultar el perfil público de un emprendedor determinado.
+
+El Backend deberá:
+
+- Recibir `emprendedorId`.
+- Verificar que el emprendedor exista.
+- Entregar únicamente información pública.
+- Evitar exponer información privada de su cuenta.
+
+### Endpoint
+
+```http
+GET /emprendedores/:emprendedorId
+```
+
+### Estado
+
+ Implementada.
+
+---
+
+## Productos del Emprendedor
+
+Funcionalidad relacionada:
+
+[[Productos del Emprendedor]]
+
+### Necesidad Backend
+
+Permitir consultar los productos asociados a un emprendedor.
+
+La relación se establece mediante:
+
+```typescript
+emprendedorId
+```
+
+presente en el modelo `Producto`.
+
+### Endpoint
+
+```http
+GET /emprendedores/:emprendedorId/productos
+```
+
+### Services involucrados
 
 ```text
-Endpoint
-   |
-   v
-Controller
-   |
-   v
-Service
-   |
-   v
-DTO de salida
-   |
-   v
-Frontend / Mobile
+EmprendedoresService
+        |
+        v
+ProductosService
 ```
+
+### Estado
+
+ Implementada.
+
+---
+
+# Funcionalidades de Favoritos
+
+Funcionalidad relacionada:
+
+[[Favoritos]]
+
+### Necesidad Backend
+
+Permitir que un usuario pueda administrar una lista de productos favoritos.
+
+Se han identificado las siguientes operaciones:
+
+- Consultar favoritos.
+- Agregar un producto a favoritos.
+- Eliminar un producto de favoritos.
+
+### Endpoints identificados
+
+```http
+GET /favoritos
+
+POST /favoritos/:productoId
+
+DELETE /favoritos/:productoId
+```
+
+### Dominio
+
+Favoritos.
+
+### Módulo Propuesto
+
+`FavoritosModule`
+
+### Estado
+
+ Pendiente.
+
+> **Pendiente de definición:** determinar cómo se identificará al usuario propietario de la lista de favoritos.
+
+---
+
+# Funcionalidades de Carrito de Compras
+
+Funcionalidad relacionada:
+
+[[Carrito de Compras]]
+
+### Necesidad Backend
+
+Permitir administrar los productos que un comprador incorpora a su carrito.
+
+Se han identificado las siguientes operaciones:
+
+- Consultar carrito.
+- Agregar producto.
+- Modificar cantidad.
+- Eliminar producto.
+- Calcular subtotales.
+- Calcular total.
+
+### Endpoints identificados
+
+```http
+GET /carrito
+
+POST /carrito/items
+
+PATCH /carrito/items/:productoId
+
+DELETE /carrito/items/:productoId
+```
+
+### Dominio
+
+Carrito.
+
+### Módulo Propuesto
+
+`CarritoModule`
+
+### Estado
+
+ Pendiente.
+
+---
+
+# Funcionalidades de Usuarios
+
+Las funcionalidades asociadas a usuarios representan información privada de las cuentas registradas en BuenOrigen.
+
+Actualmente se encuentran identificadas inicialmente:
+
+- [[Autenticación]]
+- [[Perfil de Usuario]]
+
+A partir del sitemap también se identificaron necesidades relacionadas con:
+
+- Registro.
+- Datos de cuenta.
+- Direcciones.
+- Métodos de pago.
+- Compras.
+- Devoluciones.
+- Puntos Verdes.
+- Roles.
+
+### Dominio
+
+Usuarios.
+
+### Módulo Propuesto
+
+`UsuariosModule`
+
+### Estado
+
+ Pendiente.
+
+> **Pendiente de definición:** determinar qué responsabilidades permanecerán en `UsuariosModule` y cuáles deberán pertenecer a dominios independientes.
+
+---
+
+# Funcionalidades de Cuenta de Emprendedor
+
+La cuenta de emprendedor corresponde a funcionalidades privadas utilizadas para administrar un emprendimiento.
+
+Estas funcionalidades son distintas del perfil público documentado en [[Perfil de Emprendedor]].
+
+Actualmente el sitemap identifica:
+
+- [[Dashboard del Emprendedor]]
+- [[Perfil del Emprendedor]]
+- [[Mis Productos]]
+- [[Mis Ventas]]
+
+Además, se han identificado funcionalidades futuras relacionadas con:
+
+- Métricas.
+- Reseñas.
+- Facturación.
+- Devoluciones y reembolsos.
+- Inbox.
+
+### Estado
+
+ Pendiente de definición e implementación.
+
+---
+
+# Matriz General de Funcionalidades
+
+| Funcionalidad | Dominio | Estado |
+| --- | --- | --- |
+| Carrusel de Ofertas | Productos |  Implementada |
+| Productos más Populares | Productos |  Implementada |
+| Nuevos Productos | Productos |  Implementada |
+| Búsqueda de Productos | Productos |  Implementada |
+| Detalle de Producto | Productos |  Implementada |
+| Huella Verde del Producto | Productos |  Implementada |
+| Valoraciones de Producto | Productos |  Implementada |
+| Productos Relacionados | Productos |  Implementada |
+| Subcategorías Existentes | Subcategorías |  Implementada |
+| Productos por Subcategoría | Subcategorías |  Implementada |
+| Productos Populares por Subcategoría | Subcategorías |  Implementada |
+| Nuestros Emprendedores | Emprendedores |  Implementada |
+| Perfil de Emprendedor | Emprendedores |  Implementada |
+| Productos del Emprendedor | Emprendedores / Productos |  Implementada |
+| Artículos del Blog | Artículos |  Pendiente |
+| Favoritos | Favoritos |  Pendiente |
+| Carrito de Compras | Carrito |  Pendiente |
+| Autenticación | Usuarios / Por definir |  Pendiente |
+| Perfil de Usuario | Usuarios |  Pendiente |
+| Dashboard del Emprendedor | Por definir |  Pendiente |
+| Perfil del Emprendedor | Emprendedores / Usuarios |  Pendiente |
+| Mis Productos | Productos / Emprendedores |  Pendiente |
+| Mis Ventas | Por definir |  Pendiente |
+
+---
+
+# Relación entre Funcionalidad y Backend
+
+Una funcionalidad visual no corresponde necesariamente a un módulo o Service independiente.
 
 Por ejemplo:
 
 ```text
-GET /productos/1/valoraciones
-        |
-        v
-ProductosController
+Página de Inicio
+│
+├── Carrusel de Ofertas
+├── Productos más Populares
+└── Nuevos Productos
+```
+
+Aunque Frontend las representa como tres componentes distintos, todas pertenecen al mismo dominio:
+
+```text
+Productos
+```
+
+y pueden utilizar:
+
+```text
+ProductosModule
         |
         v
 ProductosService
-        |
-        v
-ValoracionDetalleDto[]
 ```
 
-Otro ejemplo:
+Esto permite organizar el Backend según responsabilidades de negocio y no según la estructura visual del Frontend.
+
+---
+
+# Flujo General de una Funcionalidad
+
+Conceptualmente:
 
 ```text
-GET /productos/1/huella-verde
-        |
-        v
-ProductosController
-        |
-        v
-ProductosService
-        |
-        v
-HuellaVerdeProductoDto
-```
-
-Y para productos relacionados:
-
-```text
-GET /productos/1/relacionados?cantidad=4
-        |
-        v
-ProductosController
-        |
-        v
-ProductosService
-        |
-        v
-ProductoRelacionadoDto[]
-```
-
-Para consultar el perfil de un emprendedor:
-
-```text
-GET /emprendedores/2
-        |
-        v
-EmprendedoresController
-        |
-        v
-EmprendedoresService
-        |
-        v
-EmprendedorDetalleDto
-```
-
-Para consultar los productos de un emprendedor:
-
-```text
-GET /emprendedores/2/productos
-        |
-        v
-EmprendedoresController
-        |
-        v
-EmprendedoresService
-        |
-        v
-ProductoEmprendedorDto[]
+Necesidad UX/UI
+      |
+      v
+Funcionalidad Backend
+      |
+      v
+Dominio
+      |
+      v
+Módulo
+      |
+      v
+Controller
+      |
+      v
+Service
+      |
+      v
+Reglas de Negocio
+      |
+      v
+DTO
+      |
+      v
+Frontend / Mobile
 ```
 
 ---
 
-# Resumen
+# Relación con otras páginas
 
-Actualmente se encuentran definidos DTO para las siguientes áreas:
+La definición de funcionalidades deberá mantenerse sincronizada con:
 
-- Productos nuevos.
-- Productos más vendidos.
-- Productos en oferta.
-- Búsqueda de productos.
-- Productos favoritos.
-- Detalle de producto.
-- Huella Verde del Producto.
-- Valoraciones de Producto.
-- Productos Relacionados.
-- Subcategorías.
-- Productos por Subcategoría.
-- Productos populares por Subcategoría.
-- Resumen de emprendedores.
-- Detalle de emprendedor.
-- Resumen de productos.
-- Resumen de emprendedores.
-- Detalle de emprendedor.
-- Artículos.
-- Carrito de compras.
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
+- [[Endpoints]]
+- [[DTOs]]
+- [[OpenAPI y Swagger]]
 
-Los contratos definidos en esta página deberán mantenerse sincronizados con [[Endpoints]] y con la documentación OpenAPI/Swagger de la API.
+El estado detallado de implementación de cada endpoint se encuentra disponible en [[Endpoints]].
