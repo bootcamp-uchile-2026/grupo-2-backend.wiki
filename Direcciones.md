@@ -7,6 +7,7 @@ Permite al usuario autenticado consultar, agregar y eliminar las direcciones de 
 
 ## Objetivo
 Proporcionar al usuario la capacidad de consultar y gestionar las direcciones de envío asociadas a su cuenta.
+
 ---
 
 ## Responsabilidad del Backend
