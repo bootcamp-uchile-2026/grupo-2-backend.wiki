@@ -1,4 +1,3 @@
-````markdown
 # Endpoints
 
 Esta página centraliza los endpoints identificados para la API Backend de EcoTienda.
