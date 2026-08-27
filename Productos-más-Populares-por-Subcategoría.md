@@ -60,4 +60,19 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Relación con la Página de Categorías
 
-(Texto)
+GET /categorias
+       │
+       ▼
+Seleccionar una categoría
+       │
+       ▼
+GET /categorias/{categoriaId}/subcategorias
+       │
+       ▼
+Seleccionar una subcategoría
+       │
+       ▼
+GET /subcategorias/{subcategoriaId}/productos/populares
+       │
+       ▼
+Productos más populares
