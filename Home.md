@@ -1,4 +1,4 @@
-# EcoTienda Backend
+# BuenOrigen Backend
 
 Esta Wiki centraliza la documentación inicial del Backend de **EcoTienda**, desarrollada para el Hito 1 del proyecto.
 
