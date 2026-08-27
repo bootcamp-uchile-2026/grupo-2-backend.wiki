@@ -12,25 +12,27 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 
 ## Catálogo de Endpoints
 
-| Método | Endpoint | Funcionalidad | DTO de entrada | DTO de salida |
-|---|---|---|---|---|
-| `GET` | `/productos/ofertas` | [[Carrusel de Ofertas]] | No requiere | [ProductoOfertaDto[]](DTOs#productoofertadto) |
-| `GET` | `/productos/mas-vendidos` | [[Productos más Populares]] | No requiere | [ProductoMasVendidoDto[]](DTOs#productomasvendidodto) |
-| `GET` | `/productos/nuevos` | [[Novedades o Nuevos Productos]] | No requiere | [ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto) |
-| `GET` | `/productos` | [[Búsqueda de Productos]] | No requiere | [ProductoBusquedaDto[]](DTOs#productobusquedadto) |
-| `GET` | `/productos/:productoId` | [[Detalle de Producto]] | No requiere | [ProductoDetalleDto](DTOs#productodetalledto) |
-| `GET` | `/productos/:productoId/huella-verde` | [[Huella Verde del Producto]] | No requiere | [HuellaVerdeProductoDto](DTOs#huellaverdeproductodto) |
-| `GET` | `/productos/:productoId/valoraciones` | [[Valoraciones de Producto]] | No requiere | [ValoracionDetalleDto[]](DTOs#valoraciondetalledto) |
-| `GET` | `/productos/:productoId/relacionados` | [[Productos Relacionados]] | No requiere | [ProductoRelacionadoDto[]](DTOs#productorelacionadodto) |
-| `GET` | `/emprendedores` | [[Nuestros Emprendedores]] | No requiere | [EmprendedorResumenDto[]](DTOs#emprendedorresumendto) |
-| `GET` | `/articulos` | [[Artículos de nuestro Blog]] | No requiere | [ArticuloResumenDto[]](DTOs#articuloresumendto) |
-| `GET` | `/favoritos` | [[Favoritos]] | No requiere | [ProductoFavoritoDto[]](DTOs#productofavoritodto) |
-| `POST` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No definido |
-| `DELETE` | `/favoritos/:productoId` | [[Favoritos]] | No requiere | No requiere |
-| `GET` | `/carrito` | [[Carrito de Compras]] | No requiere | [CarritoResumenDto](DTOs#carritoresumendto) |
-| `POST` | `/carrito/items` | [[Carrito de Compras]] | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto) | No definido |
-| `PATCH` | `/carrito/items/:productoId` | [[Carrito de Compras]] | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido |
-| `DELETE` | `/carrito/items/:productoId` | [[Carrito de Compras]] | No requiere | No requiere |
+| Método   | Endpoint                                       | Funcionalidad                    | DTO de entrada                                                    | DTO de salida                                                 |
+| -------- | ---------------------------------------------- | -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET`    | `/productos/ofertas`                           | [[Carrusel de Ofertas]]          | No requiere                                                       | [ProductoOfertaDto\[\]](DTOs#productoofertadto)               |
+| `GET`    | `/productos/mas-vendidos`                      | [[Productos más Populares]]      | No requiere                                                       | [ProductoMasVendidoDto\[\]](DTOs#productomasvendidodto)       |
+| `GET`    | `/productos/nuevos`                            | [[Novedades o Nuevos Productos]] | No requiere                                                       | [ProductoResumenNuevosDto\[\]](DTOs#productoresumennuevosdto) |
+| `GET`    | `/productos`                                   | [[Búsqueda de Productos]]        | No requiere                                                       | [ProductoBusquedaDto\[\]](DTOs#productobusquedadto)           |
+| `GET`    | `/productos/:productoId`                       | [[Detalle de Producto]]          | No requiere                                                       | [ProductoDetalleDto](DTOs#productodetalledto)                 |
+| `GET`    | `/productos/:productoId/huella-verde`          | [[Huella Verde del Producto]]    | No requiere                                                       | [HuellaVerdeProductoDto](DTOs#huellaverdeproductodto)         |
+| `GET`    | `/productos/:productoId/valoraciones`          | [[Valoraciones de Producto]]     | No requiere                                                       | [ValoracionDetalleDto\[\]](DTOs#valoraciondetalledto)         |
+| `GET`    | `/productos/:productoId/relacionados`          | [[Productos Relacionados]]       | No requiere                                                       | [ProductoRelacionadoDto\[\]](DTOs#productorelacionadodto)     |
+| `GET`    | `/emprendedores`                               | [[Nuestros Emprendedores]]       | No requiere                                                       | [EmprendedorResumenDto\[\]](DTOs#emprendedorresumendto)       |
+| `GET`    | `/emprendedores/:emprendedorId`                | [[Perfil de Emprendedor]]        | No requiere                                                       | [EmprendedorDetalleDto](DTOs#emprendedordetalledto)           |
+| `GET`    | `/emprendedores/:emprendedorId/productos`      | [[Productos del Emprendedor]]    | No requiere                                                       | [ProductoEmprendedorDto\[\]](DTOs#productoemprendedordto)     |
+| `GET`    | `/articulos`                                   | [[Artículos de nuestro Blog]]    | No requiere                                                       | [ArticuloResumenDto\[\]](DTOs#articuloresumendto)             |
+| `GET`    | `/favoritos`                                   | [[Favoritos]]                    | No requiere                                                       | [ProductoFavoritoDto\[\]](DTOs#productofavoritodto)           |
+| `POST`   | `/favoritos/:productoId`                       | [[Favoritos]]                    | No requiere                                                       | No definido                                                   |
+| `DELETE` | `/favoritos/:productoId`                       | [[Favoritos]]                    | No requiere                                                       | No requiere                                                   |
+| `GET`    | `/carrito`                                     | [[Carrito de Compras]]           | No requiere                                                       | [CarritoResumenDto](DTOs#carritoresumendto)                   |
+| `POST`   | `/carrito/items`                               | [[Carrito de Compras]]           | [AgregarProductoCarritoDto](DTOs#agregarproductocarritodto)       | No definido                                                   |
+| `PATCH`  | `/carrito/items/:productoId`                   | [[Carrito de Compras]]           | [ActualizarCantidadCarritoDto](DTOs#actualizarcantidadcarritodto) | No definido                                                   |
+| `DELETE` | `/carrito/items/:productoId`                   | [[Carrito de Compras]]           | No requiere                                                       | No requiere                                                   |
 
 ---
 
@@ -50,7 +52,7 @@ No requiere body de entrada.
 
 ### DTO de salida
 
-[ProductoOfertaDto[]](DTOs#productoofertadto)
+[ProductoOfertaDto\[\]](DTOs#productoofertadto)
 
 ### Respuesta esperada
 
@@ -66,9 +68,9 @@ Obtiene una cantidad determinada de los productos más vendidos de EcoTienda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | Sí | Cantidad de productos más vendidos que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                             |
+| ---------- | ------ | --------- | ------------------------------------------------------- |
+| `cantidad` | number | Sí        | Cantidad de productos más vendidos que se desea obtener |
 
 ### Ejemplo
 
@@ -82,7 +84,7 @@ GET /productos/mas-vendidos?cantidad=5
 
 ### DTO de salida
 
-[ProductoMasVendidoDto[]](DTOs#productomasvendidodto)
+[ProductoMasVendidoDto\[\]](DTOs#productomasvendidodto)
 
 ### Respuesta esperada
 
@@ -106,7 +108,7 @@ No requiere body de entrada.
 
 ### DTO de salida
 
-[ProductoResumenNuevosDto[]](DTOs#productoresumennuevosdto)
+[ProductoResumenNuevosDto\[\]](DTOs#productoresumennuevosdto)
 
 ### Respuesta esperada
 
@@ -122,9 +124,9 @@ Obtiene productos del catálogo que coinciden con un término de búsqueda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `buscar` | string | Sí | Texto utilizado para buscar productos dentro del catálogo |
+| Parámetro | Tipo   | Requerido | Descripción                                               |
+| --------- | ------ | --------- | --------------------------------------------------------- |
+| `buscar`  | string | Sí        | Texto utilizado para buscar productos dentro del catálogo |
 
 ### Ejemplo
 
@@ -138,7 +140,7 @@ GET /productos?buscar=bolsa
 
 ### DTO de salida
 
-[ProductoBusquedaDto[]](DTOs#productobusquedadto)
+[ProductoBusquedaDto\[\]](DTOs#productobusquedadto)
 
 ### Respuesta esperada
 
@@ -160,9 +162,9 @@ Obtiene la información detallada de un producto específico.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea consultar |
+| Parámetro    | Tipo   | Requerido | Descripción                                       |
+| ------------ | ------ | --------- | ------------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto que se desea consultar |
 
 ### Ejemplo
 
@@ -204,9 +206,9 @@ Obtiene la información de sustentabilidad asociada a un producto específico.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto cuya Huella Verde se desea consultar |
+| Parámetro    | Tipo   | Requerido | Descripción                                                     |
+| ------------ | ------ | --------- | --------------------------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto cuya Huella Verde se desea consultar |
 
 ### Ejemplo
 
@@ -271,9 +273,9 @@ Obtiene las valoraciones públicas asociadas a un producto específico.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto cuyas valoraciones se desean consultar |
+| Parámetro    | Tipo   | Requerido | Descripción                                                       |
+| ------------ | ------ | --------- | ----------------------------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto cuyas valoraciones se desean consultar |
 
 ### Ejemplo
 
@@ -293,7 +295,7 @@ El producto se identifica mediante el parámetro `productoId` incluido en la rut
 
 ### DTO de salida
 
-[ValoracionDetalleDto[]](DTOs#valoraciondetalledto)
+[ValoracionDetalleDto\[\]](DTOs#valoraciondetalledto)
 
 ### Respuesta esperada
 
@@ -342,15 +344,15 @@ En la implementación actual se consideran relacionados aquellos productos que p
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto para el cual se desean obtener productos relacionados |
+| Parámetro    | Tipo   | Requerido | Descripción                                                                      |
+| ------------ | ------ | --------- | -------------------------------------------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto para el cual se desean obtener productos relacionados |
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | Sí | Cantidad máxima de productos relacionados que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                                    |
+| ---------- | ------ | --------- | -------------------------------------------------------------- |
+| `cantidad` | number | Sí        | Cantidad máxima de productos relacionados que se desea obtener |
 
 ### Ejemplo
 
@@ -370,7 +372,7 @@ El producto se identifica mediante `productoId` y la cantidad máxima de resulta
 
 ### DTO de salida
 
-[ProductoRelacionadoDto[]](DTOs#productorelacionadodto)
+[ProductoRelacionadoDto\[\]](DTOs#productorelacionadodto)
 
 ### Respuesta esperada
 
@@ -423,9 +425,9 @@ Obtiene las subcategorías asociadas a una categoría específica del catálogo,
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `categoriaId` | number | Sí | Identificador de la categoría cuyas subcategorías se desean consultar |
+| Parámetro     | Tipo   | Requerido | Descripción                                                           |
+| ------------- | ------ | --------- | --------------------------------------------------------------------- |
+| `categoriaId` | number | Sí        | Identificador de la categoría cuyas subcategorías se desean consultar |
 
 ### Ejemplo
 
@@ -439,7 +441,7 @@ GET /categorias/3/subcategorias
 
 ### DTO de salida
 
-[SubCategoriaDto[]](DTOs#subcategoriadto)
+[SubCategoriaDto\[\]](DTOs#subcategoriadto)
 
 ### Respuesta esperada
 
@@ -455,9 +457,9 @@ Obtiene los productos asociados a una subcategoría específica del catálogo, p
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `subcategoriaId` | number | Sí | Identificador de la subcategoría cuyos productos se desean consultar |
+| Parámetro        | Tipo   | Requerido | Descripción                                                          |
+| ---------------- | ------ | --------- | -------------------------------------------------------------------- |
+| `subcategoriaId` | number | Sí        | Identificador de la subcategoría cuyos productos se desean consultar |
 
 ### Ejemplo
 
@@ -471,7 +473,7 @@ GET /subcategorias/5/productos
 
 ### DTO de salida
 
-[ProductoSubCategoriaDto[]](DTOs#productosubcategoriadto)
+[ProductoSubCategoriaDto\[\]](DTOs#productosubcategoriadto)
 
 ### Respuesta esperada
 
@@ -507,15 +509,15 @@ Obtiene los productos populares asociados a una subcategoría específica del ca
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `subcategoriaId` | number | Sí | Identificador de la subcategoría cuyos productos populares se desean obtener |
+| Parámetro        | Tipo   | Requerido | Descripción                                                                  |
+| ---------------- | ------ | --------- | ---------------------------------------------------------------------------- |
+| `subcategoriaId` | number | Sí        | Identificador de la subcategoría cuyos productos populares se desean obtener |
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de productos populares a retornar. Por defecto es 4 |
+| Parámetro  | Tipo   | Requerido | Descripción                                                         |
+| ---------- | ------ | --------- | ------------------------------------------------------------------- |
+| `cantidad` | number | No        | Cantidad máxima de productos populares a retornar. Por defecto es 4 |
 
 ### Ejemplo
 
@@ -529,7 +531,7 @@ GET /subcategorias/12/productos/populares
 
 ### DTO de salida
 
-[PopularSubCategoriaDto[]](DTOs#popularsubcategoriadto)
+[PopularSubCategoriaDto\[\]](DTOs#popularsubcategoriadto)
 
 ### Respuesta esperada
 
@@ -565,15 +567,27 @@ con una lista vacía:
 
 ## `GET /emprendedores`
 
-Obtiene una selección de emprendedores registrados en EcoTienda.
+Obtiene los emprendedores registrados en EcoTienda.
+
+El endpoint puede utilizarse para obtener el directorio de emprendedores o una cantidad limitada de resultados para secciones específicas de la plataforma, como la página de inicio.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de emprendedores que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                           |
+| ---------- | ------ | --------- | ----------------------------------------------------- |
+| `cantidad` | number | No        | Cantidad máxima de emprendedores que se desea obtener |
 
-### Ejemplo
+Si el parámetro `cantidad` no es enviado, el Backend podrá devolver todos los emprendedores disponibles.
+
+### Ejemplos
+
+Obtener el directorio de emprendedores:
+
+```http
+GET /emprendedores
+```
+
+Obtener una cantidad limitada:
 
 ```http
 GET /emprendedores?cantidad=4
@@ -583,15 +597,191 @@ GET /emprendedores?cantidad=4
 
 [[Nuestros Emprendedores]]
 
+### Datos de entrada
+
+No requiere body de entrada.
+
+Opcionalmente puede recibir el query parameter `cantidad`.
+
 ### DTO de salida
 
-[EmprendedorResumenDto[]](DTOs#emprendedorresumendto)
+[EmprendedorResumenDto\[\]](DTOs#emprendedorresumendto)
 
 ### Respuesta esperada
 
 ```text
 200 OK
 ```
+
+Si no existen emprendedores disponibles, el Backend podrá devolver:
+
+```json
+[]
+```
+
+---
+
+## `GET /emprendedores/:emprendedorId`
+
+Obtiene la información pública detallada de un emprendedor específico.
+
+### Path Parameter
+
+| Parámetro       | Tipo   | Requerido | Descripción                                            |
+| --------------- | ------ | --------- | ------------------------------------------------------ |
+| `emprendedorId` | number | Sí        | Identificador del emprendedor que se desea consultar   |
+
+### Ejemplo
+
+```http
+GET /emprendedores/2
+```
+
+### Funcionalidad asociada
+
+[[Perfil de Emprendedor]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+El emprendedor se identifica mediante el parámetro `emprendedorId` incluido en la ruta.
+
+### DTO de salida
+
+[EmprendedorDetalleDto](DTOs#emprendedordetalledto)
+
+### Respuesta esperada
+
+```text
+200 OK
+```
+
+Ejemplo:
+
+```json
+{
+  "id": 2,
+  "nombre": "EcoRaíz",
+  "descripcion": "Emprendimiento dedicado a la elaboración de productos sustentables para el hogar.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/ecoraiz.jpg",
+  "historia": "EcoRaíz nació con el objetivo de crear alternativas sustentables para el uso cotidiano."
+}
+```
+
+Si el emprendedor solicitado no existe:
+
+```text
+404 Not Found
+```
+
+### Consideraciones
+
+La respuesta deberá contener únicamente información pública del emprendedor.
+
+No deberán exponerse credenciales, información de autenticación, datos administrativos u otra información privada asociada a su cuenta.
+
+---
+
+## `GET /emprendedores/:emprendedorId/productos`
+
+Obtiene los productos asociados a un emprendedor específico.
+
+### Path Parameter
+
+| Parámetro       | Tipo   | Requerido | Descripción                                                        |
+| --------------- | ------ | --------- | ------------------------------------------------------------------ |
+| `emprendedorId` | number | Sí        | Identificador del emprendedor cuyos productos se desean consultar  |
+
+### Ejemplo
+
+```http
+GET /emprendedores/2/productos
+```
+
+### Funcionalidad asociada
+
+[[Productos del Emprendedor]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+El emprendedor se identifica mediante el parámetro `emprendedorId` incluido en la ruta.
+
+### DTO de salida
+
+[ProductoEmprendedorDto\[\]](DTOs#productoemprendedordto)
+
+### Respuesta esperada
+
+```text
+200 OK
+```
+
+Ejemplo:
+
+```json
+[
+  {
+    "id": 10,
+    "marca": "EcoRaíz",
+    "nombre": "Bolsa Reutilizable de Algodón",
+    "precio": 5990,
+    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
+  },
+  {
+    "id": 15,
+    "marca": "EcoRaíz",
+    "nombre": "Set de Bolsas para Compras",
+    "precio": 8990,
+    "imagenUrl": "https://ejemplo.cl/imagenes/set-bolsas.jpg"
+  }
+]
+```
+
+Si el emprendedor existe pero no posee productos asociados, el Backend deberá devolver:
+
+```json
+[]
+```
+
+Si el emprendedor solicitado no existe:
+
+```text
+404 Not Found
+```
+
+### Relación con Producto
+
+Cada producto deberá poder identificar al emprendedor al cual pertenece.
+
+Conceptualmente:
+
+```text
+Emprendedor
+     |
+     | 1
+     |
+     | N
+     v
+Producto
+```
+
+La relación podrá establecerse mediante un identificador del emprendedor almacenado en el producto:
+
+```text
+Producto
+    |
+    v
+emprendedorId
+```
+
+### Consideraciones
+
+> **Pendiente de definición:** determinar si deberán excluirse productos desactivados, sin stock o no publicados.
+
+> **Pendiente de definición:** determinar si este endpoint deberá admitir filtros, ordenamiento o paginación.
 
 ---
 
@@ -603,9 +793,9 @@ Obtiene una selección de artículos publicados en el blog de EcoTienda.
 
 ### Query Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | No | Cantidad máxima de artículos que se desea obtener |
+| Parámetro  | Tipo   | Requerido | Descripción                                       |
+| ---------- | ------ | --------- | ------------------------------------------------- |
+| `cantidad` | number | No        | Cantidad máxima de artículos que se desea obtener |
 
 ### Ejemplo
 
@@ -619,7 +809,7 @@ GET /articulos?cantidad=3
 
 ### DTO de salida
 
-[ArticuloResumenDto[]](DTOs#articuloresumendto)
+[ArticuloResumenDto\[\]](DTOs#articuloresumendto)
 
 ### Respuesta esperada
 
@@ -645,7 +835,7 @@ No requiere body de entrada.
 
 ### DTO de salida
 
-[ProductoFavoritoDto[]](DTOs#productofavoritodto)
+[ProductoFavoritoDto\[\]](DTOs#productofavoritodto)
 
 ### Respuesta esperada
 
@@ -661,9 +851,9 @@ Agrega un producto a la lista de favoritos.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea agregar |
+| Parámetro    | Tipo   | Requerido | Descripción                                     |
+| ------------ | ------ | --------- | ----------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto que se desea agregar |
 
 ### Datos de entrada
 
@@ -689,9 +879,9 @@ Elimina un producto de la lista de favoritos.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+| Parámetro    | Tipo   | Requerido | Descripción                                      |
+| ------------ | ------ | --------- | ------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto que se desea eliminar |
 
 ### Funcionalidad asociada
 
@@ -757,9 +947,9 @@ Actualiza la cantidad de un producto existente en el carrito.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto cuya cantidad se desea actualizar |
+| Parámetro    | Tipo   | Requerido | Descripción                                                  |
+| ------------ | ------ | --------- | ------------------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto cuya cantidad se desea actualizar |
 
 ### DTO de entrada
 
@@ -783,9 +973,9 @@ Elimina un producto del carrito de compras.
 
 ### Path Parameter
 
-| Parámetro | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea eliminar |
+| Parámetro    | Tipo   | Requerido | Descripción                                      |
+| ------------ | ------ | --------- | ------------------------------------------------ |
+| `productoId` | number | Sí        | Identificador del producto que se desea eliminar |
 
 ### Funcionalidad asociada
 
@@ -952,6 +1142,42 @@ obtenerProductosRelacionados()
 ProductoRelacionadoDto[]
 ```
 
+Para consultar el perfil público de un emprendedor:
+
+```text
+GET /emprendedores/2
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+obtenerEmprendedorPorId()
+        |
+        v
+EmprendedorDetalleDto
+```
+
+Para consultar los productos de un emprendedor:
+
+```text
+GET /emprendedores/2/productos
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+obtenerProductosPorEmprendedor()
+        |
+        v
+ProductoEmprendedorDto[]
+```
+
 En operaciones que reciben información desde Frontend o Mobile, el flujo incorpora además un DTO de entrada:
 
 ```text
@@ -983,12 +1209,11 @@ Actualmente se han identificado endpoints para las siguientes áreas:
 - Subcategorías.
 - Productos por Subcategoría.
 - Productos más Populares por Subcategoría.
-- Emprendedores.
+- Directorio de Emprendedores.
+- Perfil de Emprendedor.
+- Productos del Emprendedor.
 - Artículos.
 - Favoritos.
 - Carrito de compras.
 
 Los contratos de entrada y salida asociados se encuentran centralizados en [[DTOs]].
-
-
-````
