@@ -55,6 +55,6 @@ flowchart TD
     C --> D["GET /puntos"]
     D --> E[Identificar usuario autenticado]
     E --> F[Consultar Puntos Verdes del usuario]
-    F --> G[PuntoDto[]]
+    F --> G[PuntoDto]
     G --> B
 ```
