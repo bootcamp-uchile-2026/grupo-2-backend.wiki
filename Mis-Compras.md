@@ -56,6 +56,6 @@ flowchart TD
     C --> D["GET /compras"]
     D --> E[Identificar usuario autenticado]
     E --> F[Consultar compras del usuario]
-    F --> G[ComprasDto (Lista)]
+    F --> G[ComprasDto]
     G --> B
 ```
