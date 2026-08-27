@@ -1,6 +1,6 @@
 # BuenOrigen Backend
 
-Esta Wiki centraliza la documentación inicial del Backend de **EcoTienda**, desarrollada para el Hito 1 del proyecto.
+Esta Wiki centraliza la documentación inicial del Backend de **BuenOrigen**, desarrollada para el Hito 1 del proyecto.
 
 La documentación reúne las funcionalidades identificadas desde los flujos y wireframes de UX/UI, su relación con los dominios y módulos de NestJS, los servicios requeridos y los contratos iniciales de la API.
 
