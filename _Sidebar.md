@@ -21,11 +21,17 @@
 - [[Nuestros Emprendedores]]
 - [[Artículos de nuestro Blog]]
 
+### Emprendedores
+
+- [[Nuestros Emprendedores]]
+- [[Perfil de Emprendedor]]
+- [[Productos del Emprendedor]]
+
 ### Página de Subcategoría
 
 - [[Subcategorías Existentes]]
 - [[Productos por Subcategoría]]
-- [[Productos más Populares por Subcategoría]] 
+- [[Productos más Populares por Subcategoría]]
 
 ### Detalle de Producto
 
@@ -37,7 +43,18 @@
 ### Cuenta de Usuario
 
 - [[Autenticación]]
-- [[Perfil]]
+- [[Perfil de Usuario]]
+- [[Direcciones]]
+- [[Mis Compras]]
+- [[Devoluciones]]
+- [[Puntos Verdes]]
+
+### Cuenta de Emprendedor
+
+- [[Dashboard del Emprendedor]]
+- [[Perfil del Emprendedor]]
+- [[Mis Productos]]
+- [[Mis Ventas]]
 
 ## Arquitectura Backend
 
