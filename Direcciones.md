@@ -65,7 +65,7 @@ flowchart TD
 
     C --> F[GET /usuarios/me/direcciones]
     D --> G[POST /usuarios/me/direcciones]
-    E --> H[DELETE /usuarios/me/direcciones/{direccionId}]
+    E --> H[DELETE /usuarios/me/direcciones/:direccionId]
 
     F --> I[DireccionDto]
     G --> J[DireccionDto]
