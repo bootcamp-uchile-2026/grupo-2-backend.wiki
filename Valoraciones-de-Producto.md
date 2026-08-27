@@ -1,16 +1,16 @@
 # Valoraciones de Producto
 
-La funcionalidad **Valoraciones de Producto** permite mostrar las evaluaciones realizadas sobre un producto disponible en EcoTienda.
+La funcionalidad **Valoraciones de Producto** permite mostrar las evaluaciones públicas asociadas a un producto disponible en EcoTienda.
 
-Esta información será presentada dentro del detalle del producto y permitirá que Frontend y Mobile comuniquen al comprador la puntuación promedio del producto y los comentarios públicos realizados por otros usuarios.
+Esta información será presentada dentro del detalle del producto y permitirá que Frontend y Mobile muestren los comentarios y puntuaciones realizados por otros usuarios.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en proporcionar las valoraciones públicas asociadas al producto consultado.
+Desde la perspectiva Backend, esta funcionalidad consiste en obtener las valoraciones públicas asociadas al producto consultado.
 
 ---
 
 ## Objetivo
 
-Proporcionar a Frontend y Mobile información sobre la evaluación de un producto mediante una puntuación promedio y las valoraciones públicas asociadas.
+Proporcionar a Frontend y Mobile las valoraciones públicas asociadas a un producto.
 
 ---
 
@@ -21,10 +21,10 @@ El Backend deberá:
 - Identificar el producto consultado.
 - Verificar que el producto exista.
 - Consultar las valoraciones asociadas al producto.
-- Entregar únicamente valoraciones habilitadas para exposición pública.
-- Calcular la puntuación promedio del producto.
-- Informar la cantidad total de valoraciones públicas.
-- Entregar los comentarios públicos asociados al producto.
+- Entregar únicamente las valoraciones habilitadas para exposición pública.
+- Entregar el autor público de la valoración.
+- Entregar el comentario asociado.
+- Entregar la puntuación asignada al producto.
 - Manejar correctamente el caso en que un producto todavía no tenga valoraciones.
 
 ---
@@ -47,10 +47,10 @@ GET /productos/:productoId/valoraciones
 
 ### Respuesta
 
-El endpoint devolverá:
+El endpoint devolverá una lista:
 
 ```text
-ValoracionesProductoDto
+ValoracionDetalleDto[]
 ```
 
 La definición general de los endpoints deberá mantenerse centralizada en [[Endpoints]].
@@ -59,13 +59,13 @@ La definición de los DTO deberá mantenerse centralizada en [[DTOs]].
 
 ---
 
-## DTO asociados
+## DTO asociado
 
-Para representar la respuesta se utilizarán dos DTO.
+Cada valoración será representada mediante:
 
-### ValoracionDetalleDto
-
-Representa una valoración individual de un producto.
+```text
+ValoracionDetalleDto
+```
 
 Conceptualmente:
 
@@ -78,57 +78,52 @@ export class ValoracionDetalleDto {
 }
 ```
 
-### ValoracionesProductoDto
-
-Representa el resumen general de las valoraciones de un producto.
-
-Conceptualmente:
+El endpoint devolverá:
 
 ```ts
-export class ValoracionesProductoDto {
-  puntuacionPromedio: number | null;
-  totalValoraciones: number;
-  valoraciones: ValoracionDetalleDto[];
-}
+ValoracionDetalleDto[]
 ```
+
+---
+
+## Estructura
+
+| Campo | Tipo | Requerido | Descripción |
+|---|---|---|---|
+| `id` | `number` | Sí | Identificador único de la valoración. |
+| `autor` | `string` | Sí | Nombre público del autor de la valoración. |
+| `comentario` | `string` | Sí | Comentario realizado sobre el producto. |
+| `puntuacion` | `number` | Sí | Puntuación otorgada al producto en una escala de 1 a 5. |
 
 ---
 
 ## Ejemplo de respuesta
 
 ```json
-{
-  "puntuacionPromedio": 4.5,
-  "totalValoraciones": 2,
-  "valoraciones": [
-    {
-      "id": 1,
-      "autor": "María",
-      "comentario": "Muy buen producto y excelente calidad.",
-      "puntuacion": 5
-    },
-    {
-      "id": 2,
-      "autor": "Carlos",
-      "comentario": "Cómodo y los materiales se sienten de buena calidad.",
-      "puntuacion": 4
-    }
-  ]
-}
+[
+  {
+    "id": 1,
+    "autor": "María",
+    "comentario": "Muy buen producto y excelente calidad.",
+    "puntuacion": 5
+  },
+  {
+    "id": 2,
+    "autor": "Carlos",
+    "comentario": "Buena calidad y materiales.",
+    "puntuacion": 4
+  }
+]
 ```
 
 ---
 
 ## Producto sin valoraciones
 
-Si el producto existe pero todavía no posee valoraciones públicas, el Backend deberá responder:
+Si el producto existe pero todavía no posee valoraciones públicas, el Backend deberá responder con una lista vacía:
 
 ```json
-{
-  "puntuacionPromedio": null,
-  "totalValoraciones": 0,
-  "valoraciones": []
-}
+[]
 ```
 
 La ausencia de valoraciones no significa que el producto no exista.
@@ -153,66 +148,17 @@ donde:
 5 → Evaluación máxima
 ```
 
-La propiedad:
+La puntuación será representada mediante:
 
 ```ts
 puntuacion: number;
 ```
 
-representará la puntuación asignada por el usuario en una valoración individual.
-
 ---
 
-## Puntuación Promedio
+## Comentario
 
-La puntuación general del producto será calculada utilizando las valoraciones públicas disponibles.
-
-Conceptualmente:
-
-```text
-Valoración 1 → 5
-Valoración 2 → 4
-                  |
-                  v
-             Promedio
-                  |
-                  v
-                 4.5
-```
-
-La propiedad será:
-
-```ts
-puntuacionPromedio: number | null;
-```
-
-Si el producto todavía no posee valoraciones públicas, su valor será:
-
-```ts
-null
-```
-
----
-
-## Total de Valoraciones
-
-La respuesta deberá indicar la cantidad total de valoraciones públicas asociadas al producto.
-
-Ejemplo:
-
-```json
-{
-  "totalValoraciones": 2
-}
-```
-
-Esta cantidad deberá considerar solamente las valoraciones habilitadas para exposición pública.
-
----
-
-## Comentarios
-
-Cada valoración podrá contener un comentario realizado por el usuario.
+Cada valoración contendrá un comentario asociado al producto.
 
 Ejemplo:
 
@@ -220,7 +166,7 @@ Ejemplo:
 Muy buen producto y excelente calidad.
 ```
 
-El comentario será entregado mediante:
+La propiedad será representada mediante:
 
 ```ts
 comentario: string;
@@ -230,7 +176,7 @@ comentario: string;
 
 ## Autor
 
-Cada valoración pública deberá identificar al autor mediante un nombre destinado a exposición pública.
+Cada valoración deberá identificar al autor mediante un nombre destinado a exposición pública.
 
 Ejemplo:
 
@@ -240,7 +186,7 @@ Ejemplo:
 }
 ```
 
-La información expuesta no deberá incluir datos privados del usuario.
+La API no deberá exponer información privada del usuario.
 
 ---
 
@@ -285,7 +231,7 @@ La propiedad:
 productoId: number;
 ```
 
-permitirá asociar cada valoración con un producto.
+permitirá asociar cada valoración con un producto específico.
 
 La propiedad:
 
@@ -297,9 +243,37 @@ permitirá determinar si la valoración puede ser mostrada públicamente.
 
 ---
 
+## Relación con Producto
+
+Un producto podrá tener múltiples valoraciones.
+
+Conceptualmente:
+
+```text
+Producto
+   |
+   | id = 1
+   |
+   +---- Valoración 1 → productoId = 1
+   |
+   +---- Valoración 2 → productoId = 1
+   |
+   +---- Valoración 3 → productoId = 1
+```
+
+La relación será:
+
+```text
+Producto 1 -------- N Valoraciones
+```
+
+Cada valoración pertenecerá a un único producto mediante `productoId`.
+
+---
+
 ## Valoraciones Públicas
 
-Solo se entregarán valoraciones cuya propiedad:
+Solo deberán entregarse valoraciones cuya propiedad:
 
 ```ts
 publicada
@@ -316,20 +290,27 @@ Ejemplo conceptual:
 ```text
 Valoraciones del producto
         |
-        +---- Valoración 1 → publicada: true  → se muestra
+        +---- Valoración 1
+        |       publicada: true
+        |       ↓
+        |     mostrar
         |
-        +---- Valoración 2 → publicada: true  → se muestra
+        +---- Valoración 2
+        |       publicada: true
+        |       ↓
+        |     mostrar
         |
-        +---- Valoración 3 → publicada: false → no se muestra
+        +---- Valoración 3
+                publicada: false
+                ↓
+              no mostrar
 ```
-
-La puntuación promedio también deberá calcularse utilizando únicamente las valoraciones públicas.
 
 ---
 
 ## Flujo Backend
 
-El flujo general de la funcionalidad será:
+El flujo general será:
 
 ```text
 Frontend / Mobile
@@ -347,14 +328,14 @@ ProductosService
        |
        +---- Buscar valoraciones
        |
+       +---- Filtrar por productoId
+       |
        +---- Filtrar valoraciones públicas
        |
-       +---- Calcular promedio
-       |
-       +---- Construir DTO
+       +---- Transformar a DTO
        |
        v
-ValoracionesProductoDto
+ValoracionDetalleDto[]
        |
        v
 Frontend / Mobile
@@ -366,17 +347,16 @@ Frontend / Mobile
 
 La funcionalidad deberá considerar las siguientes reglas:
 
-- Las valoraciones deberán estar asociadas a un producto existente.
+- Cada valoración deberá estar asociada a un producto existente.
 - El `productoId` deberá corresponder a un producto válido.
-- La puntuación de una valoración utilizará una escala de `1` a `5`.
-- Solo deberán exponerse públicamente las valoraciones habilitadas.
-- La puntuación promedio deberá calcularse únicamente con valoraciones públicas.
-- El total de valoraciones deberá considerar únicamente las valoraciones públicas.
+- Cada valoración pertenecerá a un único producto.
+- Un producto podrá tener múltiples valoraciones.
+- La puntuación utilizará una escala numérica de `1` a `5`.
+- Solo deberán exponerse valoraciones cuya propiedad `publicada` sea `true`.
+- No deberán exponerse datos privados del autor.
 - Un producto podrá existir sin tener valoraciones.
-- Si el producto existe pero no posee valoraciones públicas, deberá entregarse una lista vacía.
-- Si no existen valoraciones públicas, `puntuacionPromedio` deberá ser `null`.
+- Si el producto existe pero no posee valoraciones públicas, el Backend deberá devolver `[]`.
 - Si el producto consultado no existe, el Backend deberá responder con `404 Not Found`.
-- No deberán exponerse datos privados del autor de una valoración.
 
 ---
 
@@ -391,7 +371,7 @@ La funcionalidad deberá considerar las siguientes reglas:
 Respuesta:
 
 ```text
-ValoracionesProductoDto
+ValoracionDetalleDto[]
 ```
 
 ### Producto encontrado sin valoraciones
@@ -400,14 +380,10 @@ ValoracionesProductoDto
 200 OK
 ```
 
-Ejemplo:
+Respuesta:
 
 ```json
-{
-  "puntuacionPromedio": null,
-  "totalValoraciones": 0,
-  "valoraciones": []
-}
+[]
 ```
 
 ### Producto inexistente
@@ -427,16 +403,16 @@ Las valoraciones corresponden a información ampliada asociada a [[Detalle de Pr
 ```text
 Detalle de Producto
         |
-        +-------------------------------+
-        |                               |
-        v                               v
-Información principal             Valoraciones
-                                       |
-                                       +---- Puntuación promedio
-                                       |
-                                       +---- Total de valoraciones
-                                       |
-                                       +---- Comentarios
+        +------------------------------+
+        |                              |
+        v                              v
+Información principal            Valoraciones
+                                      |
+                                      +---- Autor
+                                      |
+                                      +---- Comentario
+                                      |
+                                      +---- Puntuación
 ```
 
 Las valoraciones serán obtenidas mediante un endpoint independiente.
@@ -445,7 +421,7 @@ Las valoraciones serán obtenidas mediante un endpoint independiente.
 
 ## Registro de nuevas valoraciones
 
-En esta primera implementación se definirá únicamente la consulta de valoraciones públicas.
+En esta primera implementación se desarrollará únicamente la **consulta de valoraciones públicas**.
 
 La creación de nuevas valoraciones será definida posteriormente.
 
@@ -461,6 +437,21 @@ Por lo tanto, todavía no se define un endpoint `POST` para esta funcionalidad.
 
 ---
 
+## Posibles ampliaciones futuras
+
+En una etapa posterior se podrá ampliar la respuesta para incluir información resumida como:
+
+- Puntuación promedio.
+- Cantidad total de valoraciones.
+- Distribución de puntuaciones.
+- Fecha de publicación.
+- Identificación del usuario autenticado.
+- Información sobre compra verificada.
+
+Estas funcionalidades no forman parte del contrato actual.
+
+---
+
 ## Estado
 
 | Elemento | Estado |
@@ -468,16 +459,17 @@ Por lo tanto, todavía no se define un endpoint `POST` para esta funcionalidad.
 | Funcionalidad identificada | Definida |
 | Asociación con producto | Definida |
 | Endpoint de consulta | Definido: `GET /productos/:productoId/valoraciones` |
-| DTO de valoración individual | Definido: `ValoracionDetalleDto` |
-| DTO de respuesta | Definido: `ValoracionesProductoDto` |
+| DTO específico | Definido: `ValoracionDetalleDto` |
+| Respuesta | Definida: `ValoracionDetalleDto[]` |
 | Modelo Backend | Definido: `Valoracion` |
+| Relación Producto–Valoración | Definida: `1:N` |
 | Escala de puntuación | Definida: `1 a 5` |
-| Puntuación promedio | Definida |
-| Total de valoraciones | Definido |
 | Exposición de valoraciones públicas | Definida |
-| Producto sin valoraciones | Definido |
+| Producto sin valoraciones | Definido: `[]` |
 | Producto inexistente | Definido: `404 Not Found` |
+| Puntuación promedio | No incluida en la versión actual |
+| Total de valoraciones | No incluido en la versión actual |
 | Endpoint para crear valoración | Pendiente de definición |
 | Autenticación para valorar | Pendiente de definición |
-| Moderación de valoraciones | Pendiente de definición |
+| Moderación de nuevas valoraciones | Pendiente de definición |
 | Restricción por compra realizada | Pendiente de definición |
