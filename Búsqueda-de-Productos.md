@@ -16,7 +16,7 @@ Permitir que Frontend y Mobile consulten productos del catálogo utilizando un t
 
 # Estado
 
-✅ **Implementado**
+**Implementado**
 
 La funcionalidad se encuentra implementada actualmente en:
 
