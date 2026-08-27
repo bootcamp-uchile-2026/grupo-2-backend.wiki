@@ -24,7 +24,7 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 | `GET`    | `/productos/:productoId/relacionados`          | [[Productos Relacionados]]       | No requiere                                                       | [ProductoRelacionadoDto\[\]](DTOs#productorelacionadodto)     |
 | `GET`    | `/emprendedores`                               | [[Nuestros Emprendedores]]       | No requiere                                                       | [EmprendedorResumenDto\[\]](DTOs#emprendedorresumendto)       |
 | `GET`    | `/emprendedores/:emprendedorId`                | [[Perfil de Emprendedor]]        | No requiere                                                       | [EmprendedorDetalleDto](DTOs#emprendedordetalledto)           |
-| `GET`    | `/emprendedores/:emprendedorId/productos`      | [[Productos del Emprendedor]]    | No requiere                                                       | [ProductoEmprendedorDto\[\]](DTOs#productoemprendedordto)     |
+| `GET`    | `/emprendedores/:emprendedorId/productos`      | [[Productos del Emprendedor]]    | No requiere                                                       | [ProductoResumenDto\[\]](DTOs#productoresumendto)     |
 | `GET`    | `/articulos`                                   | [[Artículos de nuestro Blog]]    | No requiere                                                       | [ArticuloResumenDto\[\]](DTOs#articuloresumendto)             |
 | `GET`    | `/favoritos`                                   | [[Favoritos]]                    | No requiere                                                       | [ProductoFavoritoDto\[\]](DTOs#productofavoritodto)           |
 | `POST`   | `/favoritos/:productoId`                       | [[Favoritos]]                    | No requiere                                                       | No definido                                                   |
@@ -683,7 +683,7 @@ No deberán exponerse credenciales, información de autenticación, datos admini
 
 ---
 
-## `GET /emprendedores/:emprendedorId/productos`
+[ProductoResumenDto\[\]](DTOs#productoresumendto)
 
 Obtiene los productos asociados a un emprendedor específico.
 
@@ -711,7 +711,7 @@ El emprendedor se identifica mediante el parámetro `emprendedorId` incluido en 
 
 ### DTO de salida
 
-[ProductoEmprendedorDto\[\]](DTOs#productoemprendedordto)
+[ProductoResumenDto\[\]](DTOs#productoresumendto)
 
 ### Respuesta esperada
 
