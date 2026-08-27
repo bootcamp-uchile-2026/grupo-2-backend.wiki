@@ -26,13 +26,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio normal del producto |
+| Campo          | Tipo           | Requerido            | Descripción                                                                      |
+| -------------- | -------------- | -------------------- | -------------------------------------------------------------------------------- |
+| `id`           | number         | Sí                   | Identificador único del producto                                                 |
+| `nombre`       | string         | Sí                   | Nombre del producto                                                              |
+| `precio`       | number         | Sí                   | Precio normal del producto                                                       |
 | `precioOferta` | number \| null | Sí, puede ser `null` | Precio con descuento cuando corresponda. Si no existe oferta, su valor es `null` |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| `imagenUrl`    | string         | Sí                   | URL de la imagen principal del producto                                          |
 
 ### Representación conceptual en TypeScript
 
@@ -86,14 +86,14 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
+| Campo        | Tipo           | Requerido            | Descripción                                                                                    |
+| ------------ | -------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| `id`         | number         | Sí                   | Identificador único del producto                                                               |
+| `marca`      | string         | Sí                   | Marca del producto                                                                             |
+| `nombre`     | string         | Sí                   | Nombre del producto                                                                            |
+| `precio`     | number         | Sí                   | Precio actual del producto                                                                     |
 | `puntuacion` | number \| null | Sí, puede ser `null` | Puntuación o valoración promedio del producto. Puede ser `null` si todavía no posee valoración |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| `imagenUrl`  | string         | Sí                   | URL de la imagen principal del producto                                                        |
 
 ### Representación conceptual en TypeScript
 
@@ -149,15 +149,15 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precioOriginal` | number | Sí | Precio normal del producto antes del descuento |
-| `precioDescuento` | number | Sí | Precio final con descuento aplicado |
-| `descuentoPorcentaje` | number | Sí | Porcentaje de descuento aplicado |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| Campo                 | Tipo   | Requerido | Descripción                                    |
+| --------------------- | ------ | --------- | ---------------------------------------------- |
+| `id`                  | number | Sí        | Identificador único del producto               |
+| `marca`               | string | Sí        | Marca del producto                             |
+| `nombre`              | string | Sí        | Nombre del producto                            |
+| `precioOriginal`      | number | Sí        | Precio normal del producto antes del descuento |
+| `precioDescuento`     | number | Sí        | Precio final con descuento aplicado            |
+| `descuentoPorcentaje` | number | Sí        | Porcentaje de descuento aplicado               |
+| `imagenUrl`           | string | Sí        | URL de la imagen principal del producto        |
 
 ### Representación conceptual en TypeScript
 
@@ -215,13 +215,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| Campo       | Tipo   | Requerido | Descripción                             |
+| ----------- | ------ | --------- | --------------------------------------- |
+| `id`        | number | Sí        | Identificador único del producto        |
+| `marca`     | string | Sí        | Marca del producto                      |
+| `nombre`    | string | Sí        | Nombre del producto                     |
+| `precio`    | number | Sí        | Precio actual del producto              |
+| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
 
@@ -275,13 +275,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| Campo       | Tipo   | Requerido | Descripción                             |
+| ----------- | ------ | --------- | --------------------------------------- |
+| `id`        | number | Sí        | Identificador único del producto        |
+| `marca`     | string | Sí        | Marca del producto                      |
+| `nombre`    | string | Sí        | Nombre del producto                     |
+| `precio`    | number | Sí        | Precio actual del producto              |
+| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
 
@@ -335,15 +335,15 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `descripcion` | string | Sí | Descripción del producto |
-| `imagenes` | string[] | Sí | Imágenes asociadas al producto |
-| `colores` | string[] | No | Colores disponibles cuando corresponda |
-| `tallas` | string[] | No | Tallas disponibles cuando corresponda |
+| Campo         | Tipo     | Requerido | Descripción                            |
+| ------------- | -------- | --------- | -------------------------------------- |
+| `id`          | number   | Sí        | Identificador único del producto       |
+| `nombre`      | string   | Sí        | Nombre del producto                    |
+| `precio`      | number   | Sí        | Precio actual del producto             |
+| `descripcion` | string   | Sí        | Descripción del producto               |
+| `imagenes`    | string[] | Sí        | Imágenes asociadas al producto         |
+| `colores`     | string[] | No        | Colores disponibles cuando corresponda |
+| `tallas`      | string[] | No        | Tallas disponibles cuando corresponda  |
 
 ### Representación conceptual en TypeScript
 
@@ -411,11 +411,11 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `calificacionSustentable` | number \| null | Sí, puede ser `null` | Calificación sustentable del producto en una escala de 1 a 5 |
-| `materiales` | string[] | Sí | Lista de materiales utilizados en la elaboración del producto |
-| `elaboracion` | string \| null | Sí, puede ser `null` | Descripción resumida del proceso de elaboración del producto |
+| Campo                     | Tipo           | Requerido            | Descripción                                                   |
+| ------------------------- | -------------- | -------------------- | ------------------------------------------------------------- |
+| `calificacionSustentable` | number \| null | Sí, puede ser `null` | Calificación sustentable del producto en una escala de 1 a 5  |
+| `materiales`              | string[]       | Sí                   | Lista de materiales utilizados en la elaboración del producto |
+| `elaboracion`             | string \| null | Sí, puede ser `null` | Descripción resumida del proceso de elaboración del producto  |
 
 ### Representación conceptual en TypeScript
 
@@ -478,12 +478,12 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único de la valoración |
-| `autor` | string | Sí | Nombre público del autor de la valoración |
-| `comentario` | string | Sí | Comentario realizado sobre el producto |
-| `puntuacion` | number | Sí | Puntuación otorgada al producto en una escala de 1 a 5 |
+| Campo        | Tipo   | Requerido | Descripción                                            |
+| ------------ | ------ | --------- | ------------------------------------------------------ |
+| `id`         | number | Sí        | Identificador único de la valoración                   |
+| `autor`      | string | Sí        | Nombre público del autor de la valoración              |
+| `comentario` | string | Sí        | Comentario realizado sobre el producto                 |
+| `puntuacion` | number | Sí        | Puntuación otorgada al producto en una escala de 1 a 5 |
 
 ### Representación conceptual en TypeScript
 
@@ -541,13 +541,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `marca` | string | Sí | Marca del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | Sí | URL de la imagen principal del producto |
+| Campo       | Tipo   | Requerido | Descripción                             |
+| ----------- | ------ | --------- | --------------------------------------- |
+| `id`        | number | Sí        | Identificador único del producto        |
+| `marca`     | string | Sí        | Marca del producto                      |
+| `nombre`    | string | Sí        | Nombre del producto                     |
+| `precio`    | number | Sí        | Precio actual del producto              |
+| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
 
@@ -609,12 +609,12 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único de la subcategoría |
-| `nombre` | string | Sí | Nombre visible de la subcategoría, por ejemplo: "Poleras" |
-| `slug` | string | Sí | Identificador de texto amigable para la URL, por ejemplo: "poleras" |
-| `imagenUrl` | string | No | URL de la imagen representativa de la subcategoría |
+| Campo       | Tipo   | Requerido | Descripción                                                         |
+| ----------- | ------ | --------- | ------------------------------------------------------------------- |
+| `id`        | number | Sí        | Identificador único de la subcategoría                              |
+| `nombre`    | string | Sí        | Nombre visible de la subcategoría, por ejemplo: "Poleras"           |
+| `slug`      | string | Sí        | Identificador de texto amigable para la URL, por ejemplo: "poleras" |
+| `imagenUrl` | string | No        | URL de la imagen representativa de la subcategoría                  |
 
 ### Representación conceptual en TypeScript
 
@@ -666,14 +666,14 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre visible del producto |
-| `descripcion` | string | Sí | Descripción del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | No | URL de la imagen representativa del producto |
-| `stock` | number | Sí | Cantidad disponible del producto |
+| Campo         | Tipo   | Requerido | Descripción                                  |
+| ------------- | ------ | --------- | -------------------------------------------- |
+| `id`          | number | Sí        | Identificador único del producto             |
+| `nombre`      | string | Sí        | Nombre visible del producto                  |
+| `descripcion` | string | Sí        | Descripción del producto                     |
+| `precio`      | number | Sí        | Precio actual del producto                   |
+| `imagenUrl`   | string | No        | URL de la imagen representativa del producto |
+| `stock`       | number | Sí        | Cantidad disponible del producto             |
 
 ### Representación conceptual en TypeScript
 
@@ -729,12 +729,12 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre visible del producto |
-| `precio` | number | Sí | Precio actual del producto |
-| `imagenUrl` | string | No | URL de la imagen principal del producto |
+| Campo       | Tipo   | Requerido | Descripción                             |
+| ----------- | ------ | --------- | --------------------------------------- |
+| `id`        | number | Sí        | Identificador único del producto        |
+| `nombre`    | string | Sí        | Nombre visible del producto             |
+| `precio`    | number | Sí        | Precio actual del producto              |
+| `imagenUrl` | string | No        | URL de la imagen principal del producto |
 
 ### Representación conceptual en TypeScript
 
@@ -788,12 +788,12 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del emprendedor |
-| `nombre` | string | Sí | Nombre público del emprendedor |
-| `descripcion` | string | Sí | Breve descripción del emprendedor o de su actividad |
-| `imagenUrl` | string | Sí | URL de la imagen o fotografía del emprendedor |
+| Campo         | Tipo   | Requerido | Descripción                                         |
+| ------------- | ------ | --------- | --------------------------------------------------- |
+| `id`          | number | Sí        | Identificador único del emprendedor                 |
+| `nombre`      | string | Sí        | Nombre público del emprendedor                      |
+| `descripcion` | string | Sí        | Breve descripción del emprendedor o de su actividad |
+| `imagenUrl`   | string | Sí        | URL de la imagen o fotografía del emprendedor       |
 
 ### Representación conceptual en TypeScript
 
@@ -811,9 +811,9 @@ export class EmprendedorResumenDto {
 ```json
 {
   "id": 1,
-  "nombre": "Nombre Apellido",
-  "descripcion": "Emprendedora dedicada a la elaboración de productos sustentables.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedor-1.jpg"
+  "nombre": "EcoRaíz",
+  "descripcion": "Emprendimiento dedicado a la elaboración de productos sustentables.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/ecoraiz.jpg"
 }
 ```
 
@@ -823,6 +823,144 @@ El endpoint devuelve una lista:
 
 ```typescript
 EmprendedorResumenDto[]
+```
+
+---
+
+## EmprendedorDetalleDto
+
+DTO de salida utilizado para representar la información pública detallada de un emprendedor de EcoTienda.
+
+### Utilizado por
+
+`GET /emprendedores/:emprendedorId`
+
+Página relacionada:
+
+[[Perfil de Emprendedor]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo         | Tipo   | Requerido | Descripción                                                 |
+| ------------- | ------ | --------- | ----------------------------------------------------------- |
+| `id`          | number | Sí        | Identificador único del emprendedor                         |
+| `nombre`      | string | Sí        | Nombre público del emprendimiento                           |
+| `descripcion` | string | Sí        | Descripción general del emprendimiento                      |
+| `imagenUrl`   | string | Sí        | URL de la imagen principal o representativa del emprendedor |
+| `historia`    | string | Sí        | Historia o presentación detallada del emprendimiento        |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class EmprendedorDetalleDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+  historia: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 2,
+  "nombre": "EcoRaíz",
+  "descripcion": "Emprendimiento dedicado a la elaboración de productos sustentables para el hogar.",
+  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/ecoraiz.jpg",
+  "historia": "EcoRaíz nació con el objetivo de crear alternativas sustentables para el uso cotidiano."
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve:
+
+```typescript
+EmprendedorDetalleDto
+```
+
+Si el emprendedor solicitado no existe, el Backend deberá responder:
+
+```text
+404 Not Found
+```
+
+---
+
+## ProductoEmprendedorDto
+
+DTO de salida utilizado para representar de forma resumida un producto asociado a un emprendedor de EcoTienda.
+
+### Utilizado por
+
+`GET /emprendedores/:emprendedorId/productos`
+
+Página relacionada:
+
+[[Productos del Emprendedor]]
+
+### Tipo
+
+DTO de salida.
+
+### Estructura
+
+| Campo       | Tipo   | Requerido | Descripción                             |
+| ----------- | ------ | --------- | --------------------------------------- |
+| `id`        | number | Sí        | Identificador único del producto        |
+| `marca`     | string | Sí        | Marca del producto                      |
+| `nombre`    | string | Sí        | Nombre del producto                     |
+| `precio`    | number | Sí        | Precio actual del producto              |
+| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
+
+### Representación conceptual en TypeScript
+
+```typescript
+export class ProductoEmprendedorDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 10,
+  "marca": "EcoRaíz",
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
+}
+```
+
+### Respuesta del servicio
+
+El endpoint devuelve una lista:
+
+```typescript
+ProductoEmprendedorDto[]
+```
+
+Si el emprendedor existe pero no posee productos asociados, devuelve:
+
+```json
+[]
+```
+
+Si el emprendedor solicitado no existe, el Backend deberá responder:
+
+```text
+404 Not Found
 ```
 
 ---
@@ -847,13 +985,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del artículo |
-| `titulo` | string | Sí | Título del artículo |
-| `resumen` | string | Sí | Texto breve utilizado como vista previa |
-| `imagenUrl` | string | Sí | URL de la imagen asociada al artículo |
-| `slug` | string | Sí | Identificador legible utilizado para acceder al detalle |
+| Campo       | Tipo   | Requerido | Descripción                                             |
+| ----------- | ------ | --------- | ------------------------------------------------------- |
+| `id`        | number | Sí        | Identificador único del artículo                        |
+| `titulo`    | string | Sí        | Título del artículo                                     |
+| `resumen`   | string | Sí        | Texto breve utilizado como vista previa                 |
+| `imagenUrl` | string | Sí        | URL de la imagen asociada al artículo                   |
+| `slug`      | string | Sí        | Identificador legible utilizado para acceder al detalle |
 
 ### Representación conceptual en TypeScript
 
@@ -909,10 +1047,10 @@ DTO de entrada.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador del producto que se desea agregar |
-| `cantidad` | number | Sí | Cantidad de unidades solicitadas |
+| Campo        | Tipo   | Requerido | Descripción                                     |
+| ------------ | ------ | --------- | ----------------------------------------------- |
+| `productoId` | number | Sí        | Identificador del producto que se desea agregar |
+| `cantidad`   | number | Sí        | Cantidad de unidades solicitadas                |
 
 ### Representación conceptual en TypeScript
 
@@ -952,9 +1090,9 @@ DTO de entrada.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `cantidad` | number | Sí | Nueva cantidad de unidades del producto |
+| Campo      | Tipo   | Requerido | Descripción                             |
+| ---------- | ------ | --------- | --------------------------------------- |
+| `cantidad` | number | Sí        | Nueva cantidad de unidades del producto |
 
 ### Representación conceptual en TypeScript
 
@@ -984,13 +1122,13 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `productoId` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precioUnitario` | number | Sí | Precio aplicado a una unidad del producto |
-| `cantidad` | number | Sí | Cantidad de unidades incorporadas |
-| `subtotal` | number | Sí | Subtotal correspondiente al producto |
+| Campo            | Tipo   | Requerido | Descripción                               |
+| ---------------- | ------ | --------- | ----------------------------------------- |
+| `productoId`     | number | Sí        | Identificador único del producto          |
+| `nombre`         | string | Sí        | Nombre del producto                       |
+| `precioUnitario` | number | Sí        | Precio aplicado a una unidad del producto |
+| `cantidad`       | number | Sí        | Cantidad de unidades incorporadas         |
+| `subtotal`       | number | Sí        | Subtotal correspondiente al producto      |
 
 ### Representación conceptual en TypeScript
 
@@ -1036,11 +1174,11 @@ DTO de salida.
 
 ### Estructura
 
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `items` | CarritoItemDto[] | Sí | Productos incorporados al carrito |
-| `cantidadTotalProductos` | number | Sí | Suma total de unidades incorporadas al carrito |
-| `total` | number | Sí | Valor total calculado del carrito |
+| Campo                    | Tipo             | Requerido | Descripción                                    |
+| ------------------------ | ---------------- | --------- | ---------------------------------------------- |
+| `items`                  | CarritoItemDto[] | Sí        | Productos incorporados al carrito              |
+| `cantidadTotalProductos` | number           | Sí        | Suma total de unidades incorporadas al carrito |
+| `total`                  | number           | Sí        | Valor total calculado del carrito              |
 
 ### Representación conceptual en TypeScript
 
@@ -1146,6 +1284,36 @@ ProductosService
 ProductoRelacionadoDto[]
 ```
 
+Para consultar el perfil de un emprendedor:
+
+```text
+GET /emprendedores/2
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+EmprendedorDetalleDto
+```
+
+Para consultar los productos de un emprendedor:
+
+```text
+GET /emprendedores/2/productos
+        |
+        v
+EmprendedoresController
+        |
+        v
+EmprendedoresService
+        |
+        v
+ProductoEmprendedorDto[]
+```
+
 ---
 
 # Resumen
@@ -1164,9 +1332,10 @@ Actualmente se encuentran definidos DTO para las siguientes áreas:
 - Subcategorías.
 - Productos por Subcategoría.
 - Productos populares por Subcategoría.
-- Emprendedores.
+- Resumen de emprendedores.
+- Detalle de emprendedor.
+- Productos del emprendedor.
 - Artículos.
 - Carrito de compras.
 
 Los contratos definidos en esta página deberán mantenerse sincronizados con [[Endpoints]] y con la documentación OpenAPI/Swagger de la API.
-````
