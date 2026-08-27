@@ -44,6 +44,7 @@
 
 - [[Autenticación]]
 - [[Perfil de Usuario]]
+- [[Registro de Usuario]]
 - [[Direcciones]]
 - [[Mis Compras]]
 - [[Devoluciones]]
