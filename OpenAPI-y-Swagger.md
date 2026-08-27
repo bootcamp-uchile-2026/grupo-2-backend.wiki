@@ -1,14 +1,14 @@
 # OpenAPI y Swagger
 
-El Backend de EcoTienda utilizará OpenAPI y Swagger para documentar las interfaces de la API disponibles para las aplicaciones Frontend y Mobile.
+El Backend de **BuenOrigen** utiliza OpenAPI y Swagger para documentar las interfaces de la API disponibles para las aplicaciones Frontend y Mobile.
 
-La documentación permitirá conocer qué endpoints existen, qué métodos HTTP utilizan, qué información reciben y qué información devuelven.
+La documentación permite conocer qué endpoints existen, qué métodos HTTP utilizan, qué parámetros reciben, qué información devuelven y cuáles son las posibles respuestas HTTP.
 
-Durante el Hito 1, el objetivo será definir y documentar las interfaces iniciales de integración, aunque algunas funcionalidades todavía no se encuentren completamente implementadas.
+La documentación OpenAPI deberá mantenerse sincronizada con la implementación real del Backend y con las definiciones centralizadas en [[Endpoints]] y [[DTOs]].
 
 ---
 
-## OpenAPI
+# OpenAPI
 
 OpenAPI es una especificación utilizada para describir APIs HTTP de manera estructurada.
 
@@ -16,14 +16,15 @@ Permite documentar aspectos como:
 
 - Endpoints disponibles.
 - Métodos HTTP.
-- Parámetros.
+- Parámetros de ruta.
+- Query Parameters.
 - Datos enviados en las solicitudes.
 - DTO de entrada.
 - DTO de salida.
 - Códigos de respuesta HTTP.
 - Posibles errores.
 
-En EcoTienda, OpenAPI funcionará como un contrato entre:
+En BuenOrigen, OpenAPI funciona como un contrato entre:
 
 ```text
 Frontend / Mobile
@@ -35,15 +36,13 @@ Frontend / Mobile
      Backend
 ```
 
-De esta forma, los distintos equipos podrán conocer previamente cómo deben comunicarse con la API.
+De esta forma, los distintos equipos pueden conocer cómo deben comunicarse con la API.
 
 ---
 
-## Swagger
+# Swagger
 
-Swagger será utilizado como interfaz visual para consultar la documentación OpenAPI generada por el Backend.
-
-Swagger permitirá visualizar y probar los endpoints expuestos por la API.
+Swagger se utiliza como interfaz visual para consultar y probar la documentación OpenAPI generada por el Backend.
 
 Conceptualmente:
 
@@ -54,150 +53,37 @@ Código NestJS
 Controllers y DTOs
      |
      v
-OpenAPI
+Decoradores OpenAPI
+     |
+     v
+Documento OpenAPI
      |
      v
 Swagger UI
 ```
 
+Swagger permite visualizar y probar los endpoints implementados sin necesidad de utilizar inicialmente herramientas externas.
+
 ---
 
-## Objetivo de la Documentación
+# Objetivo de la Documentación
 
-La documentación de la API permitirá:
+La documentación de la API permite:
 
 - Identificar los servicios disponibles.
 - Conocer las rutas de acceso.
 - Conocer los métodos HTTP utilizados.
-- Identificar los parámetros requeridos.
+- Identificar parámetros requeridos y opcionales.
 - Conocer la estructura de los DTO.
-- Conocer las respuestas esperadas.
+- Identificar los códigos de respuesta HTTP.
 - Facilitar la integración entre Backend, Frontend y Mobile.
 - Mantener un contrato común entre los equipos.
+- Permitir probar los endpoints durante el desarrollo.
+- Mantener sincronizada la documentación con la implementación.
 
 ---
 
-## Interfaces Iniciales
-
-A partir de las funcionalidades identificadas para la página de inicio, se proponen inicialmente las siguientes interfaces.
-
-| Método | Endpoint | Descripción | DTO de salida |
-|---|---|---|---|
-| `GET` | `/productos/ofertas` | Obtener productos con ofertas vigentes | `ProductoResumenResponseDto[]` |
-| `GET` | `/productos/populares` | Obtener productos considerados populares | `ProductoResumenResponseDto[]` |
-| `GET` | `/productos/nuevos` | Obtener productos recientemente incorporados | `ProductoResumenResponseDto[]` |
-
-Estas interfaces deberán incorporarse progresivamente a la documentación OpenAPI de la aplicación.
-
----
-
-## Documentación de Productos en Oferta
-
-### Endpoint
-
-`GET /productos/ofertas`
-
-### Descripción
-
-Obtiene una lista de productos que poseen una oferta vigente.
-
-### Datos de entrada
-
-No requiere body de entrada en la definición inicial.
-
-### Respuesta exitosa
-
-`200 OK`
-
-### DTO de salida
-
-`ProductoResumenResponseDto[]`
-
-### Ejemplo de respuesta
-
-```json
-[
-  {
-    "id": 1,
-    "nombre": "Bolsa reutilizable",
-    "precio": 7990,
-    "precioOferta": 5990,
-    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa.jpg"
-  }
-]
-```
-
----
-
-## Documentación de Productos Populares
-
-### Endpoint
-
-`GET /productos/populares`
-
-### Descripción
-
-Obtiene una lista de productos considerados populares según el criterio definido por el negocio.
-
-### Datos de entrada
-
-No requiere body de entrada en la definición inicial.
-
-### Respuesta exitosa
-
-`200 OK`
-
-### DTO de salida
-
-`ProductoResumenResponseDto[]`
-
-> **Pendiente:** definir el criterio utilizado para determinar la popularidad de un producto.
-
----
-
-## Documentación de Nuevos Productos
-
-### Endpoint
-
-`GET /productos/nuevos`
-
-### Descripción
-
-Obtiene una lista de productos incorporados recientemente al catálogo.
-
-### Datos de entrada
-
-No requiere body de entrada en la definición inicial.
-
-### Respuesta exitosa
-
-`200 OK`
-
-### DTO de salida
-
-`ProductoResumenResponseDto[]`
-
-> **Pendiente:** definir el criterio utilizado para determinar cuándo un producto será considerado nuevo.
-
----
-
-## Modelo ProductoResumenResponseDto
-
-Los endpoints de productos definidos para la página de inicio utilizarán inicialmente el siguiente DTO de respuesta.
-
-| Campo | Tipo | Requerido | Descripción |
-|---|---|---|---|
-| `id` | number | Sí | Identificador único del producto |
-| `nombre` | string | Sí | Nombre del producto |
-| `precio` | number | Sí | Precio normal del producto |
-| `precioOferta` | number | No | Precio de oferta cuando exista una oferta vigente |
-| `imagenUrl` | string | Sí | URL de la imagen del producto |
-
-Los campos definitivos deberán ser validados de acuerdo con las necesidades de Frontend y Mobile.
-
----
-
-## Integración con NestJS
+# Integración con NestJS
 
 NestJS proporciona integración con OpenAPI mediante el paquete:
 
@@ -205,75 +91,572 @@ NestJS proporciona integración con OpenAPI mediante el paquete:
 @nestjs/swagger
 ```
 
-La documentación se genera a partir de la estructura de la aplicación, incluyendo Controllers, endpoints y DTOs.
+La documentación se construye principalmente a partir de:
+
+```text
+Controllers
+    |
+    +--> Endpoints
+    |
+    +--> Parámetros
+    |
+    +--> Respuestas
+
+DTOs
+    |
+    +--> Propiedades
+    |
+    +--> Tipos
+    |
+    +--> Ejemplos
+```
 
 Conceptualmente:
 
 ```text
-ProductosController
-        |
-        +---- GET /productos/ofertas
-        |
-        +---- GET /productos/populares
-        |
-        +---- GET /productos/nuevos
-        |
-        v
-SwaggerModule
-        |
-        v
-Documento OpenAPI
-        |
-        v
+Controller
+    |
+    | decoradores Swagger
+    v
+Endpoint documentado
+    |
+    v
+DTO
+    |
+    | @ApiProperty()
+    v
+Schema OpenAPI
+    |
+    v
 Swagger UI
 ```
 
 ---
 
-## Decoradores OpenAPI
+# Decoradores OpenAPI Utilizados
 
-NestJS permite complementar la documentación de la API utilizando decoradores proporcionados por `@nestjs/swagger`.
+NestJS permite complementar la documentación utilizando decoradores proporcionados por `@nestjs/swagger`.
 
-Algunos de los principales decoradores que podrán utilizarse son:
+Actualmente se utilizan decoradores como:
 
 | Decorador | Uso |
-|---|---|
-| `@ApiTags()` | Agrupar endpoints en Swagger |
-| `@ApiOperation()` | Describir una operación |
-| `@ApiResponse()` | Documentar una respuesta HTTP |
+| --- | --- |
+| `@ApiTags()` | Agrupar endpoints por dominio dentro de Swagger |
+| `@ApiOperation()` | Describir la operación realizada por un endpoint |
 | `@ApiOkResponse()` | Documentar una respuesta `200 OK` |
+| `@ApiNotFoundResponse()` | Documentar una respuesta `404 Not Found` |
+| `@ApiResponse()` | Documentar respuestas HTTP de forma general |
 | `@ApiProperty()` | Documentar una propiedad de un DTO |
-| `@ApiPropertyOptional()` | Documentar una propiedad opcional |
-| `@ApiParam()` | Documentar parámetros de ruta |
+| `@ApiPropertyOptional()` | Documentar una propiedad opcional de un DTO |
+| `@ApiParam()` | Documentar parámetros incluidos en la ruta |
 | `@ApiQuery()` | Documentar parámetros de consulta |
 
 ---
 
-## Organización en Swagger
+# Swagger no Realiza Validación
 
-Los endpoints relacionados con productos deberán agruparse bajo una categoría común.
+Los decoradores de Swagger permiten documentar la API, pero no realizan validación de los datos recibidos.
 
-Ejemplo conceptual:
+Por ejemplo:
 
-```text
-EcoTienda API
-
-Productos
-|
-+-- GET /productos/ofertas
-|
-+-- GET /productos/populares
-|
-+-- GET /productos/nuevos
+```typescript
+@ApiProperty({
+  example: 5990,
+  description: 'Precio actual del producto',
+})
+precio: number;
 ```
 
-Esto permitirá que los consumidores de la API puedan identificar fácilmente las operaciones disponibles para cada dominio.
+indica a OpenAPI y Swagger que la propiedad `precio` corresponde a un número.
+
+Sin embargo, `@ApiProperty()` no impide por sí solo que un cliente envíe un valor incorrecto.
+
+Conceptualmente:
+
+```text
+@ApiProperty()
+      |
+      v
+Documentación
+
+
+@IsString()
+@IsNumber()
+@Min()
+      |
+      v
+Validación
+```
+
+La validación de datos deberá realizarse mediante herramientas como:
+
+```text
+class-validator
+ValidationPipe
+Pipes de NestJS
+```
+
+cuando corresponda.
 
 ---
 
-## Ruta de Swagger
+# Documentación de DTOs
 
-Durante el desarrollo local se propone publicar la interfaz Swagger en:
+Los DTO utilizados como contratos de salida se documentan mediante propiedades de Swagger.
+
+Ejemplo:
+
+```typescript
+export class EmprendedorResumenDto {
+  @ApiProperty({
+    example: 1,
+    description: 'Identificador único del emprendedor',
+  })
+  id: number;
+
+  @ApiProperty({
+    example: 'EcoRaíz',
+    description: 'Nombre público del emprendimiento',
+  })
+  nombre: string;
+
+  @ApiProperty({
+    example: 'Emprendimiento dedicado a productos sustentables.',
+    description: 'Breve descripción del emprendimiento',
+  })
+  descripcion: string;
+
+  @ApiProperty({
+    example: 'https://ejemplo.cl/emprendedores/ecoraiz.jpg',
+    description: 'URL de la imagen del emprendedor',
+  })
+  imagenUrl: string;
+}
+```
+
+Swagger utiliza esta información para construir el schema de:
+
+```text
+EmprendedorResumenDto
+```
+
+---
+
+# Propiedades Opcionales
+
+Cuando una propiedad puede no existir dentro de un DTO se puede utilizar:
+
+```typescript
+@ApiPropertyOptional()
+```
+
+Por ejemplo:
+
+```typescript
+@ApiPropertyOptional({
+  type: [String],
+  example: ['Negro', 'Blanco'],
+  description: 'Colores disponibles para el producto',
+})
+colores?: string[];
+```
+
+Esto permite representar correctamente propiedades opcionales dentro del contrato OpenAPI.
+
+---
+
+# Valores Nullable
+
+Una propiedad opcional y una propiedad que puede contener `null` representan situaciones distintas.
+
+Por ejemplo:
+
+```typescript
+precioOferta: number | null;
+```
+
+significa que la propiedad existe en el contrato, pero puede contener:
+
+```text
+number
+```
+
+o:
+
+```text
+null
+```
+
+En Swagger puede documentarse mediante:
+
+```typescript
+@ApiProperty({
+  example: 4990,
+  nullable: true,
+  description:
+    'Precio de oferta del producto. Si no posee oferta, su valor es null.',
+})
+precioOferta: number | null;
+```
+
+---
+
+# Parámetros de Ruta
+
+Los parámetros incluidos dentro de la URL se documentan utilizando:
+
+```typescript
+@ApiParam()
+```
+
+Por ejemplo:
+
+```typescript
+@ApiParam({
+  name: 'productoId',
+  type: Number,
+  example: 1,
+  description: 'Identificador único del producto',
+})
+```
+
+para el endpoint:
+
+```http
+GET /productos/:productoId
+```
+
+---
+
+# Query Parameters
+
+Los parámetros de consulta se documentan utilizando:
+
+```typescript
+@ApiQuery()
+```
+
+Por ejemplo:
+
+```typescript
+@ApiQuery({
+  name: 'cantidad',
+  type: Number,
+  required: true,
+  example: 4,
+  description: 'Cantidad máxima de resultados',
+})
+```
+
+para:
+
+```http
+GET /productos/mas-vendidos?cantidad=4
+```
+
+También pueden definirse como opcionales:
+
+```typescript
+@ApiQuery({
+  name: 'cantidad',
+  type: Number,
+  required: false,
+  example: 4,
+  description: 'Cantidad máxima de emprendedores',
+})
+```
+
+para:
+
+```http
+GET /emprendedores?cantidad=4
+```
+
+---
+
+# Respuestas HTTP
+
+Swagger permite documentar las respuestas esperadas para cada operación.
+
+Por ejemplo:
+
+```typescript
+@ApiOkResponse({
+  description: 'Emprendedor obtenido correctamente.',
+  type: EmprendedorDetalleDto,
+})
+```
+
+representa:
+
+```text
+200 OK
+```
+
+Mientras que:
+
+```typescript
+@ApiNotFoundResponse({
+  description: 'Emprendedor no encontrado.',
+})
+```
+
+representa:
+
+```text
+404 Not Found
+```
+
+---
+
+# Organización en Swagger
+
+Los endpoints se agrupan según su dominio mediante:
+
+```typescript
+@ApiTags()
+```
+
+Actualmente se utilizan categorías como:
+
+```text
+Productos
+Subcategorías
+Emprendedores
+```
+
+Conceptualmente:
+
+```text
+BuenOrigen API
+│
+├── Productos
+│   ├── GET /productos
+│   ├── GET /productos/ofertas
+│   ├── GET /productos/mas-vendidos
+│   ├── GET /productos/nuevos
+│   ├── GET /productos/:productoId
+│   ├── GET /productos/:productoId/huella-verde
+│   ├── GET /productos/:productoId/valoraciones
+│   └── GET /productos/:productoId/relacionados
+│
+├── Subcategorías
+│   ├── GET /categorias/:categoriaId/subcategorias
+│   ├── GET /subcategorias/:subcategoriaId/productos
+│   └── GET /subcategorias/:subcategoriaId/productos/populares
+│
+└── Emprendedores
+    ├── GET /emprendedores
+    ├── GET /emprendedores/:emprendedorId
+    └── GET /emprendedores/:emprendedorId/productos
+```
+
+---
+
+# Interfaces Actualmente Implementadas
+
+## Productos
+
+| Endpoint | DTO principal | Swagger | Estado |
+| --- | --- | --- | --- |
+| `GET /productos` | `ProductoBusquedaDto[]` |  Documentado |  Implementado |
+| `GET /productos/ofertas` | `ProductoOfertaDto[]` |  Documentado |  Implementado |
+| `GET /productos/mas-vendidos` | `ProductoMasVendidoDto[]` |  Documentado |  Implementado |
+| `GET /productos/nuevos` | `ProductoResumenNuevosDto[]` |  Documentado |  Implementado |
+| `GET /productos/:productoId` | `ProductoDetalleDto` |  Documentado |  Implementado |
+| `GET /productos/:productoId/huella-verde` | `HuellaVerdeProductoDto` |  Documentado |  Implementado |
+| `GET /productos/:productoId/valoraciones` | `ValoracionDetalleDto[]` |  Documentado |  Implementado |
+| `GET /productos/:productoId/relacionados` | `ProductoRelacionadoDto[]` |  Documentado |  Implementado |
+
+---
+
+## Subcategorías
+
+| Endpoint | DTO principal | Swagger | Estado |
+| --- | --- | --- | --- |
+| `GET /categorias/:categoriaId/subcategorias` | `SubCategoriaDto[]` |  Documentado |  Implementado |
+| `GET /subcategorias/:subcategoriaId/productos` | `ProductoSubCategoriaDto[]` |  Documentado |  Implementado |
+| `GET /subcategorias/:subcategoriaId/productos/populares` | `PopularSubCategoriaDto[]` |  Documentado |  Implementado |
+
+---
+
+## Emprendedores
+
+| Endpoint | DTO principal | Swagger | Estado |
+| --- | --- | --- | --- |
+| `GET /emprendedores` | `EmprendedorResumenDto[]` |  Documentado |  Implementado |
+| `GET /emprendedores/:emprendedorId` | `EmprendedorDetalleDto` |  Documentado |  Implementado |
+| `GET /emprendedores/:emprendedorId/productos` | `ProductoResumenDto[]` |  Documentado |  Implementado |
+
+---
+
+# Ejemplo Completo de Documentación de un Endpoint
+
+Ejemplo correspondiente al perfil público de un emprendedor:
+
+```typescript
+@Get(':emprendedorId')
+@ApiOperation({
+  summary: 'Obtener perfil de un emprendedor',
+  description:
+    'Obtiene la información pública detallada de un emprendedor específico.',
+})
+@ApiParam({
+  name: 'emprendedorId',
+  type: Number,
+  example: 1,
+  description: 'Identificador único del emprendedor',
+})
+@ApiOkResponse({
+  description: 'Emprendedor obtenido correctamente.',
+  type: EmprendedorDetalleDto,
+})
+@ApiNotFoundResponse({
+  description: 'Emprendedor no encontrado.',
+})
+obtenerEmprendedorPorId(
+  @Param('emprendedorId', ParseIntPipe) emprendedorId: number,
+): EmprendedorDetalleDto {
+  return this.emprendedoresService.obtenerEmprendedorPorId(
+    emprendedorId,
+  );
+}
+```
+
+En este ejemplo:
+
+```text
+@Get()
+        |
+        v
+Define el endpoint
+
+
+@ApiOperation()
+        |
+        v
+Describe la operación
+
+
+@ApiParam()
+        |
+        v
+Documenta emprendedorId
+
+
+@ApiOkResponse()
+        |
+        v
+Documenta 200 OK
+
+
+@ApiNotFoundResponse()
+        |
+        v
+Documenta 404
+
+
+EmprendedorDetalleDto
+        |
+        v
+Define el contrato de respuesta
+```
+
+---
+
+# Relación entre Swagger y los DTO
+
+Los DTO permiten que Swagger conozca la estructura de los objetos retornados por la API.
+
+Conceptualmente:
+
+```text
+Controller
+    |
+    | @ApiOkResponse
+    v
+DTO
+    |
+    | @ApiProperty
+    v
+OpenAPI Schema
+    |
+    v
+Swagger UI
+```
+
+Por ejemplo:
+
+```text
+GET /emprendedores
+        |
+        v
+EmprendedorResumenDto[]
+        |
+        v
+Swagger muestra
+        |
+        v
+id
+nombre
+descripcion
+imagenUrl
+```
+
+---
+
+# Relación entre Swagger y Pipes
+
+Swagger documenta el tipo esperado, mientras que los Pipes pueden transformar o validar el valor recibido.
+
+Ejemplo:
+
+```typescript
+@Param('productoId', ParseIntPipe) productoId: number
+```
+
+Conceptualmente:
+
+```text
+HTTP
+"1"
+ |
+ v
+ParseIntPipe
+ |
+ v
+1
+ |
+ v
+Controller
+```
+
+Mientras que:
+
+```typescript
+@ApiParam({
+  name: 'productoId',
+  type: Number,
+})
+```
+
+documenta en Swagger que se espera un número.
+
+Por lo tanto:
+
+```text
+@ApiParam()
+→ documenta
+
+ParseIntPipe
+→ transforma / valida
+```
+
+---
+
+# Ruta de Swagger
+
+Durante el desarrollo local, Swagger se encuentra disponible en:
 
 ```text
 /api
@@ -285,16 +668,97 @@ Por ejemplo:
 http://localhost:3000/api
 ```
 
-La ruta definitiva podrá modificarse posteriormente según la configuración de los ambientes del proyecto.
+Desde esta interfaz es posible visualizar y probar los endpoints documentados.
 
 ---
 
-## Estado de las Interfaces
+# Relación con la Wiki
 
-| Interface | Endpoint definido | DTO definido | OpenAPI | Implementación |
-|---|---|---|---|---|
-| Productos en oferta | Sí | Sí | Por documentar en código | Pendiente |
-| Productos populares | Sí | Sí | Por documentar en código | Pendiente |
-| Nuevos productos | Sí | Sí | Por documentar en código | Pendiente |
+La documentación OpenAPI deberá mantenerse sincronizada con:
 
-El Hito 1 se centra principalmente en la identificación y definición de estas interfaces. Su implementación podrá completarse progresivamente durante los siguientes hitos.
+- [[Endpoints]]
+- [[DTOs]]
+- [[Funcionalidades Backend]]
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
+
+Conceptualmente:
+
+```text
+Funcionalidad
+      |
+      v
+Endpoint
+      |
+      v
+Controller
+      |
+      v
+Swagger
+      |
+      v
+DTO
+```
+
+La Wiki describe el contrato funcional y técnico, mientras que Swagger representa la documentación generada directamente desde el código.
+
+---
+
+# Estado Actual
+
+Actualmente OpenAPI/Swagger se encuentra habilitado y utilizado en los dominios implementados de BuenOrigen.
+
+## Implementado y documentado
+
+```text
+Productos          
+Subcategorías      
+Emprendedores      
+```
+
+## Pendiente de implementación
+
+A medida que se desarrollen nuevos dominios deberán incorporarse también a Swagger.
+
+Entre ellos:
+
+```text
+Favoritos
+Usuarios
+Carrito
+Artículos
+Cuenta de Emprendedor
+```
+
+---
+
+# Criterio de Actualización
+
+Cuando se implemente un nuevo endpoint deberán revisarse los siguientes elementos:
+
+```text
+Endpoint
+   |
+   +--> Decoradores del Controller
+   |
+   +--> Parámetros
+   |
+   +--> Respuestas HTTP
+   |
+   +--> DTO
+   |
+   +--> @ApiProperty()
+   |
+   +--> Wiki Endpoints
+   |
+   +--> Wiki DTOs
+```
+
+El objetivo es mantener sincronizados:
+
+- El código Backend.
+- El contrato OpenAPI.
+- Swagger UI.
+- La documentación de la Wiki.
+
+De esta forma, OpenAPI y Swagger funcionan como parte activa de la documentación técnica del Backend de BuenOrigen.
