@@ -893,75 +893,6 @@ Si el emprendedor solicitado no existe, el Backend deberá responder:
 
 ---
 
-## ProductoEmprendedorDto
-
-DTO de salida utilizado para representar de forma resumida un producto asociado a un emprendedor de EcoTienda.
-
-### Utilizado por
-
-`GET /emprendedores/:emprendedorId/productos`
-
-Página relacionada:
-
-[[Productos del Emprendedor]]
-
-### Tipo
-
-DTO de salida.
-
-### Estructura
-
-| Campo       | Tipo   | Requerido | Descripción                             |
-| ----------- | ------ | --------- | --------------------------------------- |
-| `id`        | number | Sí        | Identificador único del producto        |
-| `marca`     | string | Sí        | Marca del producto                      |
-| `nombre`    | string | Sí        | Nombre del producto                     |
-| `precio`    | number | Sí        | Precio actual del producto              |
-| `imagenUrl` | string | Sí        | URL de la imagen principal del producto |
-
-### Representación conceptual en TypeScript
-
-```typescript
-export class ProductoEmprendedorDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
-```
-
-### Ejemplo
-
-```json
-{
-  "id": 10,
-  "marca": "EcoRaíz",
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
-```
-
-### Respuesta del servicio
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoEmprendedorDto[]
-```
-
-Si el emprendedor existe pero no posee productos asociados, devuelve:
-
-```json
-[]
-```
-
-Si el emprendedor solicitado no existe, el Backend deberá responder:
-
-```text
-404 Not Found
-```
 
 ---
 
@@ -1334,7 +1265,9 @@ Actualmente se encuentran definidos DTO para las siguientes áreas:
 - Productos populares por Subcategoría.
 - Resumen de emprendedores.
 - Detalle de emprendedor.
-- Productos del emprendedor.
+- Resumen de productos.
+- Resumen de emprendedores.
+- Detalle de emprendedor.
 - Artículos.
 - Carrito de compras.
 
