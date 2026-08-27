@@ -64,13 +64,13 @@ El Service se encarga principalmente de:
 
 | Dominio | Service | Estado |
 | --- | --- | --- |
-| Productos | `ProductosService` | ✅ Implementado |
-| Subcategorías | `SubcategoriasService` | ✅ Implementado |
-| Emprendedores | `EmprendedoresService` | ✅ Implementado |
-| Favoritos | `FavoritosService` | ⬜ Pendiente |
-| Usuarios | `UsuariosService` | ⬜ Pendiente |
-| Carrito | `CarritoService` | ⬜ Pendiente |
-| Artículos | `ArticulosService` | ⬜ Pendiente |
+| Productos | `ProductosService` |  Implementado |
+| Subcategorías | `SubcategoriasService` |  Implementado |
+| Emprendedores | `EmprendedoresService` |  Implementado |
+| Favoritos | `FavoritosService` |  Pendiente |
+| Usuarios | `UsuariosService` |  Pendiente |
+| Carrito | `CarritoService` |  Pendiente |
+| Artículos | `ArticulosService` |  Pendiente |
 
 El estado específico de los endpoints relacionados se encuentra centralizado en [[Endpoints]].
 
@@ -88,7 +88,7 @@ Productos.
 
 ## Estado
 
-✅ Implementado
+ Implementado
 
 ## Responsabilidad
 
@@ -309,7 +309,7 @@ Subcategorías.
 
 ## Estado
 
-✅ Implementado
+ Implementado
 
 ## Responsabilidad
 
@@ -385,7 +385,7 @@ Emprendedores.
 
 ## Estado
 
-✅ Implementado
+ Implementado
 
 ## Responsabilidad
 
@@ -569,7 +569,7 @@ Favoritos.
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidad
 
@@ -615,7 +615,7 @@ Usuarios.
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidad
 
@@ -649,7 +649,7 @@ Carrito.
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidad
 
@@ -697,7 +697,7 @@ Artículos.
 
 ## Estado
 
-⬜ Pendiente de implementación
+ Pendiente de implementación
 
 ## Responsabilidad
 
@@ -732,28 +732,28 @@ A partir del sitemap podrán incorporarse posteriormente operaciones relacionada
 
 | Endpoint | Service responsable | Estado |
 | --- | --- | --- |
-| `GET /productos` | `ProductosService` | ✅ Implementado |
-| `GET /productos/ofertas` | `ProductosService` | ✅ Implementado |
-| `GET /productos/mas-vendidos` | `ProductosService` | ✅ Implementado |
-| `GET /productos/nuevos` | `ProductosService` | ✅ Implementado |
-| `GET /productos/:productoId` | `ProductosService` | ✅ Implementado |
-| `GET /productos/:productoId/huella-verde` | `ProductosService` | ✅ Implementado |
-| `GET /productos/:productoId/valoraciones` | `ProductosService` | ✅ Implementado |
-| `GET /productos/:productoId/relacionados` | `ProductosService` | ✅ Implementado |
-| `GET /categorias/:categoriaId/subcategorias` | `SubcategoriasService` | ✅ Implementado |
-| `GET /subcategorias/:subcategoriaId/productos` | `SubcategoriasService` | ✅ Implementado |
-| `GET /subcategorias/:subcategoriaId/productos/populares` | `SubcategoriasService` | ✅ Implementado |
-| `GET /emprendedores` | `EmprendedoresService` | ✅ Implementado |
-| `GET /emprendedores/:emprendedorId` | `EmprendedoresService` | ✅ Implementado |
-| `GET /emprendedores/:emprendedorId/productos` | `EmprendedoresService` + `ProductosService` | ✅ Implementado |
-| `GET /favoritos` | `FavoritosService` | ⬜ Pendiente |
-| `POST /favoritos/:productoId` | `FavoritosService` | ⬜ Pendiente |
-| `DELETE /favoritos/:productoId` | `FavoritosService` | ⬜ Pendiente |
-| `GET /carrito` | `CarritoService` | ⬜ Pendiente |
-| `POST /carrito/items` | `CarritoService` | ⬜ Pendiente |
-| `PATCH /carrito/items/:productoId` | `CarritoService` | ⬜ Pendiente |
-| `DELETE /carrito/items/:productoId` | `CarritoService` | ⬜ Pendiente |
-| `GET /articulos` | `ArticulosService` | ⬜ Pendiente |
+| `GET /productos` | `ProductosService` |  Implementado |
+| `GET /productos/ofertas` | `ProductosService` |  Implementado |
+| `GET /productos/mas-vendidos` | `ProductosService` |  Implementado |
+| `GET /productos/nuevos` | `ProductosService` |  Implementado |
+| `GET /productos/:productoId` | `ProductosService` | Implementado |
+| `GET /productos/:productoId/huella-verde` | `ProductosService` |  Implementado |
+| `GET /productos/:productoId/valoraciones` | `ProductosService` |  Implementado |
+| `GET /productos/:productoId/relacionados` | `ProductosService` |  Implementado |
+| `GET /categorias/:categoriaId/subcategorias` | `SubcategoriasService` |  Implementado |
+| `GET /subcategorias/:subcategoriaId/productos` | `SubcategoriasService` |  Implementado |
+| `GET /subcategorias/:subcategoriaId/productos/populares` | `SubcategoriasService` |  Implementado |
+| `GET /emprendedores` | `EmprendedoresService` |  Implementado |
+| `GET /emprendedores/:emprendedorId` | `EmprendedoresService` |  Implementado |
+| `GET /emprendedores/:emprendedorId/productos` | `EmprendedoresService` + `ProductosService` |  Implementado |
+| `GET /favoritos` | `FavoritosService` |  Pendiente |
+| `POST /favoritos/:productoId` | `FavoritosService` |  Pendiente |
+| `DELETE /favoritos/:productoId` | `FavoritosService` |  Pendiente |
+| `GET /carrito` | `CarritoService` |  Pendiente |
+| `POST /carrito/items` | `CarritoService` |  Pendiente |
+| `PATCH /carrito/items/:productoId` | `CarritoService` |  Pendiente |
+| `DELETE /carrito/items/:productoId` | `CarritoService` |  Pendiente |
+| `GET /articulos` | `ArticulosService` |  Pendiente |
 
 ---
 
@@ -882,18 +882,18 @@ Esto permite:
 ## Services Implementados
 
 ```text
-ProductosService          ✅
-SubcategoriasService      ✅
-EmprendedoresService      ✅
+ProductosService          
+SubcategoriasService      
+EmprendedoresService      
 ```
 
 ## Services Identificados y Pendientes
 
 ```text
-FavoritosService          ⬜
-UsuariosService           ⬜
-CarritoService            ⬜
-ArticulosService          ⬜
+FavoritosService          
+UsuariosService           
+CarritoService            
+ArticulosService          
 ```
 
 Nuevos Services podrán incorporarse a medida que se definan funcionalidades adicionales del sitemap y las reglas de negocio de BuenOrigen.
