@@ -428,6 +428,10 @@ Los productos relacionados deberán:
 
 ---
 
+
+
+
+
 # Sub Categorías
 
 ## `GET /categorias/{categoriaId}/subcategorias`
@@ -571,8 +575,47 @@ con una lista vacía:
 ```json
 []
 ```
+---
+
+
+
+
+
+# Usuario
+
+## `POST /auth/login`
+
+Permite autenticar a un usuario registrado en EcoTienda (Buen origen) mediante sus credenciales de acceso.
+
+El endpoint valida las credenciales proporcionadas y, si son correctas, permite obtener la información necesaria para mantener la sesión autenticada del usuario.
+
+### Funcionalidad asociada
+
+[[Autenticación]]
+
+### Datos de entrada
+
+Requiere un body con las credenciales del usuario.
+
+### Body
+
+| Campo      | Tipo   | Requerido | Descripción                         |
+| ---------- | ------ | --------- | ----------------------------------- |
+| `email`    | string | Sí        | Correo electrónico del usuario      |
+| `password` | string | Sí        | Contraseña del usuario              |
+
+### Ejemplo
+
+```http
+POST /auth/login
+Content-Type: application/json
+
 
 ---
+
+
+
+
 
 # Emprendedores
 
