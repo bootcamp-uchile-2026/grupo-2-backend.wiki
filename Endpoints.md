@@ -609,8 +609,33 @@ Requiere un body con las credenciales del usuario.
 ```http
 POST /auth/login
 Content-Type: application/json
+```
+{
+  "email": "usuario@ejemplo.cl",
+  "password": "contraseña123"
+}
 
+### DTO de entrada
 
+[LoginDto\[\]](DTOs#usuariologindto)
+
+### DTO de salida
+
+[LoginResponseDto\[\]](DTOs#usuariologinresponsedto)
+
+### Respuesta esperada
+
+```text
+200 OK
+```
+
+junto con la información necesaria para identificar al usuario autenticado y mantener su sesión.
+
+Si las credenciales son incorrectas, el Backend podrá devolver:
+
+```text
+401 Unauthorized
+```
 ---
 
 
