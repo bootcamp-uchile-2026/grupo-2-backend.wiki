@@ -29,11 +29,11 @@ El backend deberá:
 
 **DTO de entrada:**
 
-[(UsuarioNuevoDto[]](DTOs#usuarionuevodto)
+[UsuarioNuevoDto[]](DTOs#usuarionuevodto)
 
 **DTO de salida:**
 
-[(UsuarioDto[]](DTOs#usuariodto)
+[UsuarioDto[]](DTOs#usuariodto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
@@ -57,7 +57,7 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 ``` mermaid
 flowchart TD
     A[Cuenta de Usuario] --> B[Crear cuenta]
-    B --> C[POST /usuarios]
+    B --> C[POST /usuario]
     C --> D{¿Información válida?}
 
     D -->|No| E[Informar error]
