@@ -29,7 +29,11 @@ El backend deberá:
 
 **DTO de entrada:**
 
-[AutentificarUsuarioDto[]](DTOs#autentificarusuariodto)
+[LoginDto[]](DTOs#logindto)
+
+**DTO de Salida:**
+
+[LoginResponseDto[]](DTOs#loginresponsedto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
@@ -55,14 +59,16 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 flowchart TD
     A[Cuenta de Usuario] --> B[Ingresar]
     B --> C[POST /auth/login]
-    C --> D{¿Credenciales válidas?}
+    C --> D[LoginDto]
+    D --> E{¿Credenciales válidas?}
 
-    D -->|Sí| E[Usuario autenticado]
-    D -->|No| F[Registrar intento fallido]
+    E -->|Sí| F[LoginResponseDto]
+    F --> G[Usuario autenticado]
 
-    F --> G{¿Alcanza 3 intentos?}
-    G -->|No| B
-    G -->|Sí| H[Aplicar restricción temporal]
+    E -->|No| H[Registrar intento fallido]
+    H --> I{¿Alcanza 3 intentos?}
+    I -->|No| B
+    I -->|Sí| J[Aplicar restricción temporal]
 
-    E --> I[Perfil de Usuario]
-    I --> J[GET /usuario/me]
+    G --> K[Perfil de Usuario]
+    K --> L[GET /usuario/me]
