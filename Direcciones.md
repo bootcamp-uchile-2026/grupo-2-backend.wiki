@@ -25,7 +25,9 @@ El backend deberá:
 **Endpoint asociado:**
 
 [GET /usuarios/me/direcciones](Endpoints#get-usuariosmedirecciones)
+
 [POST /usuarios/me/direcciones](Endpoints#post-usuariosmedirecciones)
+
 [DELETE /usuarios/me/direcciones/{direccionId}](Endpoints#delete-usuariosmedirecciones-direccionId)
 
 
