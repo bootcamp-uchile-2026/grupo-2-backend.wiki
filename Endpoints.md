@@ -618,11 +618,11 @@ Content-Type: application/json
 
 ### DTO de entrada
 
-[LoginDto\[\]](DTOs#usuariologindto)
+[LoginDto](DTOs#usuariologindto)
 
 ### DTO de salida
 
-[LoginResponseDto\[\]](DTOs#usuariologinresponsedto)
+[LoginResponseDto](DTOs#usuariologinresponsedto)
 
 ### Respuesta esperada
 
@@ -637,9 +637,8 @@ Si las credenciales son incorrectas, el Backend podrá devolver:
 ```text
 401 Unauthorized
 ```
-
-
 ---
+
 
 ## `POST /usuario`
 
@@ -675,11 +674,11 @@ Content-Type: application/json
 
 ### DTO de entrada
 
-[RegistroUsuarioDto\[\]](DTOs#registrousuariodto)
+[RegistroUsuarioDto](DTOs#registrousuariodto)
 
 ### DTO de salida
 
-[RegistroUsuarioResponseDto\[\]](DTOs#registrousuarioresponsedto)
+[RegistroUsuarioResponseDto](DTOs#registrousuarioresponsedto)
 
 ### Respuesta esperada
 
@@ -694,6 +693,7 @@ Si la información proporcionada no es válida:
 ```
 
 ---
+
 
 ## `GET /usuario/me`
 
@@ -718,7 +718,7 @@ Authorization: Bearer <token>
 
 ### DTO de salida
 
-[UsuarioPerfilDto\[\]](DTOs#usuarioperfildto)
+[UsuarioPerfilDto](DTOs#usuarioperfildto)
 
 ### Respuesta esperada
 
