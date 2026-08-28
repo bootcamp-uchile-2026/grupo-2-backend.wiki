@@ -32,7 +32,7 @@ El Backend deberá:
 Una posible operación futura será:
 
 ```http
-GET /usuarios/me
+GET /usuario/me
 ```
 
 Esta ruta representa conceptualmente la consulta de los datos correspondientes al usuario autenticado.
