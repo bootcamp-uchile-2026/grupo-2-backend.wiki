@@ -32,7 +32,7 @@ El Backend deberá:
 
 **DTO de salida:**
 
-[UsuarioPerfilDto[]](DTOs#usuarioperfildto)
+[UsuarioPerfilDto](DTOs#usuarioperfildto)
 
 La definición completa del método HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
 
