@@ -58,7 +58,7 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ```mermaid
 flowchart TD
-    A[Mi Cuenta] --> B[Direcciones]
+    A[Cuenta de Usuario] --> B[Direcciones]
 
     B --> C[Consultar direcciones]
     B --> D[Agregar dirección]
