@@ -31,7 +31,7 @@ El backend deberá:
 
 **DTO de entrada:**
 
-[DireccionNuevaDto[]](DTOs#direccionnuevadto)
+[DireccionNuevaDto](DTOs#direccionnuevadto)
 
 **DTO de salida:**
 
