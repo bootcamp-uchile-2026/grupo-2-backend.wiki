@@ -737,6 +737,161 @@ Si el usuario no se encuentra autenticado:
 ---
 
 
+## `GET /usuarios/me/direcciones`
+
+Obtiene las direcciones asociadas al usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Direcciones]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+La identificación del usuario se obtiene mediante las credenciales de autenticación incluidas en la solicitud.
+
+### Ejemplo
+
+```http
+GET /usuarios/me/direcciones
+Authorization: Bearer <token>
+```
+
+### DTO de salida
+
+[DireccionDto[]](DTOs#direcciondto)
+
+### Respuesta esperada
+
+```text
+200 Ok
+```
+
+Devuelve un arreglo con las direcciones asociadas al usuario autenticado.
+
+Si el usuario no posee direcciones registradas, el Backend deberá devolver:
+
+```text
+[]
+```
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+---
+
+
+## `POST /usuarios/me/direcciones`
+
+Agrega una nueva dirección a la cuenta del usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Direcciones]]
+
+### Datos de entrada
+
+Requiere un body con la información necesaria para registrar la nueva dirección.
+
+### Body
+
+Los datos enviados deben corresponder al DTO de entrada definido para la creación de una dirección.
+
+### Ejemplo
+
+```http
+POST /usuarios/me/direcciones
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "calle": "Av. Siempre Viva",
+  "numero": 123,
+  "comuna": "Santiago"
+}
+```
+### DTO de entrada
+
+[DireccionNuevaDto](DTOs#direccionnuevadto)
+
+### DTO de salida
+
+[DireccionDto[]](DTOs#direcciondto)
+
+### Respuesta esperada
+
+```text
+201 Created
+```
+
+Devuelve las direcciones asociadas al usuario, incluyendo la nueva dirección registrada.
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+Si la información proporcionada no es válida:
+
+```text
+400 Bad Request
+```
+
+---
+
+
+## `DELETE /usuarios/me/direcciones/{direccionId}`
+
+Elimina una dirección asociada al usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Direcciones]]
+
+### Path Parameter
+
+| Parámetro     | Tipo   | Requerido | Descripción                                  |
+| ------------- | ------ | --------- | -------------------------------------------- |
+| `direccionId` | number | Sí        | Identificador de la dirección que se desea eliminar |
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+La dirección que se desea eliminar se identifica mediante el parámetro `direccionId` incluido en la ruta.
+
+### Ejemplo
+
+```http
+DELETE /usuarios/me/direcciones/15
+Authorization: Bearer <token>
+```
+
+### Respuesta esperada
+
+```text
+204 No Content
+```
+
+Si el usuario no se encuentra autenticado:
+
+401 Unauthorized
+
+Si la dirección no existe o no está asociada al usuario autenticado:
+
+```text
+404 Not Found
+```
+
+
+---
+
+
 
 
 
