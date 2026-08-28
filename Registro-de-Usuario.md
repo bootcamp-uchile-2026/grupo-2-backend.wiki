@@ -29,11 +29,11 @@ El backend deberá:
 
 **DTO de entrada:**
 
-[UsuarioNuevoDto[]](DTOs#usuarionuevodto)
+[RegistroUsuarioDto[]](DTOs#registrousuariodto)
 
 **DTO de salida:**
 
-[UsuarioDto[]](DTOs#usuariodto)
+[RegistroUsuarioResponseDto[]](DTOs#registrousuarioresponsedto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
@@ -58,13 +58,15 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 flowchart TD
     A[Cuenta de Usuario] --> B[Crear cuenta]
     B --> C[POST /usuario]
-    C --> D{¿Información válida?}
+    C -->|Body| D[RegistroUsuarioDto]
+    D --> E{¿Información válida?}
 
-    D -->|No| E[Informar error]
-    E --> B
+    E -->|No| F[Informar error]
+    F --> B
 
-    D -->|Sí| F[Crear usuario]
-    F --> G[Usuario registrado]
-    G --> H[Autenticación]
-    H --> I[Ingresar]
-    I --> J[Perfil de Usuario]
+    E -->|Sí| G[Crear usuario]
+    G --> H[RegistroUsuarioResponseDto]
+    H --> I[Usuario registrado]
+    I --> J[Autenticación]
+    J --> K[Ingresar]
+    K --> L[Perfil de Usuario]
