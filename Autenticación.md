@@ -27,7 +27,7 @@ El backend deberá:
 
 [POST /auth/login](Endpoints#post-authlogin)
 
-**DTO de salida:**
+**DTO de entrada:**
 
 [AutentificarUsuarioDto[]](DTOs#autentificarusuariodto)
 
@@ -65,4 +65,4 @@ flowchart TD
     G -->|Sí| H[Aplicar restricción temporal]
 
     E --> I[Perfil de Usuario]
-    I --> J[GET /usuarios/me]
+    I --> J[GET /usuario/me]
