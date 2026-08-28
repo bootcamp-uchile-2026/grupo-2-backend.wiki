@@ -49,11 +49,11 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ---
 
-## Relación con Página de Mi Cuenta 
+## Relación con Página de Cuenta de Usuario 
 
 ``` mermaid
 flowchart TD
-    A[Mi Cuenta] --> B[Ingresar]
+    A[Cuenta de Usuario] --> B[Ingresar]
     B --> C[POST /auth/login]
     C --> D{¿Credenciales válidas?}
 
