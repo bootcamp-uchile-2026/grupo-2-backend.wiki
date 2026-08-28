@@ -718,7 +718,7 @@ Authorization: Bearer <token>
 
 ### DTO de salida
 
-[UsuarioPerfilDto\[\]](DTOs#usuarioperfildto)
+[UsuarioPerfilDto](DTOs#usuarioperfildto)
 
 ### Respuesta esperada
 
