@@ -695,6 +695,48 @@ Si la información proporcionada no es válida:
 
 ---
 
+## `GET /usuario/me`
+
+Consulta la información del perfil del usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Perfil de Usuario]]
+
+### Datos de entrada
+
+No requiere body de entrada. 
+
+La identificación del usuario se obtiene mediante las credenciales de autenticación incluidas en la solicitud.
+
+### Ejemplo
+
+```http
+GET /usuario/me
+Authorization: Bearer <token>
+```
+
+### DTO de salida
+
+[UsuarioPerfilDto\[\]](DTOs#usuarioperfildto)
+
+### Respuesta esperada
+
+```text
+200 Ok
+```
+
+Devuelve la información correspondiente al perfil del usuario autenticado.
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+---
+
+
 
 
 
