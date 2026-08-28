@@ -28,7 +28,7 @@ El backend deberá:
 
 [POST /usuarios/me/direcciones](Endpoints#post-usuariosmedirecciones)
 
-[DELETE /usuarios/me/direcciones/{direccionId}](Endpoints#delete-usuariosmedirecciones-direccionId)
+[DELETE /usuarios/me/direcciones/{direccionId}](Endpoints#delete-usuariosmedireccionesdireccionId)
 
 
 **DTO de entrada:**
