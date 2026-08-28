@@ -29,11 +29,11 @@ El backend deberá:
 
 **DTO de entrada:**
 
-[LoginDto[]](DTOs#logindto)
+[LoginDto](DTOs#logindto)
 
 **DTO de Salida:**
 
-[LoginResponseDto[]](DTOs#loginresponsedto)
+[LoginResponseDto](DTOs#loginresponsedto)
 
 La definición completa del método HTTP, query parameters y respuestas se encuentra centralizada en [[Endpoints]].
 
