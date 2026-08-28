@@ -394,6 +394,12 @@ GET /subcategorias/:subcategoriaId/productos/populares
 
 ---
 
+# DTOs de Usuario
+
+(FALTA RELLENAR)
+
+---
+
 # DTOs de Emprendedores
 
 ---
