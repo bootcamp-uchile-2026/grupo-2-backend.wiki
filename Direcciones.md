@@ -68,7 +68,7 @@ flowchart TD
     D --> G[POST /usuarios/me/direcciones]
     E --> H[DELETE /usuarios/me/direcciones/:direccionId]
 
-    F --> I[DireccionDto[]]
+    F --> I[DireccionDto]
     G -->|Body| J[DireccionDto]
     J --> K[Dirección agregada]
     H --> L[Dirección eliminada]
