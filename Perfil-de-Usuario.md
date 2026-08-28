@@ -1,10 +1,8 @@
 # Perfil de Usuario
 
-La funcionalidad **Perfil de Usuario** permitirá que un usuario autenticado consulte la información asociada a su cuenta en EcoTienda.
+## Funcionalidad 
 
-Esta funcionalidad tendrá acceso desde el Header y podrá ampliarse posteriormente de acuerdo con las definiciones de UX/UI y del producto.
-
-Desde la perspectiva Backend, consiste en proporcionar la información correspondiente al usuario autenticado.
+Permite al usuario autenticado consultar la información asociada a su perfil en EcoTienda.
 
 ---
 
@@ -18,28 +16,27 @@ Permitir que Frontend y Mobile consulten la información básica asociada al per
 
 El Backend deberá:
 
-- Identificar al usuario autenticado.
-- Consultar la información asociada a su cuenta.
-- Entregar únicamente la información que corresponda al propio usuario.
-- Proporcionar los datos necesarios para representar su perfil.
+1. Identificar al usuario a partir de sus credenciales de autenticación.
+2. Obtener la información asociada al usuario autenticado.
+3. Proporcionar únicamente la información correspondiente al perfil del usuario.
+4. Evitar exponer información sensible o interna del usuario.
+5. Retornar la información del perfil mediante el DTO de salida definido para la funcionalidad.
 
 ---
 
 ## Contrato de API
 
-> **Pendiente de definición:** el endpoint y el DTO asociados al perfil de usuario serán definidos cuando se establezcan los datos requeridos por UX/UI y las reglas de autenticación de EcoTienda.
+**Endpoint asociado:**
 
-Una posible operación futura será:
+[GET /usuario/me](Endpoints#get-usuariome)
 
-```http
-GET /usuario/me
-```
+**DTO de salida:**
 
-Esta ruta representa conceptualmente la consulta de los datos correspondientes al usuario autenticado.
+[UsuarioPerfilDto[]](DTOs#usuarioperfildto)
 
-La definición definitiva deberá mantenerse centralizada en [[Endpoints]].
+La definición completa del método HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
 
-Los DTO asociados deberán mantenerse centralizados en [[DTOs]].
+La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
@@ -59,34 +56,21 @@ Inicialmente podrían considerarse datos básicos como:
 
 ## Reglas de Negocio
 
-La funcionalidad deberá considerar inicialmente las siguientes reglas:
-
-- Un usuario solo podrá consultar la información correspondiente a su propia cuenta.
-- El Backend deberá identificar al usuario autenticado antes de entregar información del perfil.
-- No deberán exponerse datos sensibles o información que no sea necesaria para la funcionalidad.
-
-> **Pendiente de definición:** establecer el mecanismo de autenticación utilizado por EcoTienda.
-
-> **Pendiente de definición:** determinar si el usuario podrá modificar sus datos desde esta sección.
+- El usuario debe estar autenticado para consultar su perfil.
+- El usuario únicamente puede consultar la información asociada a su propia cuenta.
+- La información sensible del usuario no debe ser expuesta.
+- La información devuelta debe corresponder al usuario identificado mediante sus credenciales de autenticación.
 
 ---
 
-## Relación con el Header
+## Relación con Página de Mi Cuenta
 
-```text
-Header
-   |
-   v
-Perfil de Usuario
-   |
-   v
-Usuario autenticado
-   |
-   v
-Backend
-   |
-   v
-Información del perfil
+```mermaid
+flowchart TD
+    A[Usuario autenticado] --> B[Perfil de Usuario]
+    B --> C[GET /usuario/me]
+    C --> D[Identificar usuario autenticado]
+    D --> E[Obtener información del perfil]
+    E --> F[UsuarioPerfilDto]
+    F --> G[Mostrar información del perfil]
 ```
-
----
