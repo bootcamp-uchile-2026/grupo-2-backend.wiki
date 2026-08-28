@@ -583,6 +583,7 @@ con una lista vacía:
 
 # Usuario
 
+
 ## `POST /auth/login`
 
 Permite autenticar a un usuario registrado en EcoTienda (Buen origen) mediante sus credenciales de acceso.
@@ -637,8 +638,62 @@ Si las credenciales son incorrectas, el Backend podrá devolver:
 401 Unauthorized
 ```
 
+
 ---
 
+## `POST /usuario`
+
+Registra un nuevo usuario en EcoTienda a partir de la información proporcionada por el usuario.
+
+### Funcionalidad asociada
+
+[[Registro de Usuario]]
+
+### Datos de entrada
+
+Requiere un body con la información necesaria para registrar al usuario.
+
+### Body
+
+| Campo      | Tipo   | Requerido | Descripción                    |
+| ---------- | ------ | --------- | ------------------------------ |
+| `nombre`   | string | Sí        | Nombre del usuario             |
+| `email`    | string | Sí        | Correo electrónico del usuario |
+| `password` | string | Sí        | Contraseña del usuario         |
+
+### Ejemplo
+
+```http
+POST /usuario
+Content-Type: application/json
+{
+  "nombre": "Juan Pérez",
+  "email": "juan@ejemplo.cl",
+  "password": "123456"
+}
+```
+
+### DTO de entrada
+
+[RegistroUsuarioDto\[\]](DTOs#registrousuariodto)
+
+### DTO de salida
+
+[RegistroUsuarioResponseDto\[\]](DTOs#registrousuarioresponsedto)
+
+### Respuesta esperada
+
+```text
+201 Created
+```
+
+Si la información proporcionada no es válida:
+
+```text
+400 Bad Request
+```
+
+---
 
 
 
