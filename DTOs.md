@@ -1,862 +1,19 @@
-# Funcionalidades Backend
+# DTOs
 
-Esta página identifica las principales funcionalidades que deberá soportar la API Backend de **BuenOrigen**.
+Los **DTO (Data Transfer Object)** definen la estructura de los datos que entran o salen de la API de **BuenOrigen**.
 
-Las funcionalidades se determinan a partir de los requerimientos del producto, el backlog, el sitemap, la arquitectura funcional y los flujos definidos por UX/UI.
-
-El Backend no es responsable de la representación visual de estas funcionalidades, sino de proporcionar los datos, aplicar las reglas de negocio y ejecutar las operaciones necesarias para que las aplicaciones Frontend y Mobile puedan implementarlas.
-
----
-
-# Objetivo
-
-Identificar las necesidades funcionales que requieren soporte Backend y relacionarlas con:
-
-- Los dominios de negocio.
-- Los módulos de NestJS.
-- Los Services responsables.
-- Los endpoints de la API.
-- Los DTO utilizados para comunicar información.
-- El estado actual de implementación.
-
-La definición detallada de los contratos HTTP se encuentra centralizada en [[Endpoints]].
-
-La estructura de los datos utilizados por estos contratos se encuentra centralizada en [[DTOs]].
-
----
-
-# Estados
-
-Para representar el avance de cada funcionalidad se utilizarán los siguientes estados:
-
-- **Implementada:** existe actualmente soporte Backend para la funcionalidad.
-- **Pendiente:** la funcionalidad ha sido identificada, pero todavía no ha sido implementada.
-- **Parcial / por definir:** existe parte de la funcionalidad o todavía existen reglas de negocio pendientes de definición.
-
----
-
-# Funcionalidades de la Página de Inicio
-
-La página de inicio de BuenOrigen consume información proveniente de distintos dominios Backend.
-
-Actualmente se identifican las siguientes funcionalidades.
-
----
-
-## Productos en Oferta
-
-Funcionalidad relacionada:
-
-[[Carrusel de Ofertas]]
-
-### Necesidad Backend
-
-La aplicación deberá poder obtener los productos que poseen una oferta.
-
-El Backend deberá:
-
-- Consultar los productos del catálogo.
-- Identificar los productos que poseen precio de oferta.
-- Entregar el precio normal.
-- Entregar el precio de oferta.
-- Calcular el porcentaje de descuento.
-- Entregar la información necesaria para representar cada producto.
-
-### Dominio
-
-Productos.
-
-### Módulo
-
-`ProductosModule`
-
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/ofertas
-```
-
-### Estado
-
- Implementada.
-
-> **Pendiente de evolución:** incorporar reglas temporales de vigencia de oferta si posteriormente se agregan fechas de inicio y término.
-
----
-
-## Productos más Populares
-
-Funcionalidad relacionada:
-
-[[Productos más Populares]]
-
-### Necesidad Backend
-
-La aplicación deberá poder obtener una selección de los productos más vendidos o populares de BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los productos disponibles.
-- Ordenarlos según el criterio de popularidad definido.
-- Limitar los resultados según la cantidad solicitada.
-- Entregar información resumida de cada producto.
-
-### Criterio actual
-
-Actualmente se utiliza:
-
-```text
-ventasUltimoMes
-```
-
-como criterio para ordenar los productos.
-
-### Dominio
-
-Productos.
-
-### Módulo
-
-`ProductosModule`
-
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/mas-vendidos?cantidad=5
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Nuevos Productos
-
-Funcionalidad relacionada:
-
-[[Novedades o Nuevos Productos]]
-
-### Necesidad Backend
-
-La aplicación deberá permitir mostrar los productos incorporados recientemente al catálogo de BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los productos.
-- Ordenarlos por fecha de creación.
-- Presentar primero los productos más recientes.
-- Entregar información resumida de cada producto.
-
-### Criterio actual
-
-Actualmente se utiliza:
-
-```text
-fechaCreacion
-```
-
-para determinar el orden de los productos.
-
-### Dominio
-
-Productos.
-
-### Módulo
-
-`ProductosModule`
-
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/nuevos
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Nuestros Emprendedores
-
-Funcionalidad relacionada:
-
-[[Nuestros Emprendedores]]
-
-### Necesidad Backend
-
-La página de inicio deberá poder mostrar una selección de emprendedores disponibles en BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los emprendedores registrados.
-- Entregar información resumida.
-- Permitir limitar la cantidad de resultados cuando corresponda.
-
-### Dominio
-
-Emprendedores.
-
-### Módulo
-
-`EmprendedoresModule`
-
-### Service
-
-`EmprendedoresService`
-
-### Endpoint
-
-```http
-GET /emprendedores
-```
-
-Opcionalmente:
-
-```http
-GET /emprendedores?cantidad=4
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Artículos del Blog
-
-Funcionalidad relacionada:
-
-[[Artículos de nuestro Blog]]
-
-### Necesidad Backend
-
-La página de inicio deberá poder obtener una selección de artículos publicados en el blog de BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los artículos publicados.
-- Entregar información resumida.
-- Permitir limitar la cantidad de resultados cuando corresponda.
-
-### Dominio
-
-Artículos.
-
-### Módulo Propuesto
-
-`ArticulosModule`
-
-### Service Propuesto
-
-`ArticulosService`
-
-### Endpoint identificado
-
-```http
-GET /articulos
-```
-
-### Estado
-
- Pendiente.
-
----
-
-# Funcionalidades de Productos
-
----
-
-## Búsqueda de Productos
-
-Funcionalidad relacionada:
-
-[[Búsqueda de Productos]]
-
-### Necesidad Backend
-
-Permitir buscar productos del catálogo mediante un término proporcionado por el usuario.
-
-El Backend deberá:
-
-- Recibir el término de búsqueda.
-- Compararlo con la información disponible de los productos.
-- Entregar los productos coincidentes.
-- Retornar una lista vacía cuando no existan coincidencias.
-
-### Dominio
-
-Productos.
-
-### Endpoint
-
-```http
-GET /productos?buscar=bolsa
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Detalle de Producto
-
-Funcionalidad relacionada:
-
-[[Detalle de Producto]]
-
-### Necesidad Backend
-
-Permitir consultar la información detallada de un producto específico.
-
-El Backend deberá:
-
-- Recibir el identificador del producto.
-- Verificar que el producto exista.
-- Obtener su información detallada.
-- Informar mediante `404 Not Found` cuando no exista.
-
-### Endpoint
-
-```http
-GET /productos/:productoId
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Huella Verde del Producto
-
-Funcionalidad relacionada:
-
-[[Huella Verde del Producto]]
-
-### Necesidad Backend
-
-Permitir consultar información relacionada con la sustentabilidad de un producto.
-
-Actualmente considera:
-
-- Calificación sustentable.
-- Materiales.
-- Información sobre elaboración.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/huella-verde
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Valoraciones de Producto
-
-Funcionalidad relacionada:
-
-[[Valoraciones de Producto]]
-
-### Necesidad Backend
-
-Permitir consultar las valoraciones públicas asociadas a un producto.
-
-El Backend deberá:
-
-- Verificar que el producto exista.
-- Consultar sus valoraciones.
-- Considerar únicamente valoraciones públicas.
-- Entregar una lista vacía si el producto no posee valoraciones públicas.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Productos Relacionados
-
-Funcionalidad relacionada:
-
-[[Productos Relacionados]]
-
-### Necesidad Backend
-
-Permitir obtener productos relacionados con el producto actualmente consultado.
-
-### Criterio actual
-
-Los productos relacionados deberán:
-
-- Pertenecer a la misma subcategoría.
-- Ser distintos del producto consultado.
-- Ordenarse mediante `ventasUltimoMes`.
-- Limitarse según la cantidad solicitada.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/relacionados?cantidad=4
-```
-
-### Estado
-
- Implementada.
-
----
-
-# Funcionalidades de Subcategorías
-
----
-
-## Subcategorías Existentes
-
-Funcionalidad relacionada:
-
-[[Subcategorías Existentes]]
-
-### Necesidad Backend
-
-Permitir obtener las subcategorías pertenecientes a una categoría determinada.
-
-### Dominio
-
-Subcategorías.
-
-### Módulo
-
-`SubcategoriasModule`
-
-### Service
-
-`SubcategoriasService`
-
-### Endpoint
-
-```http
-GET /categorias/:categoriaId/subcategorias
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Productos por Subcategoría
-
-Funcionalidad relacionada:
-
-[[Productos por Subcategoría]]
-
-### Necesidad Backend
-
-Permitir consultar los productos pertenecientes a una subcategoría específica.
-
-El Backend deberá:
-
-- Verificar la subcategoría.
-- Consultar productos mediante `subcategoriaId`.
-- Retornar una lista vacía cuando la subcategoría exista pero no tenga productos.
-
-### Endpoint
-
-```http
-GET /subcategorias/:subcategoriaId/productos
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Productos Populares por Subcategoría
-
-Funcionalidad relacionada:
-
-[[Productos más Populares por Subcategoría]]
-
-### Necesidad Backend
-
-Permitir consultar los productos más populares pertenecientes a una subcategoría.
-
-### Endpoint
-
-```http
-GET /subcategorias/:subcategoriaId/productos/populares
-```
-
-### Estado
-
- Implementada.
-
----
-
-# Funcionalidades Públicas de Emprendedores
-
----
-
-## Directorio de Emprendedores
-
-Funcionalidad relacionada:
-
-[[Nuestros Emprendedores]]
-
-### Necesidad Backend
-
-Permitir obtener los emprendedores disponibles en BuenOrigen.
-
-Puede utilizarse tanto para:
-
-- El directorio general.
-- Una selección limitada para la página de inicio.
-
-### Endpoint
-
-```http
-GET /emprendedores
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Perfil de Emprendedor
-
-Funcionalidad relacionada:
-
-[[Perfil de Emprendedor]]
-
-### Necesidad Backend
-
-Permitir consultar el perfil público de un emprendedor determinado.
-
-El Backend deberá:
-
-- Recibir `emprendedorId`.
-- Verificar que el emprendedor exista.
-- Entregar únicamente información pública.
-- Evitar exponer información privada de su cuenta.
-
-### Endpoint
-
-```http
-GET /emprendedores/:emprendedorId
-```
-
-### Estado
-
- Implementada.
-
----
-
-## Productos del Emprendedor
-
-Funcionalidad relacionada:
-
-[[Productos del Emprendedor]]
-
-### Necesidad Backend
-
-Permitir consultar los productos asociados a un emprendedor.
-
-La relación se establece mediante:
-
-```typescript
-emprendedorId
-```
-
-presente en el modelo `Producto`.
-
-### Endpoint
-
-```http
-GET /emprendedores/:emprendedorId/productos
-```
-
-### Services involucrados
-
-```text
-EmprendedoresService
-        |
-        v
-ProductosService
-```
-
-### Estado
-
- Implementada.
-
----
-
-# Funcionalidades de Favoritos
-
-Funcionalidad relacionada:
-
-[[Favoritos]]
-
-### Necesidad Backend
-
-Permitir que un usuario pueda administrar una lista de productos favoritos.
-
-Se han identificado las siguientes operaciones:
-
-- Consultar favoritos.
-- Agregar un producto a favoritos.
-- Eliminar un producto de favoritos.
-
-### Endpoints identificados
-
-```http
-GET /favoritos
-
-POST /favoritos/:productoId
-
-DELETE /favoritos/:productoId
-```
-
-### Dominio
-
-Favoritos.
-
-### Módulo Propuesto
-
-`FavoritosModule`
-
-### Estado
-
- Pendiente.
-
-> **Pendiente de definición:** determinar cómo se identificará al usuario propietario de la lista de favoritos.
-
----
-
-# Funcionalidades de Carrito de Compras
-
-Funcionalidad relacionada:
-
-[[Carrito de Compras]]
-
-### Necesidad Backend
-
-Permitir administrar los productos que un comprador incorpora a su carrito.
-
-Se han identificado las siguientes operaciones:
-
-- Consultar carrito.
-- Agregar producto.
-- Modificar cantidad.
-- Eliminar producto.
-- Calcular subtotales.
-- Calcular total.
-
-### Endpoints identificados
-
-```http
-GET /carrito
-
-POST /carrito/items
-
-PATCH /carrito/items/:productoId
-
-DELETE /carrito/items/:productoId
-```
-
-### Dominio
-
-Carrito.
-
-### Módulo Propuesto
-
-`CarritoModule`
-
-### Estado
-
- Pendiente.
-
----
-
-# Funcionalidades de Usuarios
-
-Las funcionalidades asociadas a usuarios representan información privada de las cuentas registradas en BuenOrigen.
-
-Actualmente se encuentran identificadas inicialmente:
-
-- [[Autenticación]]
-- [[Perfil de Usuario]]
-
-A partir del sitemap también se identificaron necesidades relacionadas con:
-
-- Registro.
-- Datos de cuenta.
-- Direcciones.
-- Métodos de pago.
-- Compras.
-- Devoluciones.
-- Puntos Verdes.
-- Roles.
-
-### Dominio
-
-Usuarios.
-
-### Módulo Propuesto
-
-`UsuariosModule`
-
-### Estado
-
- Pendiente.
-
-> **Pendiente de definición:** determinar qué responsabilidades permanecerán en `UsuariosModule` y cuáles deberán pertenecer a dominios independientes.
-
----
-
-# Funcionalidades de Cuenta de Emprendedor
-
-La cuenta de emprendedor corresponde a funcionalidades privadas utilizadas para administrar un emprendimiento.
-
-Estas funcionalidades son distintas del perfil público documentado en [[Perfil de Emprendedor]].
-
-Actualmente el sitemap identifica:
-
-- [[Dashboard del Emprendedor]]
-- [[Perfil del Emprendedor]]
-- [[Mis Productos]]
-- [[Mis Ventas]]
-
-Además, se han identificado funcionalidades futuras relacionadas con:
-
-- Métricas.
-- Reseñas.
-- Facturación.
-- Devoluciones y reembolsos.
-- Inbox.
-
-### Estado
-
- Pendiente de definición e implementación.
-
----
-
-# Matriz General de Funcionalidades
-
-| Funcionalidad | Dominio | Estado |
-| --- | --- | --- |
-| Carrusel de Ofertas | Productos |  Implementada |
-| Productos más Populares | Productos |  Implementada |
-| Nuevos Productos | Productos |  Implementada |
-| Búsqueda de Productos | Productos |  Implementada |
-| Detalle de Producto | Productos |  Implementada |
-| Huella Verde del Producto | Productos |  Implementada |
-| Valoraciones de Producto | Productos |  Implementada |
-| Productos Relacionados | Productos |  Implementada |
-| Subcategorías Existentes | Subcategorías |  Implementada |
-| Productos por Subcategoría | Subcategorías |  Implementada |
-| Productos Populares por Subcategoría | Subcategorías |  Implementada |
-| Nuestros Emprendedores | Emprendedores |  Implementada |
-| Perfil de Emprendedor | Emprendedores |  Implementada |
-| Productos del Emprendedor | Emprendedores / Productos |  Implementada |
-| Artículos del Blog | Artículos |  Pendiente |
-| Favoritos | Favoritos |  Pendiente |
-| Carrito de Compras | Carrito |  Pendiente |
-| Autenticación | Usuarios / Por definir |  Pendiente |
-| Perfil de Usuario | Usuarios |  Pendiente |
-| Dashboard del Emprendedor | Por definir |  Pendiente |
-| Perfil del Emprendedor | Emprendedores / Usuarios |  Pendiente |
-| Mis Productos | Productos / Emprendedores |  Pendiente |
-| Mis Ventas | Por definir |  Pendiente |
-
----
-
-# Relación entre Funcionalidad y Backend
-
-Una funcionalidad visual no corresponde necesariamente a un módulo o Service independiente.
-
-Por ejemplo:
-
-```text
-Página de Inicio
-│
-├── Carrusel de Ofertas
-├── Productos más Populares
-└── Nuevos Productos
-```
-
-Aunque Frontend las representa como tres componentes distintos, todas pertenecen al mismo dominio:
-
-```text
-Productos
-```
-
-y pueden utilizar:
-
-```text
-ProductosModule
-        |
-        v
-ProductosService
-```
-
-Esto permite organizar el Backend según responsabilidades de negocio y no según la estructura visual del Frontend.
-
----
-
-# Flujo General de una Funcionalidad
+Su objetivo es separar los datos internos de la aplicación de los contratos utilizados por Frontend y Mobile.
 
 Conceptualmente:
 
 ```text
-Necesidad UX/UI
+Modelo interno
       |
       v
-Funcionalidad Backend
+     DTO
       |
       v
-Dominio
-      |
-      v
-Módulo
-      |
-      v
-Controller
-      |
-      v
-Service
-      |
-      v
-Reglas de Negocio
-      |
-      v
-DTO
+Contrato de API
       |
       v
 Frontend / Mobile
@@ -864,14 +21,1152 @@ Frontend / Mobile
 
 ---
 
-# Relación con otras páginas
+# Modelo vs DTO
 
-La definición de funcionalidades deberá mantenerse sincronizada con:
+Un modelo representa información utilizada internamente por el Backend.
 
+Por ejemplo:
+
+```typescript
+export class Producto {
+  id: number;
+  subcategoriaId: number;
+  emprendedorId: number;
+  marca: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  precioOferta: number | null;
+  imagenUrl: string;
+  imagenes: string[];
+  stock: number;
+  puntuacion: number | null;
+  ventasUltimoMes: number;
+  fechaCreacion: Date;
+  colores?: string[];
+  tallas?: string[];
+}
+```
+
+Sin embargo, un endpoint puede necesitar devolver solamente una parte de esa información.
+
+Por ejemplo:
+
+```typescript
+export class ProductoResumenDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+Por lo tanto:
+
+```text
+Producto
+   |
+   +---- ProductoDetalleDto
+   |
+   +---- ProductoResumenDto
+   |
+   +---- ProductoOfertaDto
+   |
+   +---- ProductoMasVendidoDto
+   |
+   +---- ProductoRelacionadoDto
+```
+
+Un mismo modelo puede utilizar distintos DTO según la funcionalidad.
+
+---
+
+# DTOs de Productos
+
+---
+
+## ProductoResumenDto
+
+DTO reutilizable para representar información resumida de un producto.
+
+Actualmente se utiliza, entre otros casos, para:
+
+```http
+GET /emprendedores/:emprendedorId/productos
+```
+
+### Estructura
+
+```typescript
+export class ProductoResumenDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "id": 10,
+  "marca": "EcoRaíz",
+  "nombre": "Bolsa Reutilizable de Algodón",
+  "precio": 5990,
+  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoResumenNuevosDto
+
+Utilizado por:
+
+```http
+GET /productos/nuevos
+```
+
+### Estructura
+
+```typescript
+export class ProductoResumenNuevosDto {
+  id: number;
+  nombre: string;
+  precio: number;
+  precioOferta: number | null;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoMasVendidoDto
+
+Utilizado por:
+
+```http
+GET /productos/mas-vendidos?cantidad={n}
+```
+
+### Estructura
+
+```typescript
+export class ProductoMasVendidoDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  puntuacion: number | null;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoOfertaDto
+
+Utilizado por:
+
+```http
+GET /productos/ofertas
+```
+
+### Estructura
+
+```typescript
+export class ProductoOfertaDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precioOriginal: number;
+  precioDescuento: number;
+  descuentoPorcentaje: number;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoBusquedaDto
+
+Utilizado por:
+
+```http
+GET /productos?buscar={texto}
+```
+
+### Estructura
+
+```typescript
+export class ProductoBusquedaDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoDetalleDto
+
+Utilizado por:
+
+```http
+GET /productos/:productoId
+```
+
+### Estructura
+
+```typescript
+export class ProductoDetalleDto {
+  id: number;
+  nombre: string;
+  precio: number;
+  descripcion: string;
+  imagenes: string[];
+  colores?: string[];
+  tallas?: string[];
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## HuellaVerdeProductoDto
+
+Utilizado por:
+
+```http
+GET /productos/:productoId/huella-verde
+```
+
+### Estructura
+
+```typescript
+export class HuellaVerdeProductoDto {
+  calificacionSustentable: number | null;
+  materiales: string[];
+  elaboracion: string | null;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ValoracionDetalleDto
+
+Utilizado por:
+
+```http
+GET /productos/:productoId/valoraciones
+```
+
+### Estructura
+
+```typescript
+export class ValoracionDetalleDto {
+  id: number;
+  autor: string;
+  comentario: string;
+  puntuacion: number;
+}
+```
+
+El endpoint devuelve:
+
+```typescript
+ValoracionDetalleDto[]
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoRelacionadoDto
+
+Utilizado por:
+
+```http
+GET /productos/:productoId/relacionados?cantidad={n}
+```
+
+### Estructura
+
+```typescript
+export class ProductoRelacionadoDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+# DTOs de Subcategorías
+
+---
+
+## SubCategoriaDto
+
+Utilizado por:
+
+```http
+GET /categorias/:categoriaId/subcategorias
+```
+
+Representa una subcategoría destinada a exposición pública.
+
+### Estado
+
+ Implementado
+
+---
+
+## ProductoSubCategoriaDto
+
+Utilizado para representar productos pertenecientes a una subcategoría.
+
+Relacionado con:
+
+```http
+GET /subcategorias/:subcategoriaId/productos
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## PopularSubCategoriaDto
+
+Utilizado para representar productos populares dentro de una subcategoría.
+
+Relacionado con:
+
+```http
+GET /subcategorias/:subcategoriaId/productos/populares
+```
+
+### Estado
+
+ Implementado
+
+---
+
+# DTOs de Emprendedores
+
+---
+
+## EmprendedorResumenDto
+
+Utilizado por:
+
+```http
+GET /emprendedores
+```
+
+### Estructura
+
+```typescript
+export class EmprendedorResumenDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Implementado
+
+---
+
+## EmprendedorDetalleDto
+
+Utilizado por:
+
+```http
+GET /emprendedores/:emprendedorId
+```
+
+### Estructura
+
+```typescript
+export class EmprendedorDetalleDto {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+  historia: string;
+}
+```
+
+### Estado
+
+ Implementado
+---
+
+## Productos de un Emprendedor
+
+El endpoint:
+
+```http
+GET /emprendedores/:emprendedorId/productos
+```
+
+utiliza:
+
+```typescript
+ProductoResumenDto[]
+```
+
+No se utiliza actualmente:
+
+```text
+ProductoEmprendedorDto
+```
+
+porque la información requerida puede representarse mediante el DTO reutilizable:
+
+```text
+ProductoResumenDto
+```
+
+Conceptualmente:
+
+```text
+Emprendedor
+     |
+     v
+ProductosService
+     |
+     v
+ProductoResumenDto[]
+```
+
+---
+
+# DTOs de Favoritos
+
+---
+
+## ProductoFavoritoDto
+
+DTO previsto para representar un producto guardado como favorito.
+
+Relacionado con:
+
+```http
+GET /favoritos
+```
+
+### Estructura
+
+```typescript
+export class ProductoFavoritoDto {
+  id: number;
+  marca: string;
+  nombre: string;
+  precio: number;
+  imagenUrl: string;
+}
+```
+
+### Estado
+
+ Funcionalidad pendiente de implementación
+
+---
+
+# DTOs de Artículos
+
+---
+
+## ArticuloResumenDto
+
+DTO previsto para representar información resumida de un artículo del Blog.
+
+Relacionado con:
+
+```http
+GET /articulos?cantidad={n}
+```
+
+### Estructura
+
+```typescript
+export class ArticuloResumenDto {
+  id: number;
+  titulo: string;
+  resumen: string;
+  imagenUrl: string;
+  slug: string;
+}
+```
+
+### Estado
+
+ Funcionalidad pendiente de implementación
+
+---
+
+# DTOs de Carrito
+
+La funcionalidad Carrito todavía se encuentra pendiente de implementación.
+
+---
+
+## AgregarProductoCarritoDto
+
+DTO de entrada previsto para agregar un producto al carrito.
+
+### Estructura
+
+```typescript
+export class AgregarProductoCarritoDto {
+  productoId: number;
+  cantidad: number;
+}
+```
+
+### Tipo
+
+```text
+DTO de entrada
+```
+
+### Estado
+
+ Pendiente de implementación
+
+---
+
+## ActualizarCantidadCarritoDto
+
+DTO de entrada previsto para modificar la cantidad de un producto existente en el carrito.
+
+### Estructura
+
+```typescript
+export class ActualizarCantidadCarritoDto {
+  cantidad: number;
+}
+```
+
+### Tipo
+
+```text
+DTO de entrada
+```
+
+### Estado
+
+ Pendiente de implementación
+
+---
+
+## CarritoItemDto
+
+Representará un producto dentro del carrito.
+
+### Estructura
+
+```typescript
+export class CarritoItemDto {
+  productoId: number;
+  nombre: string;
+  precioUnitario: number;
+  cantidad: number;
+  subtotal: number;
+}
+```
+
+### Tipo
+
+```text
+DTO de salida
+```
+
+### Estado
+
+ Pendiente de implementación
+
+---
+
+## CarritoResumenDto
+
+Representará el estado general del carrito.
+
+### Estructura
+
+```typescript
+export class CarritoResumenDto {
+  items: CarritoItemDto[];
+  cantidadTotalProductos: number;
+  total: number;
+}
+```
+
+### Tipo
+
+```text
+DTO de salida
+```
+
+### Estado
+
+ Pendiente de implementación
+
+---
+
+# DTOs de Autenticación
+
+La autenticación corresponde actualmente a una funcionalidad identificada pero pendiente de implementación.
+
+---
+
+## LoginDto
+
+DTO de entrada propuesto para recibir las credenciales de inicio de sesión.
+
+Relacionado con:
+
+```http
+POST /auth/login
+```
+
+### Tipo
+
+```text
+DTO de entrada
+```
+
+### Estado
+
+ Contrato preliminar
+
+### Estructura conceptual
+
+```typescript
+export class LoginDto {
+  email: string;
+  password: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "email": "usuario@ejemplo.cl",
+  "password": "contraseña"
+}
+```
+
+Cuando sea implementado podrá utilizar validadores como:
+
+```typescript
+@IsEmail()
+email: string;
+
+@IsString()
+password: string;
+```
+
+junto con:
+
+```text
+ValidationPipe
+```
+
+---
+
+## DTO de respuesta de autenticación
+
+La estructura de salida de:
+
+```http
+POST /auth/login
+```
+
+todavía permanece pendiente de definición.
+
+Dependerá del mecanismo definitivo de autenticación.
+
+Por lo tanto, actualmente no se define formalmente:
+
+```text
+AuthResponseDto
+```
+
+---
+
+## Corrección de AutentificarUsuarioDto
+
+No se utilizará:
+
+```text
+AutentificarUsuarioDto[]
+```
+
+como contrato del login.
+
+Una operación:
+
+```http
+POST /auth/login
+```
+
+recibe un único conjunto de credenciales y devuelve un único resultado de autenticación.
+
+Conceptualmente:
+
+```text
+LoginDto
+   |
+   | ENTRA
+   v
+POST /auth/login
+   |
+   v
+Resultado de autenticación
+```
+
+---
+
+# DTOs de Usuarios
+
+---
+
+## UsuarioNuevoDto
+
+DTO de entrada previsto para registrar una nueva cuenta.
+
+Relacionado con:
+
+```http
+POST /usuarios
+```
+
+### Tipo
+
+```text
+DTO de entrada
+```
+
+### Estado
+
+ Contrato preliminar
+
+### Estructura conceptual
+
+```typescript
+export class UsuarioNuevoDto {
+  rut: string;
+  nombre: string;
+  email: string;
+  password: string;
+}
+```
+
+### Ejemplo
+
+```json
+{
+  "rut": "12345678-9",
+  "nombre": "María González",
+  "email": "maria@ejemplo.cl",
+  "password": "contraseña"
+}
+```
+
+---
+
+## UsuarioDto
+
+DTO de salida previsto para representar la información segura de una cuenta.
+
+Relacionado con:
+
+```http
+POST /usuarios
+```
+
+### Tipo
+
+```text
+DTO de salida
+```
+
+### Estado
+
+ Contrato preliminar
+
+### Estructura conceptual
+
+```typescript
+export class UsuarioDto {
+  id: number;
+  rut: string;
+  nombre: string;
+  email: string;
+}
+```
+
+La contraseña no deberá formar parte de este DTO.
+
+---
+
+# UsuarioNuevoDto vs UsuarioDto
+
+Conceptualmente:
+
+```text
+UsuarioNuevoDto
+      |
+      | ENTRA
+      v
+POST /usuarios
+      |
+      v
+Crear Usuario
+      |
+      | SALE
+      v
+UsuarioDto
+```
+
+Por ejemplo:
+
+```text
+UsuarioNuevoDto
+├── rut
+├── nombre
+├── email
+└── password
+```
+
+mientras que:
+
+```text
+UsuarioDto
+├── id
+├── rut
+├── nombre
+└── email
+```
+
+---
+
+# DTO de Entrada vs DTO de Salida
+
+Los DTO pueden cumplir distintos propósitos.
+
+## DTO de entrada
+
+Representan información enviada desde el cliente hacia el Backend.
+
+Ejemplos:
+
+```text
+LoginDto
+UsuarioNuevoDto
+AgregarProductoCarritoDto
+ActualizarCantidadCarritoDto
+```
+
+Conceptualmente:
+
+```text
+Frontend
+   |
+   v
+DTO de entrada
+   |
+   v
+Controller
+```
+
+---
+
+## DTO de salida
+
+Representan información que el Backend entrega al cliente.
+
+Ejemplos:
+
+```text
+ProductoDetalleDto
+ProductoResumenDto
+ProductoOfertaDto
+EmprendedorDetalleDto
+HuellaVerdeProductoDto
+UsuarioDto
+```
+
+Conceptualmente:
+
+```text
+Service
+   |
+   v
+DTO de salida
+   |
+   v
+Frontend
+```
+
+---
+
+# DTOs y Swagger
+
+Los DTO implementados utilizan decoradores de:
+
+```text
+@nestjs/swagger
+```
+
+como:
+
+```typescript
+@ApiProperty()
+```
+
+o:
+
+```typescript
+@ApiPropertyOptional()
+```
+
+Estos decoradores permiten documentar los campos en Swagger/OpenAPI.
+
+Por ejemplo:
+
+```typescript
+export class ProductoResumenDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  marca: string;
+}
+```
+
+---
+
+# Swagger vs Validación
+
+Es importante mantener separadas ambas responsabilidades.
+
+```text
+@ApiProperty()
+       |
+       v
+Documentación
+```
+
+Mientras que:
+
+```text
+@IsString()
+@IsNumber()
+@IsEmail()
+@Min()
+       |
+       v
+Validación
+```
+
+Por lo tanto:
+
+```text
+Swagger
+       |
+       v
+Describe el contrato
+```
+
+mientras que:
+
+```text
+class-validator
++
+ValidationPipe
+       |
+       v
+Validan datos durante la ejecución
+```
+
+---
+
+# Resumen de DTOs Implementados
+
+| Dominio | DTO | Estado |
+| --- | --- | --- |
+| Productos | `ProductoResumenDto` |  Implementado |
+| Productos | `ProductoResumenNuevosDto` | Implementado |
+| Productos | `ProductoMasVendidoDto` |  Implementado |
+| Productos | `ProductoOfertaDto` |  Implementado |
+| Productos | `ProductoBusquedaDto` |  Implementado |
+| Productos | `ProductoDetalleDto` |  Implementado |
+| Productos | `HuellaVerdeProductoDto` |  Implementado |
+| Productos | `ValoracionDetalleDto` |  Implementado |
+| Productos | `ProductoRelacionadoDto` |  Implementado |
+| Subcategorías | `SubCategoriaDto` |  Implementado |
+| Subcategorías | `ProductoSubCategoriaDto` |  Implementado |
+| Subcategorías | `PopularSubCategoriaDto` |  Implementado |
+| Emprendedores | `EmprendedorResumenDto` |  Implementado |
+| Emprendedores | `EmprendedorDetalleDto` |  Implementado |
+
+---
+
+# DTOs asociados a funcionalidades pendientes
+
+| Dominio | DTO | Estado |
+| --- | --- | --- |
+| Favoritos | `ProductoFavoritoDto` |  Pendiente |
+| Artículos | `ArticuloResumenDto` |  Pendiente |
+| Carrito | `AgregarProductoCarritoDto` |  Pendiente |
+| Carrito | `ActualizarCantidadCarritoDto` |  Pendiente |
+| Carrito | `CarritoItemDto` |  Pendiente |
+| Carrito | `CarritoResumenDto` |  Pendiente |
+| Autenticación | `LoginDto` |  Contrato preliminar |
+| Autenticación | DTO de respuesta |  Pendiente de definición |
+| Usuarios | `UsuarioNuevoDto` |  Contrato preliminar |
+| Usuarios | `UsuarioDto` |  Contrato preliminar |
+
+---
+
+# Decisión sobre ProductoEmprendedorDto
+
+Anteriormente se evaluó crear:
+
+```text
+ProductoEmprendedorDto
+```
+
+Sin embargo, actualmente no se utiliza.
+
+El endpoint:
+
+```http
+GET /emprendedores/:emprendedorId/productos
+```
+
+puede reutilizar:
+
+```text
+ProductoResumenDto[]
+```
+
+porque el contrato requerido coincide con una representación resumida de Producto.
+
+Conceptualmente:
+
+```text
+Producto
+    |
+    v
+ProductoResumenDto
+    |
+    +--> listado reutilizable
+    |
+    +--> productos del emprendedor
+```
+
+Esto permite reducir DTOs innecesariamente duplicados.
+
+---
+
+# Principio General
+
+La decisión utilizada en BuenOrigen puede resumirse como:
+
+```text
+Modelo
+  |
+  | contiene los datos internos
+  v
+
+DTO
+  |
+  | selecciona la información necesaria
+  v
+
+Contrato de API
+  |
+  v
+Frontend / Mobile
+```
+
+Por ejemplo:
+
+```text
+Producto
+   |
+   +---- ProductoDetalleDto
+   |
+   +---- ProductoResumenDto
+   |
+   +---- ProductoOfertaDto
+```
+
+
+
+
+Páginas relacionadas:
+
+- [[Endpoints]]
+- [[OpenAPI y Swagger]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
-- [[Endpoints]]
-- [[DTOs]]
-- [[OpenAPI y Swagger]]
-
-El estado detallado de implementación de cada endpoint se encuentra disponible en [[Endpoints]].
+- [[Detalle de Producto]]
+- [[Nuestros Emprendedores]]
+- [[Perfil de Emprendedor]]
+- [[Productos del Emprendedor]]
+- [[Favoritos]]
+- [[Autenticación]]
+- [[Registro de Usuario]]
+- [[Carrito de Compras]]
