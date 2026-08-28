@@ -893,6 +893,147 @@ Si la dirección no existe o no está asociada al usuario autenticado:
 
 ---
 
+## `GET /compras`
+
+Obtiene las compras asociadas al usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Mis Compras]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+La identificación del usuario se obtiene mediante las credenciales de autenticación incluidas en la solicitud.
+
+### Ejemplo
+
+```http
+GET /compras
+Authorization: Bearer <token>
+```
+
+### DTO de salida
+
+[ComprasDto[]](DTOs#comprasdto)
+
+### Respuesta esperada
+
+```text
+200 Ok
+```
+
+Devuelve un arreglo con las compras asociadas al usuario autenticado.
+
+Si el usuario no posee compras registradas, el Backend deberá devolver:
+
+```text
+[]
+```
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+---
+
+## `GET /devoluciones`
+
+Obtiene las devoluciones asociadas al usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Devoluciones]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+La identificación del usuario se obtiene mediante las credenciales de autenticación incluidas en la solicitud.
+
+### Ejemplo
+
+```http
+GET /devoluciones
+Authorization: Bearer <token>
+```
+
+### DTO de salida
+
+[DevolucionDto[]](DTOs#devoluciondto)
+
+### Respuesta esperada
+
+```text
+200 Ok
+```
+
+Devuelve un arreglo con las devoluciones asociadas al usuario autenticado.
+
+Si el usuario no posee devoluciones registradas, el Backend deberá devolver:
+
+```text
+[]
+```
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+---
+
+## `GET /puntos`
+
+Obtiene los puntos asociados al usuario autenticado en EcoTienda.
+
+### Funcionalidad asociada
+
+[[Puntos Verdes]]
+
+### Datos de entrada
+
+No requiere body de entrada.
+
+La identificación del usuario se obtiene mediante las credenciales de autenticación incluidas en la solicitud.
+
+### Ejemplo
+
+```http
+GET /puntos
+Authorization: Bearer <token>
+```
+
+### DTO de salida
+
+[PuntoDto[]](DTOs#puntodto)
+
+### Respuesta esperada
+
+```text
+200 Ok
+```
+
+Devuelve un arreglo con los puntos asociados al usuario autenticado.
+
+Si el usuario no posee puntos registrados, el Backend deberá devolver:
+
+```text
+[]
+```
+
+Si el usuario no se encuentra autenticado:
+
+```text
+401 Unauthorized
+```
+
+---
+
 
 
 
