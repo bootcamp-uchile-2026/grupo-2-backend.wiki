@@ -880,7 +880,9 @@ Authorization: Bearer <token>
 
 Si el usuario no se encuentra autenticado:
 
+```text
 401 Unauthorized
+```
 
 Si la dirección no existe o no está asociada al usuario autenticado:
 
