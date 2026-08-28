@@ -56,7 +56,7 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ``` mermaid
 flowchart TD
-    A[Mi Cuenta] --> B[Crear cuenta]
+    A[Cuenta de Usuario] --> B[Crear cuenta]
     B --> C[POST /usuarios]
     C --> D{¿Información válida?}
 
