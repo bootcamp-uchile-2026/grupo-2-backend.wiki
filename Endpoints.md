@@ -609,11 +609,11 @@ Requiere un body con las credenciales del usuario.
 ```http
 POST /auth/login
 Content-Type: application/json
-```
 {
   "email": "usuario@ejemplo.cl",
   "password": "contraseña123"
 }
+```
 
 ### DTO de entrada
 
@@ -636,6 +636,7 @@ Si las credenciales son incorrectas, el Backend podrá devolver:
 ```text
 401 Unauthorized
 ```
+
 ---
 
 
