@@ -6,14 +6,14 @@ Cada endpoint representa una interfaz de comunicación entre el Backend y las ap
 
 La descripción funcional y las reglas de negocio se encuentran documentadas en las páginas correspondientes de la Wiki.
 
-Los contratos de datos utilizados por estas operaciones se encuentran centralizados en [[DTOs]].
+Los contratos de datos utilizados por estas operaciones se encuentran centralizados en [[DTOs]]. Para las funcionalidades pendientes, los DTO son nombres de referencia propuestos y no necesariamente clases existentes en el código.
 
 ---
 
 ## Catálogo de Endpoints
 
 
-- **Implementado:** el endpoint se encuentra actualmente disponible en el código Backend(en la rama develop).
+- **Implementado:** el endpoint se encuentra actualmente disponible en el código Backend (en la rama `develop`).
 - **Pendiente:** el endpoint se encuentra definido en la Wiki, pero todavía no ha sido implementado en el código.
 
 | Método   | Endpoint                                          | Funcionalidad                                  | Estado          | Archivo de código |
@@ -32,18 +32,27 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 | `GET`    | `/emprendedores`                                  | [[Nuestros Emprendedores]]                     |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
 | `GET`    | `/emprendedores/:emprendedorId`                   | [[Perfil de Emprendedor]]                      |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
 | `GET`    | `/emprendedores/:emprendedorId/productos`         | [[Productos del Emprendedor]]                  |  Implementado | [emprendedores.controller.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/emprendedores/emprendedores.controller.ts) |
+| `POST` | `/auth/login` | [[Autenticación]] | Pendiente | — |
+| `POST` | `/usuario` | [[Registro de Usuario]] | Pendiente | — |
+| `GET` | `/usuario/me` | [[Perfil de Usuario]] | Pendiente | — |
+| `GET` | `/usuarios/me/direcciones` | [[Direcciones]] | Pendiente | — |
+| `POST` | `/usuarios/me/direcciones` | [[Direcciones]] | Pendiente | — |
+| `DELETE` | `/usuarios/me/direcciones/:direccionId` | [[Direcciones]] | Pendiente | — |
+| `GET` | `/compras` | [[Mis Compras]] | Pendiente | — |
+| `GET` | `/devoluciones` | [[Devoluciones]] | Pendiente | — |
+| `GET` | `/puntos` | [[Puntos Verdes]] | Pendiente | — |
 | `GET`    | `/articulos`                                      | [[Artículos de nuestro Blog]]                  | Pendiente    | — |
 | `GET`    | `/favoritos`                                      | [[Favoritos]]                                  | Pendiente    | — |
 | `POST`   | `/favoritos/:productoId`                         | [[Favoritos]]                                  | Pendiente    | — |
 | `DELETE` | `/favoritos/:productoId`                         | [[Favoritos]]                                  | Pendiente    | — |
 | `GET`    | `/carrito`                                        | [[Carrito de Compras]]                         | Pendiente    | — |
-| `POST`   | `/carrito/items`                                  | [[Carrito de Compras]]                         | endiente    | — |
+| `POST`   | `/carrito/items`                                  | [[Carrito de Compras]]                         | Pendiente    | — |
 | `PATCH`  | `/carrito/items/:productoId`                     | [[Carrito de Compras]]                         | Pendiente    | — |
-| `DELETE` | `/carrito/items/:productoId`                     | [[Carrito de Compras]]                         |Pendiente    | — |
+| `DELETE` | `/carrito/items/:productoId`                     | [[Carrito de Compras]]                         | Pendiente    | — |
 
 ---
 
-Implementado se refiere a si está en la rama develop
+**Nota de alcance:** «Implementado» indica que el endpoint existe en la rama `develop`; no implica que Frontend o Mobile ya lo consuman. Los contratos de endpoints pendientes son propuestas sujetas a definición e implementación. Las validaciones de `cantidad` desarrolladas en el PR #23 están pendientes de integración a `develop` al momento de esta revisión.
 
 ---
 
@@ -51,7 +60,7 @@ Implementado se refiere a si está en la rama develop
 
 ## `GET /productos/ofertas`
 
-Obtiene los productos que poseen una oferta vigente.
+Obtiene los productos que poseen un precio de oferta.
 
 ### Funcionalidad asociada
 
@@ -102,7 +111,7 @@ GET /productos/mas-vendidos?cantidad=5
 ```text
 200 OK
 ```
-Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
+En la implementación del PR #23 (pendiente de integración en `develop`), si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
 `400 Bad Request`
 ---
@@ -161,7 +170,7 @@ GET /productos?buscar=bolsa
 200 OK
 ```
 
-Si no existen productos que coincidan con la búsqueda, el Backend podrá devolver:
+Si no existen productos que coincidan con la búsqueda, el Backend devuelve:
 
 ```json
 []
@@ -392,7 +401,7 @@ El producto se identifica mediante `productoId` y la cantidad máxima de resulta
 ```text
 200 OK
 ```
-Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
+En la implementación del PR #23 (pendiente de integración en `develop`), si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
 `400 Bad Request`
 
@@ -437,9 +446,9 @@ Los productos relacionados deberán:
 
 
 
-# Sub Categorías
+# Subcategorías
 
-## `GET /categorias/{categoriaId}/subcategorias`
+## `GET /categorias/:categoriaId/subcategorias`
 
 Obtiene las subcategorías asociadas a una categoría específica del catálogo, utilizadas para la navegación y filtrado de productos.
 
@@ -471,7 +480,7 @@ GET /categorias/3/subcategorias
 
 ---
 
-## `GET /subcategorias/{subcategoriaId}/productos`
+## `GET /subcategorias/:subcategoriaId/productos`
 
 Obtiene los productos asociados a una subcategoría específica del catálogo, permitiendo mostrar los productos correspondientes a la subcategoría actualmente visualizada.
 
@@ -523,7 +532,7 @@ con una lista vacía:
 
 ---
 
-## `GET /subcategorias/{subcategoriaId}/productos/populares`
+## `GET /subcategorias/:subcategoriaId/productos/populares`
 
 Obtiene los productos populares asociados a una subcategoría específica del catálogo, permitiendo mostrar los productos más vendidos correspondientes a la subcategoría actualmente visualizada.
 
@@ -586,7 +595,9 @@ con una lista vacía:
 
 
 
-# Usuario
+# Usuarios — contratos propuestos
+
+> **Estado: Pendiente.** Los endpoints de esta sección son contratos preliminares identificados a partir de requerimientos funcionales. No están implementados en `develop`; sus rutas, DTO y códigos HTTP deberán validarse durante su desarrollo.
 
 
 ## `POST /auth/login`
@@ -647,7 +658,7 @@ Si las credenciales son incorrectas, el Backend podrá devolver:
 
 ## `POST /usuario`
 
-Registra un nuevo usuario en EcoTienda a partir de la información proporcionada por el usuario.
+Registra un nuevo usuario en BuenOrigen a partir de la información proporcionada por el usuario.
 
 ### Funcionalidad asociada
 
@@ -694,7 +705,7 @@ Content-Type: application/json
 Si la información proporcionada no es válida:
 
 ```text
-`400 Bad Request`
+400 Bad Request
 ```
 
 ---
@@ -702,7 +713,7 @@ Si la información proporcionada no es válida:
 
 ## `GET /usuario/me`
 
-Consulta la información del perfil del usuario autenticado en EcoTienda.
+Consulta la información del perfil del usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -728,7 +739,7 @@ Authorization: Bearer <token>
 ### Respuesta esperada
 
 ```text
-200 Ok
+200 OK
 ```
 
 Devuelve la información correspondiente al perfil del usuario autenticado.
@@ -744,7 +755,7 @@ Si el usuario no se encuentra autenticado:
 
 ## `GET /usuarios/me/direcciones`
 
-Obtiene las direcciones asociadas al usuario autenticado en EcoTienda.
+Obtiene las direcciones asociadas al usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -770,7 +781,7 @@ Authorization: Bearer <token>
 ### Respuesta esperada
 
 ```text
-200 Ok
+200 OK
 ```
 
 Devuelve un arreglo con las direcciones asociadas al usuario autenticado.
@@ -792,7 +803,7 @@ Si el usuario no se encuentra autenticado:
 
 ## `POST /usuarios/me/direcciones`
 
-Agrega una nueva dirección a la cuenta del usuario autenticado en EcoTienda.
+Agrega una nueva dirección a la cuenta del usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -844,15 +855,15 @@ Si el usuario no se encuentra autenticado:
 Si la información proporcionada no es válida:
 
 ```text
-`400 Bad Request`
+400 Bad Request
 ```
 
 ---
 
 
-## `DELETE /usuarios/me/direcciones/{direccionId}`
+## `DELETE /usuarios/me/direcciones/:direccionId`
 
-Elimina una dirección asociada al usuario autenticado en EcoTienda.
+Elimina una dirección asociada al usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -900,7 +911,7 @@ Si la dirección no existe o no está asociada al usuario autenticado:
 
 ## `GET /compras`
 
-Obtiene las compras asociadas al usuario autenticado en EcoTienda.
+Obtiene las compras asociadas al usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -926,7 +937,7 @@ Authorization: Bearer <token>
 ### Respuesta esperada
 
 ```text
-200 Ok
+200 OK
 ```
 
 Devuelve un arreglo con las compras asociadas al usuario autenticado.
@@ -947,7 +958,7 @@ Si el usuario no se encuentra autenticado:
 
 ## `GET /devoluciones`
 
-Obtiene las devoluciones asociadas al usuario autenticado en EcoTienda.
+Obtiene las devoluciones asociadas al usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -973,7 +984,7 @@ Authorization: Bearer <token>
 ### Respuesta esperada
 
 ```text
-200 Ok
+200 OK
 ```
 
 Devuelve un arreglo con las devoluciones asociadas al usuario autenticado.
@@ -994,7 +1005,7 @@ Si el usuario no se encuentra autenticado:
 
 ## `GET /puntos`
 
-Obtiene los puntos asociados al usuario autenticado en EcoTienda.
+Obtiene los puntos asociados al usuario autenticado en BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -1020,7 +1031,7 @@ Authorization: Bearer <token>
 ### Respuesta esperada
 
 ```text
-200 Ok
+200 OK
 ```
 
 Devuelve un arreglo con los puntos asociados al usuario autenticado.
@@ -1047,7 +1058,7 @@ Si el usuario no se encuentra autenticado:
 
 ## `GET /emprendedores`
 
-Obtiene los emprendedores registrados en EcoTienda.
+Obtiene los emprendedores registrados en BuenOrigen.
 
 El endpoint puede utilizarse para obtener el directorio de emprendedores o una cantidad limitada de resultados para secciones específicas de la plataforma, como la página de inicio.
 
@@ -1092,7 +1103,7 @@ Opcionalmente puede recibir el query parameter `cantidad`.
 ```text
 200 OK
 ```
-Si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
+En la implementación del PR #23 (pendiente de integración en `develop`), si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
 
 `400 Bad Request`
 
@@ -1166,7 +1177,7 @@ No deberán exponerse credenciales, información de autenticación, datos admini
 
 ---
 
-[ProductoResumenDto\[\]](DTOs#productoresumendto)
+## `GET /emprendedores/:emprendedorId/productos`
 
 Obtiene los productos asociados a un emprendedor específico.
 
@@ -1268,11 +1279,13 @@ emprendedorId
 
 ---
 
-# Artículos
+# Artículos — contrato propuesto
+
+> **Estado: Pendiente.** El siguiente endpoint es una propuesta y aún no está implementado en `develop`.
 
 ## `GET /articulos`
 
-Obtiene una selección de artículos publicados en el blog de EcoTienda.
+Obtiene una selección de artículos publicados en el blog de BuenOrigen.
 
 ### Query Parameter
 
@@ -1302,7 +1315,9 @@ GET /articulos?cantidad=3
 
 ---
 
-# Favoritos
+# Favoritos — contratos propuestos
+
+> **Estado: Pendiente.** Los siguientes endpoints son propuestas y aún no están implementados en `develop`.
 
 ## `GET /favoritos`
 
@@ -1378,7 +1393,9 @@ Elimina un producto de la lista de favoritos.
 
 ---
 
-# Carrito
+# Carrito — contratos propuestos
+
+> **Estado: Pendiente.** Los siguientes endpoints son propuestas y aún no están implementados en `develop`.
 
 ## `GET /carrito`
 
@@ -1658,7 +1675,7 @@ EmprendedoresService
 obtenerProductosPorEmprendedor()
         |
         v
-ProductoEmprendedorDto[]
+ProductoResumenDto[]
 ```
 
 En operaciones que reciben información desde Frontend o Mobile, el flujo incorpora además un DTO de entrada:
