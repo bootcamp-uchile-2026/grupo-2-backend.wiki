@@ -1,6 +1,6 @@
 # Endpoints
 
-Esta página centraliza los endpoints identificados para la API Backend de EcoTienda.
+Esta página centraliza los endpoints identificados para la API Backend de BuenOrigen.
 
 Cada endpoint representa una interfaz de comunicación entre el Backend y las aplicaciones Frontend y Mobile.
 
@@ -75,7 +75,7 @@ No requiere body de entrada.
 
 ## `GET /productos/mas-vendidos`
 
-Obtiene una cantidad determinada de los productos más vendidos de EcoTienda.
+Obtiene una cantidad determinada de los productos más vendidos de BuenOrigen.
 
 ### Query Parameter
 
@@ -107,7 +107,7 @@ GET /productos/mas-vendidos?cantidad=5
 
 ## `GET /productos/nuevos`
 
-Obtiene los productos recientemente incorporados al catálogo de EcoTienda.
+Obtiene los productos recientemente incorporados al catálogo de BuenOrigen.
 
 ### Funcionalidad asociada
 
@@ -586,7 +586,7 @@ con una lista vacía:
 
 ## `POST /auth/login`
 
-Permite autenticar a un usuario registrado en EcoTienda (Buen origen) mediante sus credenciales de acceso.
+Permite autenticar a un usuario registrado en BuenOrigen mediante sus credenciales de acceso.
 
 El endpoint valida las credenciales proporcionadas y, si son correctas, permite obtener la información necesaria para mantener la sesión autenticada del usuario.
 
