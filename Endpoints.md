@@ -365,7 +365,7 @@ En la implementación actual se consideran relacionados aquellos productos que p
 
 | Parámetro  | Tipo   | Requerido | Descripción                                                    |
 | ---------- | ------ | --------- | -------------------------------------------------------------- |
-| `cantidad` | number | Sí        | Cantidad máxima de productos relacionados que se desea obtener |
+| `cantidad` | number | Sí        | Cantidad máxima de productos relacionados que se desea obtener. Debe ser un número entero positivo. |
 
 ### Ejemplo
 
@@ -392,6 +392,9 @@ El producto se identifica mediante `productoId` y la cantidad máxima de resulta
 ```text
 200 OK
 ```
+Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
+
+**400 Bad Request**
 
 Ejemplo:
 
@@ -1052,7 +1055,7 @@ El endpoint puede utilizarse para obtener el directorio de emprendedores o una c
 
 | Parámetro  | Tipo   | Requerido | Descripción                                           |
 | ---------- | ------ | --------- | ----------------------------------------------------- |
-| `cantidad` | number | No        | Cantidad máxima de emprendedores que se desea obtener |
+| `cantidad` | number | No        | Cantidad máxima de emprendedores que se desea obtener. Debe ser un número entero positivo. |
 
 Si el parámetro `cantidad` no es enviado, el Backend podrá devolver todos los emprendedores disponibles.
 
@@ -1089,6 +1092,9 @@ Opcionalmente puede recibir el query parameter `cantidad`.
 ```text
 200 OK
 ```
+Si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
+
+**400 Bad Request**
 
 Si no existen emprendedores disponibles, el Backend podrá devolver:
 
