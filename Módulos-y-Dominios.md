@@ -14,7 +14,7 @@ Actualmente existen dominios que ya cuentan con módulos implementados y otros q
 | --- | --- | --- | --- |
 | Productos | `ProductosModule` | Gestionar las funcionalidades asociadas al catálogo de productos |  Implementado |
 | Subcategorías | `SubcategoriasModule` | Gestionar subcategorías y consultas de productos asociadas a ellas |  Implementado |
-| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores y sus productos |  Implemetado |
+| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores y sus productos |  Implementado |
 | Favoritos | `FavoritosModule` | Gestionar los productos guardados como favoritos |  Pendiente |
 | Usuarios | `UsuariosModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas |  Pendiente |
 | Carrito | `CarritoModule` | Gestionar los productos y cantidades incorporados al carrito |  Pendiente |
