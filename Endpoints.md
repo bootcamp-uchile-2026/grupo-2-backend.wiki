@@ -52,7 +52,7 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 
 ---
 
-**Nota de alcance:** «Implementado» indica que el endpoint existe en la rama `develop`; no implica que Frontend o Mobile ya lo consuman. Los contratos de endpoints pendientes son propuestas sujetas a definición e implementación. Las validaciones de `cantidad` incorporadas mediante el PR #23 ya están integradas en `develop`.
+**Nota de alcance:** «Implementado» indica que el endpoint existe en la rama `develop`; no implica que Frontend o Mobile ya lo consuman. 
 
 ---
 
