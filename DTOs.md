@@ -2,6 +2,8 @@
 
 Los **DTO (Data Transfer Object)** definen la estructura de los datos que entran o salen de la API de **BuenOrigen**.
 
+**Alcance:** las estructuras marcadas como implementadas corresponden a contratos documentados para el backend actual. Los DTO de funcionalidades pendientes son **propuestas de contrato**, no clases necesariamente existentes ni endpoints disponibles. Los nombres y campos propuestos deberán confirmarse al implementar cada módulo.
+
 Su objetivo es separar los datos internos de la aplicación de los contratos utilizados por Frontend y Mobile.
 
 Conceptualmente:
@@ -287,6 +289,8 @@ export class HuellaVerdeProductoDto {
 
 ## ValoracionDetalleDto
 
+**Archivo de referencia:** `src/model/dtos/ValoracionDetalleProducto.dto.ts`. El nombre exportado de la clase es `ValoracionDetalleDto`.
+
 Utilizado por:
 
 ```http
@@ -348,6 +352,8 @@ export class ProductoRelacionadoDto {
 
 ## SubCategoriaDto
 
+**Archivo de referencia:** `src/model/dtos/subcategoria.dto.ts`.
+
 Utilizado por:
 
 ```http
@@ -363,6 +369,8 @@ Representa una subcategoría destinada a exposición pública.
 ---
 
 ## ProductoSubCategoriaDto
+
+**Archivo de referencia:** `src/model/dtos/producto-subcategoria.dto.ts`.
 
 Utilizado para representar productos pertenecientes a una subcategoría.
 
@@ -380,6 +388,8 @@ GET /subcategorias/:subcategoriaId/productos
 
 ## PopularSubCategoriaDto
 
+**Archivo de referencia:** `src/model/dtos/popular-subcategoria.dto.ts`.
+
 Utilizado para representar productos populares dentro de una subcategoría.
 
 Relacionado con:
@@ -391,12 +401,6 @@ GET /subcategorias/:subcategoriaId/productos/populares
 ### Estado
 
  Implementado
-
----
-
-# DTOs de Usuario
-
-(FALTA RELLENAR)
 
 ---
 
@@ -500,7 +504,7 @@ ProductoResumenDto[]
 
 ## ProductoFavoritoDto
 
-DTO previsto para representar un producto guardado como favorito.
+DTO documentado para representar un producto guardado como favorito. El archivo `src/model/dtos/ProductoFavorito.dto.ts` existe en el repositorio, **aunque los endpoints de Favoritos permanecen pendientes de implementación**.
 
 Relacionado con:
 
@@ -522,7 +526,7 @@ export class ProductoFavoritoDto {
 
 ### Estado
 
- Funcionalidad pendiente de implementación
+ Archivo DTO existente; funcionalidad de Favoritos pendiente de implementación
 
 ---
 
@@ -669,7 +673,7 @@ DTO de salida
 
 # DTOs de Autenticación
 
-La autenticación corresponde actualmente a una funcionalidad identificada pero pendiente de implementación.
+La autenticación corresponde actualmente a una funcionalidad identificada pero pendiente de implementación. Las clases mostradas a continuación son propuestas, no archivos confirmados en el backend.
 
 ---
 
@@ -788,12 +792,12 @@ Resultado de autenticación
 
 ## UsuarioNuevoDto
 
-DTO de entrada previsto para registrar una nueva cuenta.
+DTO de entrada **propuesto** para registrar una nueva cuenta; su nombre y estructura aún no son un contrato implementado.
 
 Relacionado con:
 
 ```http
-POST /usuarios
+POST /usuario
 ```
 
 ### Tipo
@@ -832,12 +836,12 @@ export class UsuarioNuevoDto {
 
 ## UsuarioDto
 
-DTO de salida previsto para representar la información segura de una cuenta.
+DTO de salida **propuesto** para representar la información segura de una cuenta.
 
 Relacionado con:
 
 ```http
-POST /usuarios
+POST /usuario
 ```
 
 ### Tipo
@@ -906,6 +910,54 @@ UsuarioDto
 
 ---
 
+# Contratos de Usuario pendientes de definición
+
+La página [[Endpoints]] también identifica futuras operaciones de registro, perfil, direcciones, compras, devoluciones y puntos. **No hay una estructura definitiva verificada en el código para sus DTO**. Se mantienen las siguientes referencias únicamente para que la documentación funcional pueda navegarse y para dejar explícito qué falta por definir.
+
+## UsuarioLoginDto
+
+Referencia documental propuesta para la entrada de `POST /auth/login`. El contrato preliminar explicado en esta página se denomina `LoginDto`; **no debe interpretarse `UsuarioLoginDto` como una clase implementada**.
+
+## UsuarioLoginResponseDto
+
+Referencia documental para la respuesta de `POST /auth/login`. **Estructura pendiente de definición**. No se ha decidido el mecanismo de autenticación ni sus campos de salida.
+
+## RegistroUsuarioDto
+
+Referencia documental para la entrada de `POST /usuario`. Corresponde a la necesidad conceptual descrita en `UsuarioNuevoDto`; **el nombre definitivo y los campos no están confirmados**.
+
+## RegistroUsuarioResponseDto
+
+Referencia documental para la respuesta de `POST /usuario`. Podría reutilizar un contrato seguro como el `UsuarioDto` propuesto, pero **esto todavía debe decidirse**.
+
+## UsuarioPerfilDto
+
+Referencia documental del futuro `GET /usuario/me`. **Estructura pendiente de definición**.
+
+## DireccionDto
+
+Referencia documental de las direcciones devueltas por `GET /usuarios/me/direcciones` y las operaciones asociadas. **Estructura pendiente de definición**.
+
+## DireccionNuevaDto
+
+Referencia documental de la entrada para `POST /usuarios/me/direcciones`. **Estructura y reglas de validación pendientes de definición**.
+
+## ComprasDto
+
+Referencia documental de la salida de `GET /compras`. **Estructura pendiente de definición**.
+
+## DevolucionDto
+
+Referencia documental de la salida de `GET /devoluciones`. **Estructura pendiente de definición**.
+
+## PuntoDto
+
+Referencia documental de la salida de `GET /puntos`. **Estructura pendiente de definición**.
+
+> **Consistencia documental pendiente:** la página [[Endpoints]] utiliza algunas denominaciones de DTO distintas a las propuestas aquí (por ejemplo, `RegistroUsuarioDto` frente a `UsuarioNuevoDto`). Antes de implementar Usuarios y Autenticación se debe escoger una sola denominación y actualizar ambos documentos. Además, debe estandarizarse la ruta de registro (`/usuario` o `/usuarios`).
+
+---
+
 # DTO de Entrada vs DTO de Salida
 
 Los DTO pueden cumplir distintos propósitos.
@@ -968,7 +1020,7 @@ Frontend
 
 # DTOs y Swagger
 
-Los DTO implementados utilizan decoradores de:
+Los DTO implementados pueden utilizar decoradores de:
 
 ```text
 @nestjs/swagger
@@ -1072,14 +1124,14 @@ Validan datos durante la ejecución
 
 | Dominio | DTO | Estado |
 | --- | --- | --- |
-| Favoritos | `ProductoFavoritoDto` |  Pendiente |
+| Favoritos | `ProductoFavoritoDto` | Archivo existente; endpoint pendiente |
 | Artículos | `ArticuloResumenDto` |  Pendiente |
 | Carrito | `AgregarProductoCarritoDto` |  Pendiente |
 | Carrito | `ActualizarCantidadCarritoDto` |  Pendiente |
 | Carrito | `CarritoItemDto` |  Pendiente |
 | Carrito | `CarritoResumenDto` |  Pendiente |
 | Autenticación | `LoginDto` |  Contrato preliminar |
-| Autenticación | DTO de respuesta |  Pendiente de definición |
+| Autenticación | DTO de respuesta | Pendiente de definición |
 | Usuarios | `UsuarioNuevoDto` |  Contrato preliminar |
 | Usuarios | `UsuarioDto` |  Contrato preliminar |
 
