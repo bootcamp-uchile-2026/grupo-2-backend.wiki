@@ -81,7 +81,7 @@ Obtiene una cantidad determinada de los productos más vendidos de BuenOrigen.
 
 | Parámetro  | Tipo   | Requerido | Descripción                                             |
 | ---------- | ------ | --------- | ------------------------------------------------------- |
-| `cantidad` | number | Sí        | Cantidad de productos más vendidos que se desea obtener |
+| `cantidad` | number | Sí        |Cantidad de productos más vendidos que se desea obtener. Debe ser un número entero positivo. |
 
 ### Ejemplo
 
@@ -102,7 +102,9 @@ GET /productos/mas-vendidos?cantidad=5
 ```text
 200 OK
 ```
+Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
+**400 Bad Request**
 ---
 
 ## `GET /productos/nuevos`
