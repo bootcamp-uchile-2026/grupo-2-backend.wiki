@@ -104,7 +104,7 @@ GET /productos/mas-vendidos?cantidad=5
 ```
 Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
-**400 Bad Request**
+`400 Bad Request`
 ---
 
 ## `GET /productos/nuevos`
@@ -394,7 +394,7 @@ El producto se identifica mediante `productoId` y la cantidad máxima de resulta
 ```
 Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
-**400 Bad Request**
+`400 Bad Request`
 
 Ejemplo:
 
@@ -694,7 +694,7 @@ Content-Type: application/json
 Si la información proporcionada no es válida:
 
 ```text
-400 Bad Request
+`400 Bad Request`
 ```
 
 ---
@@ -844,7 +844,7 @@ Si el usuario no se encuentra autenticado:
 Si la información proporcionada no es válida:
 
 ```text
-400 Bad Request
+`400 Bad Request`
 ```
 
 ---
@@ -1094,7 +1094,7 @@ Opcionalmente puede recibir el query parameter `cantidad`.
 ```
 Si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
 
-**400 Bad Request**
+`400 Bad Request`
 
 Si no existen emprendedores disponibles, el Backend podrá devolver:
 
