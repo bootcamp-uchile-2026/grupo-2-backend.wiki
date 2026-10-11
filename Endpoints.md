@@ -52,7 +52,7 @@ Los contratos de datos utilizados por estas operaciones se encuentran centraliza
 
 ---
 
-**Nota de alcance:** «Implementado» indica que el endpoint existe en la rama `develop`; no implica que Frontend o Mobile ya lo consuman. Los contratos de endpoints pendientes son propuestas sujetas a definición e implementación. Las validaciones de `cantidad` desarrolladas en el PR #23 están pendientes de integración a `develop` al momento de esta revisión.
+**Nota de alcance:** «Implementado» indica que el endpoint existe en la rama `develop`; no implica que Frontend o Mobile ya lo consuman. Los contratos de endpoints pendientes son propuestas sujetas a definición e implementación. Las validaciones de `cantidad` incorporadas mediante el PR #23 ya están integradas en `develop`.
 
 ---
 
@@ -111,7 +111,7 @@ GET /productos/mas-vendidos?cantidad=5
 ```text
 200 OK
 ```
-En la implementación del PR #23 (pendiente de integración en `develop`), si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
+Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
 `400 Bad Request`
 ---
@@ -401,7 +401,7 @@ El producto se identifica mediante `productoId` y la cantidad máxima de resulta
 ```text
 200 OK
 ```
-En la implementación del PR #23 (pendiente de integración en `develop`), si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
+Si el parámetro `cantidad` no corresponde a un número entero positivo o no se proporciona, el Backend responde:
 
 `400 Bad Request`
 
@@ -1103,7 +1103,7 @@ Opcionalmente puede recibir el query parameter `cantidad`.
 ```text
 200 OK
 ```
-En la implementación del PR #23 (pendiente de integración en `develop`), si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
+Si se proporciona el parámetro `cantidad` y este no corresponde a un número entero positivo, el Backend responde:
 
 `400 Bad Request`
 
