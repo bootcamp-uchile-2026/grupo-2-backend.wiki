@@ -168,6 +168,21 @@ ventasUltimoMes
 
 como criterio para ordenar los productos.
 
+### Validación del parámetro `cantidad`
+
+El endpoint `GET /productos/mas-vendidos` requiere el parámetro de consulta `cantidad`.
+
+El Controller valida que su valor sea un número entero positivo antes de delegar la operación a `ProductosService`.
+
+- Si `cantidad` es válida, el Service utiliza su valor para limitar los resultados.
+- Si `cantidad` es inválida, la API responde con `400 Bad Request`.
+
+Por ejemplo:
+
+`GET /productos/mas-vendidos?cantidad=5`
+
+En este caso, se solicitan como máximo cinco productos.
+
 ---
 
 ### obtenerProductosNuevos()
@@ -265,6 +280,21 @@ Actualmente los productos relacionados deben:
 - Ordenarse por `ventasUltimoMes`.
 - Limitarse según el parámetro `cantidad`.
 
+### Validación del parámetro `cantidad`
+
+El endpoint `GET /productos/:productoId/relacionados` requiere el parámetro de consulta `cantidad`.
+
+El Controller utiliza `ParseIntPipe` para validar que el parámetro sea un número entero y comprueba que su valor sea mayor que cero.
+
+- Si `cantidad` es válida, el Service utiliza su valor para limitar los productos relacionados.
+- Si `cantidad` es inválida, la API responde con `400 Bad Request`.
+
+Por ejemplo:
+
+`GET /productos/10/relacionados?cantidad=4`
+
+En este caso, se solicitan como máximo cuatro productos relacionados con el producto identificado por `10`.
+
 ---
 
 ### obtenerProductosPorEmprendedor()
@@ -347,17 +377,14 @@ GET /subcategorias/:subcategoriaId/productos
 
 La operación:
 
-1. Verifica la subcategoría solicitada.
-2. Busca los productos asociados mediante `subcategoriaId`.
-3. Devuelve los productos correspondientes.
+1. Verifica que la subcategoría solicitada exista.
+2. Si la subcategoría no existe, lanza `NotFoundException`, que produce una respuesta HTTP `404 Not Found`.
+3. Si existe, busca los productos asociados mediante `subcategoriaId`.
+4. Devuelve los productos correspondientes.
 
-Si la subcategoría existe pero no posee productos, se puede retornar:
+Cuando la subcategoría existe, pero no tiene productos asociados, retorna un arreglo vacío (`[]`) con respuesta HTTP `200 OK`.
 
-```json
-[]
-```
-
----
+Esta distinción permite diferenciar un recurso inexistente de una consulta válida sin resultados.
 
 ### Obtener Productos Populares por Subcategoría
 
@@ -370,6 +397,12 @@ GET /subcategorias/:subcategoriaId/productos/populares
 La operación permite obtener los productos más populares pertenecientes a una subcategoría.
 
 Actualmente los productos pueden ser ordenados utilizando información relacionada con sus ventas.
+
+La operación verifica previamente que la subcategoría solicitada exista.
+
+- Si la subcategoría no existe, lanza `NotFoundException`, que produce una respuesta HTTP `404 Not Found`.
+- Si la subcategoría existe, pero no tiene productos populares asociados, retorna un arreglo vacío (`[]`) con respuesta HTTP `200 OK`.
+- Si existen productos populares asociados, retorna los resultados correspondientes.
 
 ---
 
@@ -424,6 +457,21 @@ Ejemplo:
 ```http
 GET /emprendedores?cantidad=4
 ```
+
+### Validación del parámetro `cantidad`
+
+El endpoint `GET /emprendedores` permite utilizar opcionalmente el parámetro de consulta `cantidad`.
+
+- Si se omite `cantidad`, la API devuelve el listado de emprendedores sin aplicar ese límite.
+- Si se proporciona, el Controller comprueba que sea un número entero positivo.
+- Si el valor es inválido, la API responde con `400 Bad Request`.
+- Si es válido, el Controller entrega el valor numérico a `EmprendedoresService`, que limita la cantidad de resultados.
+
+Por ejemplo:
+
+`GET /emprendedores?cantidad=4`
+
+En este caso, se solicitan como máximo cuatro emprendedores.
 
 Conceptualmente:
 
