@@ -6,6 +6,8 @@ La documentación permite conocer qué endpoints existen, qué métodos HTTP uti
 
 La documentación OpenAPI deberá mantenerse sincronizada con la implementación real del Backend y con las definiciones centralizadas en [[Endpoints]] y [[DTOs]].
 
+**Alcance:** las secciones de endpoints implementados describen los módulos presentes en el backend. Las funcionalidades futuras se documentan como propuestas y no aparecen automáticamente en Swagger hasta que se implementen. Las validaciones adicionales de `cantidad` de la issue #19 están desarrolladas en el PR #23, pendiente de integración a `develop` al momento de esta revisión.
+
 ---
 
 # OpenAPI
@@ -145,6 +147,7 @@ Actualmente se utilizan decoradores como:
 | `@ApiOperation()` | Describir la operación realizada por un endpoint |
 | `@ApiOkResponse()` | Documentar una respuesta `200 OK` |
 | `@ApiNotFoundResponse()` | Documentar una respuesta `404 Not Found` |
+| `@ApiBadRequestResponse()` | Documentar una respuesta `400 Bad Request` |
 | `@ApiResponse()` | Documentar respuestas HTTP de forma general |
 | `@ApiProperty()` | Documentar una propiedad de un DTO |
 | `@ApiPropertyOptional()` | Documentar una propiedad opcional de un DTO |
@@ -197,6 +200,8 @@ Pipes de NestJS
 ```
 
 cuando corresponda.
+
+En los endpoints de `cantidad`, la documentación `@ApiQuery({ type: Number })` no valida el valor por sí misma: el Controller realiza las comprobaciones y puede lanzar `BadRequestException`. Las respuestas HTTP se documentan mediante `@ApiBadRequestResponse()`.
 
 ---
 
@@ -344,7 +349,7 @@ Por ejemplo:
   type: Number,
   required: true,
   example: 4,
-  description: 'Cantidad máxima de resultados',
+  description: 'Cantidad de productos más vendidos. Debe ser un número entero positivo.',
 })
 ```
 
@@ -362,7 +367,7 @@ También pueden definirse como opcionales:
   type: Number,
   required: false,
   example: 4,
-  description: 'Cantidad máxima de emprendedores',
+  description: 'Cantidad máxima de emprendedores. Si se proporciona, debe ser un número entero positivo.',
 })
 ```
 
@@ -371,6 +376,8 @@ para:
 ```http
 GET /emprendedores?cantidad=4
 ```
+
+**Diferencia entre ambos endpoints:** `cantidad` es obligatorio en `GET /productos/mas-vendidos` y opcional en `GET /emprendedores`. También es obligatorio en `GET /productos/:productoId/relacionados`. En los tres casos, un valor suministrado que no sea un entero positivo provoca `400 Bad Request` según la implementación del PR #23. La omisión de un `cantidad` obligatorio también produce `400 Bad Request`.
 
 ---
 
@@ -406,6 +413,16 @@ representa:
 ```text
 404 Not Found
 ```
+
+Para una validación de parámetros también puede documentarse:
+
+```typescript
+@ApiBadRequestResponse({
+  description: 'El parámetro cantidad debe ser un número entero positivo.',
+})
+```
+
+que describe una posible respuesta `400 Bad Request`. Este decorador solo documenta el error; la validación efectiva se realiza en el código.
 
 ---
 
@@ -472,6 +489,8 @@ BuenOrigen API
 
 ## Subcategorías
 
+Para los endpoints de productos por subcategoría y productos populares por subcategoría, se documenta `404 Not Found` cuando la subcategoría no existe. Una subcategoría existente sin productos puede devolver `200 OK` con `[]` (issue #20, integrada a `develop`).
+
 | Endpoint | DTO principal | Swagger | Estado |
 | --- | --- | --- | --- |
 | `GET /categorias/:categoriaId/subcategorias` | `SubCategoriaDto[]` |  Documentado |  Implementado |
@@ -481,6 +500,8 @@ BuenOrigen API
 ---
 
 ## Emprendedores
+
+En `GET /emprendedores`, `cantidad` es opcional. Su validación específica de entero positivo se desarrolló en el PR #23.
 
 | Endpoint | DTO principal | Swagger | Estado |
 | --- | --- | --- | --- |
@@ -526,10 +547,10 @@ obtenerEmprendedorPorId(
 En este ejemplo:
 
 ```text
-@Get()
+@Get(':emprendedorId')
         |
         v
-Define el endpoint
+Define la ruta GET con el parámetro emprendedorId
 
 
 @ApiOperation()
@@ -700,7 +721,7 @@ Swagger
 DTO
 ```
 
-La Wiki describe el contrato funcional y técnico, mientras que Swagger representa la documentación generada directamente desde el código.
+La Wiki describe el contrato funcional y técnico, mientras que Swagger representa la documentación generada directamente desde el código. Por eso, una operación que figure como **pendiente** en la Wiki no debe presentarse como disponible en la interfaz Swagger.
 
 ---
 
@@ -734,7 +755,7 @@ Cuenta de Emprendedor
 
 # Criterio de Actualización
 
-Cuando se implemente un nuevo endpoint deberán revisarse los siguientes elementos:
+Cuando se implemente un nuevo endpoint, o se modifiquen sus validaciones y respuestas, deberán revisarse los siguientes elementos:
 
 ```text
 Endpoint
@@ -743,7 +764,7 @@ Endpoint
    |
    +--> Parámetros
    |
-   +--> Respuestas HTTP
+   +--> Respuestas HTTP (incluidos 400 y 404 cuando corresponda)
    |
    +--> DTO
    |
