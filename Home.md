@@ -1,55 +1,64 @@
 # BuenOrigen Backend
 
-Esta Wiki centraliza la documentación del Backend de **BuenOrigen**, desarrollado como parte del proyecto del Bootcamp de Desarrollo Backend.
+Bienvenido a la Wiki de **BuenOrigen Backend**, desarrollada en el marco del Bootcamp de Desarrollo Backend de la Universidad de Chile.
 
-La documentación reúne las funcionalidades identificadas a partir de los flujos, wireframes y sitemap de UX/UI, su relación con los dominios y módulos de NestJS, los servicios requeridos y los contratos de la API.
+BuenOrigen es una plataforma de comercio electrónico orientada a conectar emprendimientos y consumidores, incorporando información sobre productos y sus características.
 
-A medida que avanza el desarrollo, esta Wiki también permite distinguir entre funcionalidades que ya se encuentran implementadas y funcionalidades que permanecen pendientes.
+El backend está desarrollado con **NestJS y TypeScript**, utilizando una arquitectura modular y una API REST para proporcionar los servicios que requieren las aplicaciones Frontend y Mobile.
+
+Esta Wiki centraliza la documentación funcional y técnica del proyecto, incluyendo:
+
+- Funcionalidades identificadas en los flujos, wireframes y sitemap de UX/UI.
+- Arquitectura del backend, módulos, dominios y servicios.
+- Modelos de datos y Data Transfer Objects (DTOs).
+- Endpoints REST y contratos de comunicación.
+- Validaciones y componentes transversales.
+- Documentación OpenAPI/Swagger.
+- Configuración, ejecución e infraestructura.
+- Flujo de desarrollo colaborativo mediante Git y GitHub.
+
+Las páginas funcionales permiten comprender los requerimientos de BuenOrigen, mientras que las páginas técnicas describen su implementación. No todas las funcionalidades identificadas en el diseño cuentan necesariamente con endpoints implementados.
 
 ---
 
 # Objetivo
 
-El Backend de BuenOrigen busca proporcionar los servicios necesarios para soportar las funcionalidades de las aplicaciones Frontend y Mobile.
+El objetivo de BuenOrigen Backend es proporcionar una API REST organizada y mantenible que permita gestionar y consultar la información necesaria para el funcionamiento de la plataforma.
 
-Entre los principales objetivos técnicos se encuentran:
+Sus principales objetivos técnicos son:
 
-- Desarrollar el Backend utilizando NestJS.
-- Organizar la aplicación mediante módulos y dominios.
-- Implementar las principales funcionalidades del negocio.
-- Definir servicios responsables de la lógica de negocio.
-- Definir endpoints para la comunicación con Frontend y Mobile.
-- Utilizar DTO para establecer contratos de entrada y salida.
-- Validar la información recibida por la API.
-- Documentar las interfaces mediante OpenAPI/Swagger.
-- Mantener un flujo de trabajo colaborativo utilizando Git y GitHub.
-
----
-
-# Funcionalidades Identificadas
-
-Las funcionalidades de BuenOrigen se organizan de acuerdo con las principales secciones identificadas en UX/UI y el sitemap del proyecto.
+1. Organizar las funcionalidades mediante módulos de NestJS.
+2. Separar las responsabilidades de controllers, services, modelos y DTOs.
+3. Implementar las operaciones y reglas de negocio correspondientes.
+4. Proporcionar contratos de comunicación consistentes para Frontend y Mobile.
+5. Validar los datos recibidos y gestionar adecuadamente las respuestas HTTP.
+6. Incorporar mecanismos transversales de trazabilidad y manejo de errores.
+7. Documentar los servicios mediante OpenAPI/Swagger.
+8. Mantener una organización de código consistente y un flujo colaborativo de desarrollo.
+9. Disponer de documentación para la configuración, ejecución y despliegue de la aplicación.
 
 ---
+
+# Funcionalidades de BuenOrigen
+
+Las funcionalidades se encuentran organizadas de acuerdo con las principales áreas identificadas por el equipo UX/UI.
+
+Cada página describe la funcionalidad correspondiente, su responsabilidad desde el backend y su relación con los contratos disponibles.
 
 ## Header
 
-Funcionalidades disponibles desde el Header de BuenOrigen:
+Funcionalidades disponibles desde la navegación principal:
 
 - [[Búsqueda de Productos]]
 - [[Favoritos]]
-- [[Perfil de Usuario]]
 - [[Carrito de Compras]]
+- [[Perfil de Usuario]]
 
-Estas funcionalidades permiten acceder a operaciones transversales del e-commerce como búsqueda, favoritos, cuenta de usuario y carrito de compras.
-
----
+Estas funcionalidades permiten realizar búsquedas en el catálogo, acceder a productos favoritos, administrar el carrito y consultar información de la cuenta.
 
 ## Página de Inicio
 
-La página de inicio consume información proveniente de distintos servicios Backend.
-
-Actualmente se encuentran identificadas las siguientes funcionalidades:
+La página de inicio reúne funcionalidades orientadas al descubrimiento de productos y emprendimientos:
 
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
@@ -57,282 +66,378 @@ Actualmente se encuentran identificadas las siguientes funcionalidades:
 - [[Nuestros Emprendedores]]
 - [[Artículos de nuestro Blog]]
 
-Cada sección posee responsabilidades Backend específicas y contratos asociados documentados en [[Endpoints]] y [[DTOs]].
-
----
+Las consultas relacionadas con ofertas, popularidad y novedades se vinculan principalmente con el dominio Productos.
 
 ## Emprendedores
 
-El dominio de Emprendedores permite consultar la información pública de los emprendimientos disponibles en BuenOrigen.
-
-Actualmente se encuentran documentadas:
+Funcionalidades que permiten consultar información pública de los emprendimientos disponibles en BuenOrigen:
 
 - [[Nuestros Emprendedores]]
 - [[Perfil de Emprendedor]]
 - [[Productos del Emprendedor]]
 
-Las principales operaciones implementadas permiten:
-
-- Obtener el listado de emprendedores.
-- Consultar el perfil público de un emprendedor.
-- Consultar los productos asociados a un emprendedor.
-
----
+Estas funcionalidades se relacionan principalmente con el dominio Emprendedores y las consultas de productos asociados.
 
 ## Página de Subcategoría
 
-La página de subcategoría permite navegar y consultar productos pertenecientes a una clasificación específica del catálogo.
-
-Actualmente se encuentran identificadas:
+Funcionalidades de organización y navegación del catálogo:
 
 - [[Subcategorías Existentes]]
 - [[Productos por Subcategoría]]
 - [[Productos más Populares por Subcategoría]]
 
-Estas funcionalidades permiten estructurar la navegación del catálogo y consultar productos de acuerdo con su clasificación.
-
----
+Permiten consultar clasificaciones del catálogo y obtener los productos correspondientes a una subcategoría.
 
 ## Detalle de Producto
 
-La vista de detalle concentra la información asociada a un producto específico.
-
-Actualmente se encuentran documentadas e implementadas:
+Funcionalidades relacionadas con la consulta de información específica de un producto:
 
 - [[Detalle de Producto]]
 - [[Huella Verde del Producto]]
 - [[Valoraciones de Producto]]
 - [[Productos Relacionados]]
 
-El contrato principal de detalle utiliza:
-
-```http
-GET /productos/:productoId
-```
-
-con el DTO:
-
-```text
-ProductoDetalleDto
-```
-
-Las funcionalidades de Huella Verde, Valoraciones y Productos Relacionados poseen endpoints y DTO específicos documentados en [[Endpoints]] y [[DTOs]].
-
----
+Estas operaciones permiten acceder a información del catálogo, características ambientales, valoraciones y productos relacionados.
 
 ## Cuenta de Usuario
 
-Las funcionalidades asociadas a la cuenta del comprador permiten administrar información y operaciones privadas relacionadas con el usuario.
-
-Actualmente se encuentran identificadas funcionalidades como:
+Funcionalidades asociadas a la cuenta de los compradores:
 
 - [[Autenticación]]
+- [[Registro de Usuario]]
 - [[Perfil de Usuario]]
+- [[Direcciones]]
+- [[Mis Compras]]
+- [[Devoluciones]]
+- [[Puntos Verdes]]
 
-A partir del sitemap también se han identificado futuras funcionalidades relacionadas con:
-
-- Direcciones.
-- Compras.
-- Devoluciones.
-- Puntos Verdes.
-- Métodos de pago.
-
-Estas funcionalidades serán documentadas e implementadas progresivamente.
-
----
+Las funcionalidades que requieren identificación o autorización deben distinguirse de los endpoints públicos efectivamente disponibles.
 
 ## Cuenta de Emprendedor
 
-Las funcionalidades privadas asociadas a la administración de un emprendimiento se encuentran organizadas en:
+Funcionalidades relacionadas con la administración privada de los emprendimientos:
 
 - [[Dashboard del Emprendedor]]
 - [[Perfil del Emprendedor]]
 - [[Mis Productos]]
 - [[Mis Ventas]]
 
-Estas funcionalidades son distintas del perfil público del emprendimiento.
-
-Conceptualmente:
-
-```text
-Perfil de Emprendedor
-        |
-        v
-Información pública
-
-
-Perfil del Emprendedor
-        |
-        v
-Administración privada de la cuenta
-```
-
-El perfil público puede ser consultado por los usuarios de BuenOrigen, mientras que la cuenta del emprendedor corresponde a funcionalidades privadas destinadas a la administración de su emprendimiento.
+La cuenta administrativa del emprendedor se diferencia de su perfil público, destinado a la consulta de información por parte de los compradores.
 
 ---
 
 # Arquitectura Backend
 
-La arquitectura Backend se organiza mediante dominios y módulos de NestJS.
+BuenOrigen Backend utiliza una arquitectura modular basada en NestJS.
 
-## Módulos actualmente implementados
+La organización del código permite separar las responsabilidades de recepción de solicitudes, ejecución de reglas de negocio, representación de datos y gestión de componentes transversales.
 
-Actualmente se encuentran implementados los siguientes módulos principales:
+## Componentes principales
 
-```text
-ProductosModule
-SubcategoriasModule
-EmprendedoresModule
-```
+| Componente | Responsabilidad |
+|---|---|
+| Module | Organiza los componentes y dependencias de una funcionalidad. |
+| Controller | Define los endpoints y recibe las solicitudes HTTP. |
+| Service | Ejecuta las operaciones y reglas de negocio. |
+| Model | Representa estructuras de información del dominio. |
+| DTO | Define contratos de transferencia de datos. |
+| Pipe | Valida o transforma datos durante el procesamiento de solicitudes. |
+| Middleware | Ejecuta operaciones transversales sobre solicitudes HTTP. |
+| Guard | Controla el acceso a operaciones cuando se requiere autorización. |
+| Exception Filter | Gestiona las excepciones y sus respuestas HTTP. |
 
-Cada módulo puede contener componentes como:
+La aplicación organiza sus modelos y DTOs mediante convenciones de nombres en inglés, de acuerdo con la normalización realizada en el repositorio.
 
-```text
-Module
-   |
-   +--> Controller
-   |
-   +--> Service
-   |
-   +--> Models
-   |
-   +--> DTOs
-```
+## Dominios del backend
 
----
+Entre las principales áreas funcionales con implementación documentada se encuentran:
 
-## Dominios identificados
+### Productos
 
-A partir de los flujos, wireframes y sitemap del proyecto se han identificado dominios como:
+Responsable de las consultas relacionadas con:
 
-```text
-Productos
-Subcategorías
-Emprendedores
-Usuarios
-Favoritos
-Carrito
-Artículos
-Pedidos
-Direcciones
-Devoluciones
-Pagos
-Envíos
-```
+- Búsqueda de productos.
+- Productos en oferta.
+- Productos más vendidos.
+- Productos nuevos.
+- Detalle de producto.
+- Huella Verde.
+- Valoraciones.
+- Productos relacionados.
+- Productos asociados a emprendedores.
 
-No todos estos dominios se encuentran implementados actualmente.
+### Subcategorías
 
-La identificación de un dominio no implica necesariamente que deba existir inmediatamente un módulo independiente. La separación dependerá de las responsabilidades y reglas de negocio de cada área.
+Responsable de las consultas relacionadas con:
 
-La definición y evolución de la arquitectura se encuentra documentada en:
+- Subcategorías disponibles.
+- Productos asociados a una subcategoría.
+- Productos populares por subcategoría.
+
+### Emprendedores
+
+Responsable de las consultas relacionadas con:
+
+- Listado público de emprendedores.
+- Perfil público del emprendedor.
+- Productos asociados al emprendedor.
+
+La arquitectura también contempla los dominios correspondientes a otras funcionalidades identificadas en UX/UI, cuya disponibilidad debe contrastarse con los endpoints implementados.
+
+## Organización técnica
+
+Para conocer los módulos, responsabilidades, dependencias y servicios de la aplicación, consultar:
 
 - [[Funcionalidades Backend]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
+- [[Componentes Transversales]]
+
+Estas páginas profundizan en la arquitectura y deben reflejar los nombres y archivos vigentes del código fuente.
+
+---
+
+# Procesamiento de solicitudes HTTP
+
+La API utiliza componentes de NestJS para procesar solicitudes, validar información, ejecutar operaciones de negocio y gestionar respuestas.
+
+El siguiente diagrama representa de forma simplificada el recorrido de una solicitud:
+
+```mermaid
+flowchart TD
+    A["Frontend / Mobile"] --> B["Solicitud HTTP"]
+    B --> C["Middleware"]
+    C --> D["Guard"]
+    D --> E["Pipes"]
+    E --> F["Controller"]
+    F --> G["Service"]
+    G --> H["Datos / Reglas de negocio"]
+    H --> G
+    G --> I["Respuesta HTTP"]
+    I --> A
+
+    D -.-> J["Exception Filter"]
+    E -.-> J
+    F -.-> J
+    G -.-> J
+    J --> I
+```
+
+El diagrama muestra el funcionamiento conceptual de los componentes; no significa que cada endpoint utilice necesariamente todos ellos.
+
+## Componentes transversales
+
+### Trazabilidad HTTP
+
+El backend incorpora mecanismos de registro y trazabilidad de solicitudes HTTP.
+
+Entre sus responsabilidades se encuentra facilitar el seguimiento de las solicitudes y registrar información útil para el diagnóstico y la observabilidad.
+
+La implementación de trazabilidad debe considerar el tratamiento seguro de los datos contenidos en las solicitudes, evitando exponer información sensible.
+
+### Validaciones
+
+Las validaciones permiten controlar que los datos recibidos cumplan los requisitos establecidos por los contratos de la API.
+
+Se consideran, según corresponda:
+
+- Parámetros de ruta.
+- Parámetros de consulta.
+- Cuerpos de solicitudes.
+- Tipos y formatos de datos.
+- Valores requeridos y restricciones aplicables.
+
+### Manejo de excepciones
+
+El backend incorpora mecanismos para gestionar errores de forma consistente, utilizando los códigos de estado HTTP correspondientes.
+
+Estos componentes contribuyen a ofrecer respuestas comprensibles y contratos estables para los consumidores de la API.
 
 ---
 
 # Contratos de API
 
-Los contratos de comunicación entre Backend, Frontend y Mobile se encuentran centralizados en:
+La API de BuenOrigen proporciona interfaces HTTP para la comunicación con Frontend y Mobile.
+
+Los contratos se encuentran organizados en las siguientes páginas:
 
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
 
-La página [[Endpoints]] permite consultar:
+## Endpoints
+
+La página [[Endpoints]] centraliza las operaciones documentadas y permite identificar:
 
 - Método HTTP.
-- Ruta del endpoint.
+- Ruta.
 - Funcionalidad asociada.
-- Estado de implementación.
-- Archivo del código donde puede revisarse la implementación.
+- Disponibilidad en el código.
+- Archivo de implementación correspondiente.
 
-La página [[DTOs]] centraliza las estructuras de datos utilizadas por los distintos servicios de la API.
+La información técnica de cada endpoint debe mantener coherencia con los controllers y services implementados.
 
----
+## DTOs
 
-# OpenAPI y Swagger
+Los DTOs permiten definir las estructuras de datos utilizadas en las solicitudes y respuestas de la API.
 
-La API de BuenOrigen utiliza **OpenAPI/Swagger** para documentar sus endpoints.
+Su documentación permite identificar las propiedades que forman parte de los contratos de comunicación y, cuando corresponda, sus restricciones.
 
-Swagger permite visualizar, entre otros elementos:
+Los nombres técnicos deben coincidir con los DTOs vigentes en el repositorio.
+
+## OpenAPI y Swagger
+
+BuenOrigen Backend utiliza OpenAPI/Swagger para documentar los servicios REST.
+
+La documentación permite consultar:
 
 - Endpoints disponibles.
 - Métodos HTTP.
-- Parámetros de ruta.
-- Query parameters.
-- DTO de respuesta.
-- Códigos de respuesta HTTP.
+- Parámetros de ruta y consulta.
+- Estructuras de datos.
+- Códigos de respuesta.
 - Descripción de las operaciones.
 
-En NestJS, la documentación se incorpora mediante decoradores como:
+En NestJS, Swagger se configura mediante `@nestjs/swagger` y decoradores como `@ApiTags()`, `@ApiOperation()`, `@ApiParam()`, `@ApiQuery()` y `@ApiProperty()`.
 
-```typescript
-@ApiTags()
-@ApiOperation()
-@ApiParam()
-@ApiQuery()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-@ApiProperty()
-```
-
-Estos decoradores permiten documentar el contrato de la API, pero no reemplazan la validación de los datos recibidos.
-
-Los endpoints implementados deberán mantenerse sincronizados con la documentación disponible en [[Endpoints]] y [[DTOs]].
+Estos decoradores permiten describir los contratos, pero no sustituyen los mecanismos de validación implementados por la aplicación.
 
 ---
 
-# Flujo General
+# Modelos y gestión de datos
 
-Conceptualmente, la integración entre las aplicaciones cliente y el Backend sigue el siguiente flujo:
+El backend utiliza modelos para representar las estructuras de información del negocio.
 
-```text
-Frontend / Mobile
-        |
-        | HTTP Request
-        v
-     Endpoint
-        |
-        v
-    Controller
-        |
-        v
-      Service
-        |
-        v
- Datos / Reglas de Negocio
-        |
-        v
-       DTO
-        |
-        v
-Frontend / Mobile
-```
+Entre las entidades y conceptos documentados se encuentran productos, subcategorías y emprendedores, además de las estructuras requeridas por las funcionalidades correspondientes.
 
-El Controller recibe la petición HTTP y delega la lógica de negocio al Service.
+## Datos en memoria
 
-El Service procesa la información y devuelve los datos necesarios utilizando los contratos definidos mediante DTO.
+Las funcionalidades desarrolladas mediante estructuras en memoria utilizan los services para administrar y consultar los datos necesarios.
+
+La arquitectura busca mantener responsabilidades claras y favorecer la reutilización de operaciones entre módulos, evitando duplicidades innecesarias.
+
+## Modelo entidad–relación
+
+El repositorio incorpora un modelo entidad–relación representado mediante Mermaid.
+
+Este diagrama documenta las entidades del negocio y sus relaciones conceptuales.
+
+Su incorporación al README permite disponer de una referencia centralizada de la estructura de datos prevista para el proyecto.
+
+El modelo entidad–relación es un instrumento de documentación y no implica, por sí solo, que exista una implementación de persistencia mediante base de datos.
+
+**Referencia:** [README de BuenOrigen Backend](https://github.com/bootcamp-uchile-2026/grupo-2-backend#readme).
 
 ---
 
-# Relación entre Funcionalidades y Dominios
+# Desarrollo y ejecución
 
-| Área de la Wiki | Funcionalidades principales | Dominio Backend |
-| --- | --- | --- |
+El proyecto utiliza Node.js, TypeScript y NestJS.
+
+## Requisitos generales
+
+Para trabajar localmente es necesario disponer de:
+
+- Node.js y npm compatibles con el proyecto.
+- Git.
+- Una copia del repositorio.
+- Las variables de entorno requeridas por la configuración vigente.
+
+## Instalación
+
+Desde el directorio del proyecto:
+
+```bash
+npm install
+```
+
+## Ejecución en desarrollo
+
+```bash
+npm run start:dev
+```
+
+## Compilación
+
+```bash
+npm run build
+```
+
+Los comandos corresponden a las operaciones habituales del proyecto NestJS.
+
+La configuración de puertos, variables de entorno y documentación Swagger debe consultarse en el README y los archivos de configuración vigentes. La página [[Instalación y Configuración Local]] reunirá estas instrucciones en detalle.
+
+## Flujo de Git
+
+El equipo utiliza un flujo colaborativo basado en ramas, issues y pull requests.
+
+Las modificaciones se desarrollan en ramas específicas, tomando `develop` como referencia de integración.
+
+Las contribuciones se revisan antes de incorporarse a la rama correspondiente.
+
+Para conocer las convenciones de ramas, commits y revisión de cambios, consultar:
+
+- [[Flujo de Git]]
+
+---
+
+# Docker y despliegue
+
+La documentación de infraestructura complementa las instrucciones de ejecución local.
+
+Su objetivo es permitir que los integrantes del equipo comprendan cómo se construye, configura, ejecuta y publica la aplicación en los entornos utilizados por BuenOrigen.
+
+## Docker
+
+La página [[Docker]] reunirá la configuración efectivamente incorporada al proyecto.
+
+Según los archivos y servicios disponibles, podrá incluir:
+
+- Construcción de imágenes.
+- Configuración del contenedor de la aplicación.
+- Archivos Dockerfile y Compose.
+- Variables de entorno.
+- Puertos y servicios.
+- Comandos de ejecución y detención.
+- Verificaciones de funcionamiento.
+
+## Despliegue
+
+La página [[Despliegue]] describirá la infraestructura realmente utilizada por el equipo.
+
+Cuando se encuentre disponible, incluirá:
+
+- Plataforma o servidor de alojamiento.
+- Requisitos de configuración.
+- Variables de entorno necesarias.
+- Procedimiento de publicación.
+- Dirección de acceso a la API.
+- Acceso a Swagger.
+- Comprobaciones de funcionamiento.
+- Procedimiento de actualización.
+
+Los enlaces anteriores permiten reservar un lugar para estas páginas en la Wiki. Su contenido se completará a partir de los archivos y procedimientos efectivamente implementados por el equipo; el enlace no implica que la funcionalidad ya esté terminada.
+
+---
+
+# Relación entre funcionalidades y dominios
+
+| Área de la Wiki | Funcionalidades principales | Dominio relacionado |
+|---|---|---|
 | Header | Búsqueda de Productos | Productos |
 | Header | Favoritos | Favoritos |
 | Header | Perfil de Usuario | Usuarios |
 | Header | Carrito de Compras | Carrito |
 | Página de Inicio | Ofertas, Populares y Nuevos Productos | Productos |
 | Página de Inicio | Nuestros Emprendedores | Emprendedores |
-| Página de Inicio | Artículos de nuestro Blog | Artículos |
-| Emprendedores | Directorio, Perfil y Productos del Emprendedor | Emprendedores / Productos |
+| Página de Inicio | Artículos del Blog | Artículos |
+| Emprendedores | Directorio, Perfil y Productos | Emprendedores / Productos |
 | Página de Subcategoría | Subcategorías y productos asociados | Subcategorías / Productos |
 | Detalle de Producto | Detalle, Huella Verde, Valoraciones y Relacionados | Productos |
-| Cuenta de Usuario | Perfil y funcionalidades privadas del comprador | Usuarios y dominios relacionados |
+| Cuenta de Usuario | Perfil y operaciones privadas | Usuarios y dominios relacionados |
 | Cuenta de Emprendedor | Perfil, Productos, Ventas y Dashboard | Emprendedores y dominios relacionados |
+
+Esta tabla representa relaciones funcionales. No implica necesariamente que cada dominio disponga de un módulo independiente implementado.
 
 ---
 
@@ -344,7 +449,6 @@ El Service procesa la información y devuelve los datos necesarios utilizando lo
 
 - [[Búsqueda de Productos]]
 - [[Favoritos]]
-- [[Perfil de Usuario]]
 - [[Carrito de Compras]]
 
 ### Página de Inicio
@@ -352,7 +456,6 @@ El Service procesa la información y devuelve los datos necesarios utilizando lo
 - [[Carrusel de Ofertas]]
 - [[Productos más Populares]]
 - [[Novedades o Nuevos Productos]]
-- [[Nuestros Emprendedores]]
 - [[Artículos de nuestro Blog]]
 
 ### Emprendedores
@@ -377,7 +480,12 @@ El Service procesa la información y devuelve los datos necesarios utilizando lo
 ### Cuenta de Usuario
 
 - [[Autenticación]]
+- [[Registro de Usuario]]
 - [[Perfil de Usuario]]
+- [[Direcciones]]
+- [[Mis Compras]]
+- [[Devoluciones]]
+- [[Puntos Verdes]]
 
 ### Cuenta de Emprendedor
 
@@ -386,15 +494,12 @@ El Service procesa la información y devuelve los datos necesarios utilizando lo
 - [[Mis Productos]]
 - [[Mis Ventas]]
 
----
-
 ## Arquitectura Backend
 
 - [[Funcionalidades Backend]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
-
----
+- [[Componentes Transversales]]
 
 ## Contratos de API
 
@@ -402,76 +507,38 @@ El Service procesa la información y devuelve los datos necesarios utilizando lo
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
 
----
-
 ## Desarrollo
 
 - [[Flujo de Git]]
+- [[Instalación y Configuración Local]]
+
+## Infraestructura y Despliegue
+
+- [[Docker]]
+- [[Despliegue]]
 
 ---
 
-# Estado de la Implementación
+# Mantenimiento de la documentación
 
-El desarrollo del Backend de BuenOrigen se realiza de forma incremental.
+La documentación técnica debe mantenerse coherente con el código de BuenOrigen Backend.
 
-Actualmente existen funcionalidades implementadas principalmente en los siguientes dominios:
+Cuando se incorporen modificaciones que afecten el comportamiento de la API, deben actualizarse las páginas relacionadas, según corresponda.
 
-```text
-Productos
-Subcategorías
-Emprendedores
-```
+En particular, se debe procurar la coherencia entre:
 
-Entre las funcionalidades actualmente implementadas se encuentran:
+- Funcionalidades documentadas.
+- Controllers y services.
+- Modelos y DTOs.
+- Endpoints REST.
+- Documentación OpenAPI/Swagger.
+- Configuración e infraestructura.
 
-### Productos
+Las funcionalidades identificadas por UX/UI que todavía no dispongan de implementación deberán diferenciarse de las operaciones disponibles en el backend.
 
-- Búsqueda de productos.
-- Productos en oferta.
-- Productos más vendidos.
-- Productos nuevos.
-- Detalle de producto.
-- Huella Verde.
-- Valoraciones.
-- Productos relacionados.
-
-### Subcategorías
-
-- Obtención de subcategorías.
-- Productos por subcategoría.
-- Productos populares por subcategoría.
-
-### Emprendedores
-
-- Listado de emprendedores.
-- Perfil público del emprendedor.
-- Productos asociados al emprendedor.
-
-Otras funcionalidades se encuentran documentadas pero pendientes de implementación.
-
-El estado detallado de cada operación se encuentra disponible en la tabla de [[Endpoints]].
+La página [[Endpoints]] constituye una referencia para consultar la disponibilidad documentada de las operaciones de la API.
 
 ---
 
-# Estado de la Documentación
-
-La documentación deberá evolucionar junto con el código.
-
-Cuando se implemente o modifique una funcionalidad se deberán revisar, cuando corresponda:
-
-```text
-Página funcional
-      |
-      v
-Endpoints
-      |
-      v
-DTOs
-      |
-      v
-OpenAPI / Swagger
-      |
-      v
-Código Backend
-```
-
+**Repositorio:** [BuenOrigen Backend — GitHub](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
+⋮⋮⋮⋮
