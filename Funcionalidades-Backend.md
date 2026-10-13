@@ -1,877 +1,208 @@
 # Funcionalidades Backend
 
-Esta página identifica las principales funcionalidades que deberá soportar la API Backend de **BuenOrigen**.
+Esta página describe las funcionalidades de **BuenOrigen** que requieren soporte de la API REST, tomando como referencia los flujos, wireframes y sitemap de UX/UI y las implementaciones documentadas en el backend.
 
-Las funcionalidades se determinan a partir de los requerimientos del producto, el backlog, el sitemap, la arquitectura funcional y los flujos definidos por UX/UI.
+El backend proporciona datos, aplica reglas de negocio y expone endpoints para que las aplicaciones Frontend y Mobile puedan construirlas.
 
-El Backend no es responsable de la representación visual de estas funcionalidades, sino de proporcionar los datos, aplicar las reglas de negocio y ejecutar las operaciones necesarias para que las aplicaciones Frontend y Mobile puedan implementarlas.
-
----
-
-# Objetivo
-
-Identificar las necesidades funcionales que requieren soporte Backend y relacionarlas con:
-
-- Los dominios de negocio.
-- Los módulos de NestJS.
-- Los Services responsables.
-- Los endpoints de la API.
-- Los DTO utilizados para comunicar información.
-- El estado actual de implementación.
-
-La definición detallada de los contratos HTTP se encuentra centralizada en [[Endpoints]].
-
-La estructura de los datos utilizados por estos contratos se encuentra centralizada en [[DTOs]].
+> **Alcance de esta documentación:** Los nombres técnicos corresponden a las convenciones en inglés adoptadas en el código y acordadas por Frontend y Backend. Para verificar los detalles de clases, atributos, DTOs y códigos de respuesta específicos, la referencia es [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]]. No todas las funcionalidades presentadas por UX/UI se encuentran implementados.
 
 ---
 
-# Estados
+## Criterios de documentación
 
-Para representar el avance de cada funcionalidad se utilizarán los siguientes estados:
+- **Implementada:** existe un endpoint o servicio de soporte documentado para esa funcionalidad.
+- **Definida en UX/UI:** la funcionalidad forma parte del diseño, sin que esta página acredite una implementación completa en backend.
+- **Parcial o por precisar:** existe soporte relacionado, pero no está confirmado el alcance completo del flujo de usuario.
 
-- **Implementada:** existe actualmente soporte Backend para la funcionalidad.
-- **Pendiente:** la funcionalidad ha sido identificada, pero todavía no ha sido implementada.
-- **Parcial / por definir:** existe parte de la funcionalidad o todavía existen reglas de negocio pendientes de definición.
-
----
-
-# Funcionalidades de la Página de Inicio
-
-La página de inicio de BuenOrigen consume información proveniente de distintos dominios Backend.
-
-Actualmente se identifican las siguientes funcionalidades.
+Esta clasificación describe la **cobertura funcional**, no constituye un seguimiento de entregas o hitos.
 
 ---
 
-## Productos en Oferta
+## Página de Inicio
 
-Funcionalidad relacionada:
+### Carrusel de Ofertas
 
-[[Carrusel de Ofertas]]
+- **Página:** [[Carrusel de Ofertas]]
+- **Dominio:** Productos.
+- **Operación documentada:** `GET /productos/ofertas`.
+- **Soporte:** consulta de productos que tienen un precio de oferta y entrega información para representar la oferta.
+- **Cobertura:** implementada.
 
-### Necesidad Backend
+### Productos más Populares
 
-La aplicación deberá poder obtener los productos que poseen una oferta.
+- **Página:** [[Productos más Populares]]
+- **Dominio:** Productos.
+- **Operación documentada:** `GET /productos/mas-vendidos`.
+- **Soporte:** consulta de productos ordenados mediante una métrica de ventas, con límite de resultados cuando corresponde.
+- **Cobertura:** implementada.
 
-El Backend deberá:
+En el código se utiliza la propiedad `salesLastMonth` para representar las ventas del último mes. La popularidad documentada responde al criterio de mas vendidos.
 
-- Consultar los productos del catálogo.
-- Identificar los productos que poseen precio de oferta.
-- Entregar el precio normal.
-- Entregar el precio de oferta.
-- Calcular el porcentaje de descuento.
-- Entregar la información necesaria para representar cada producto.
+### Novedades o Nuevos Productos
 
-### Dominio
+- **Página:** [[Novedades o Nuevos Productos]]
+- **Dominio:** Productos.
+- **Operación documentada:** `GET /productos/nuevos`.
+- **Soporte:** consulta de productos ordenados por su fecha de creación, utilizando la propiedad `createdAt`.
+- **Cobertura:** implementada.
 
-Productos.
+### Nuestros Emprendedores
 
-### Módulo
+- **Página:** [[Nuestros Emprendedores]]
+- **Dominio:** Emprendedores.
+- **Operación documentada:** `GET /emprendedores`.
+- **Soporte:** consulta pública del directorio y uso de los datos en una sección destacada de la página de inicio.
+- **Cobertura:** implementada.
 
-`ProductosModule`
+### Artículos de nuestro Blog
 
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/ofertas
-```
-
-### Estado
-
-Implementada.
-
-> **Pendiente de evolución:** incorporar reglas temporales de vigencia de oferta si posteriormente se agregan fechas de inicio y término.
-
----
-
-## Productos más Populares
-
-Funcionalidad relacionada:
-
-[[Productos más Populares]]
-
-### Necesidad Backend
-
-La aplicación deberá poder obtener una selección de los productos más vendidos o populares de BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los productos disponibles.
-- Ordenarlos según el criterio de popularidad definido.
-- Limitar los resultados según la cantidad solicitada.
-- Entregar información resumida de cada producto.
-
-### Criterio actual
-
-Actualmente se utiliza:
-
-```text
-ventasUltimoMes
-```
-
-como criterio para ordenar los productos.
-
-### Dominio
-
-Productos.
-
-### Módulo
-
-`ProductosModule`
-
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/mas-vendidos?cantidad=5
-```
-
-### Estado
-
-Implementada.
+- **Página:** [[Artículos de nuestro Blog]]
+- **Dominio funcional identificado:** Artículos.
+- **Operación propuesta en la documentación funcional:** `GET /articulos`.
+- **Cobertura:** definida en UX/UI; no se acredita como implementada.
 
 ---
 
-## Nuevos Productos
+## Catálogo y Detalle de Producto
 
-Funcionalidad relacionada:
+| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
+| --- | --- | --- | --- |
+| Búsqueda de productos | [[Búsqueda de Productos]] | `GET /productos` | Implementada |
+| Detalle de producto | [[Detalle de Producto]] | `GET /productos/:productoId` | Implementada |
+| Huella Verde | [[Huella Verde del Producto]] | `GET /productos/:productoId/huella-verde` | Implementada |
+| Valoraciones públicas | [[Valoraciones de Producto]] | `GET /productos/:productoId/valoraciones` | Implementada |
+| Productos relacionados | [[Productos Relacionados]] | `GET /productos/:productoId/relacionados` | Implementada |
 
-[[Novedades o Nuevos Productos]]
+### Búsqueda de Productos
 
-### Necesidad Backend
+El backend recibe los criterios de consulta documentados y devuelve los productos coincidentes. La ausencia de coincidencias se representa mediante una colección vacía, cuando corresponde al contrato de búsqueda. Los parámetros admitidos deben consultarse en [[Endpoints]] para evitar mantener ejemplos desactualizados.
 
-La aplicación deberá permitir mostrar los productos incorporados recientemente al catálogo de BuenOrigen.
+### Detalle de Producto
 
-El Backend deberá:
+La consulta utiliza el identificador del producto y devuelve la información de detalle. Si el producto solicitado no existe, debe responder mediante el tratamiento HTTP de recurso no encontrado definido por la API.
 
-- Consultar los productos.
-- Ordenarlos por fecha de creación.
-- Presentar primero los productos más recientes.
-- Entregar información resumida de cada producto.
+### Huella Verde del Producto
 
-### Criterio actual
+Expone información ambiental asociada al producto cuando se encuentra disponible en sus datos, según el contrato documentado. No debe confundirse con una certificación externa independiente.
 
-Actualmente se utiliza:
+### Valoraciones de Producto
 
-```text
-fechaCreacion
-```
+Permite consultar las valoraciones públicas de un producto. El servicio contempla verificar la existencia del producto y devolver la colección correspondiente.
 
-para determinar el orden de los productos.
+### Productos Relacionados
 
-### Dominio
-
-Productos.
-
-### Módulo
-
-`ProductosModule`
-
-### Service
-
-`ProductosService`
-
-### Endpoint
-
-```http
-GET /productos/nuevos
-```
-
-### Estado
-
-Implementada.
+Obtiene productos de la misma subcategoría, excluye el producto consultado y utiliza los criterios de ordenamiento y límite definidos en el servicio.
 
 ---
 
-## Nuestros Emprendedores
+## Subcategorías
 
-Funcionalidad relacionada:
+| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
+| --- | --- | --- | --- |
+| Subcategorías de una categoría | [[Subcategorías Existentes]] | `GET /categorias/:categoriaId/subcategorias` | Implementada |
+| Productos por subcategoría | [[Productos por Subcategoría]] | `GET /subcategorias/:subcategoriaId/productos` | Implementada |
+| Productos populares por subcategoría | [[Productos más Populares por Subcategoría]] | `GET /subcategorias/:subcategoriaId/productos/populares` | Implementada |
 
-[[Nuestros Emprendedores]]
-
-### Necesidad Backend
-
-La página de inicio deberá poder mostrar una selección de emprendedores disponibles en BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los emprendedores registrados.
-- Entregar información resumida.
-- Permitir limitar la cantidad de resultados cuando corresponda.
-
-### Dominio
-
-Emprendedores.
-
-### Módulo
-
-`EmprendedoresModule`
-
-### Service
-
-`EmprendedoresService`
-
-### Endpoint
-
-```http
-GET /emprendedores
-```
-
-Opcionalmente:
-
-```http
-GET /emprendedores?cantidad=4
-```
-
-### Estado
-
-Implementada.
+Estas operaciones permiten navegar por la clasificación del catálogo, obtener los productos vinculados a una subcategoría y consultar su selección popular. La definición del comportamiento ante identificadores inexistentes y parámetros inválidos corresponde a los contratos REST documentados.
 
 ---
 
-## Artículos del Blog
+## Emprendedores: consultas públicas
 
-Funcionalidad relacionada:
+| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
+| --- | --- | --- | --- |
+| Directorio de emprendedores | [[Nuestros Emprendedores]] | `GET /emprendedores` | Implementada |
+| Perfil público | [[Perfil de Emprendedor]] | `GET /emprendedores/:emprendedorId` | Implementada |
+| Productos del emprendedor | [[Productos del Emprendedor]] | `GET /emprendedores/:emprendedorId/productos` | Implementada |
 
-[[Artículos de nuestro Blog]]
+La consulta del perfil público debe limitarse a información destinada a exposición pública. La consulta de productos se relaciona con el identificador del emprendedor, representado como `entrepreneurId` en el modelo normalizado de productos.
 
-### Necesidad Backend
-
-La página de inicio deberá poder obtener una selección de artículos publicados en el blog de BuenOrigen.
-
-El Backend deberá:
-
-- Consultar los artículos publicados.
-- Entregar información resumida.
-- Permitir limitar la cantidad de resultados cuando corresponda.
-
-### Dominio
-
-Artículos.
-
-### Módulo Propuesto
-
-`ArticulosModule`
-
-### Service Propuesto
-
-`ArticulosService`
-
-### Endpoint identificado
-
-```http
-GET /articulos
-```
-
-### Estado
-
-Pendiente.
+El acceso a productos asociados debe reutilizar la fuente y las operaciones del catálogo, evitando presentar una colección duplicada e independiente como si fuera la fuente principal.
 
 ---
 
-# Funcionalidades de Productos
+## Funcionalidades identificadas en UX/UI
 
----
+Las siguientes funcionalidades forman parte de la estructura funcional de BuenOrigen. Su inclusión en esta Wiki **no equivale a declarar implementadas todas las operaciones necesarias**.
 
-## Búsqueda de Productos
+### Header
 
-Funcionalidad relacionada:
+- [[Favoritos]]: listado y administración de productos guardados.
+- [[Carrito de Compras]]: consulta, incorporación, actualización y eliminación de artículos del carrito.
+- [[Perfil de Usuario]]: acceso a datos vinculados a la cuenta.
 
-[[Búsqueda de Productos]]
-
-### Necesidad Backend
-
-Permitir buscar productos del catálogo mediante un término proporcionado por el usuario.
-
-El Backend deberá:
-
-- Recibir el término de búsqueda.
-- Compararlo con la información disponible de los productos.
-- Entregar los productos coincidentes.
-- Retornar una lista vacía cuando no existan coincidencias.
-
-### Dominio
-
-Productos.
-
-### Endpoint
-
-```http
-GET /productos?buscar=bolsa
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Detalle de Producto
-
-Funcionalidad relacionada:
-
-[[Detalle de Producto]]
-
-### Necesidad Backend
-
-Permitir consultar la información detallada de un producto específico.
-
-El Backend deberá:
-
-- Recibir el identificador del producto.
-- Verificar que el producto exista.
-- Obtener su información detallada.
-- Informar mediante `404 Not Found` cuando no exista.
-
-### Endpoint
-
-```http
-GET /productos/:productoId
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Huella Verde del Producto
-
-Funcionalidad relacionada:
-
-[[Huella Verde del Producto]]
-
-### Necesidad Backend
-
-Permitir consultar información relacionada con la sustentabilidad de un producto.
-
-Actualmente considera:
-
-- Calificación sustentable.
-- Materiales.
-- Información sobre elaboración.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/huella-verde
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Valoraciones de Producto
-
-Funcionalidad relacionada:
-
-[[Valoraciones de Producto]]
-
-### Necesidad Backend
-
-Permitir consultar las valoraciones públicas asociadas a un producto.
-
-El Backend deberá:
-
-- Verificar que el producto exista.
-- Consultar sus valoraciones.
-- Considerar únicamente valoraciones públicas.
-- Entregar una lista vacía si el producto no posee valoraciones públicas.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Productos Relacionados
-
-Funcionalidad relacionada:
-
-[[Productos Relacionados]]
-
-### Necesidad Backend
-
-Permitir obtener productos relacionados con el producto actualmente consultado.
-
-### Criterio actual
-
-Los productos relacionados deberán:
-
-- Pertenecer a la misma subcategoría.
-- Ser distintos del producto consultado.
-- Ordenarse mediante `ventasUltimoMes`.
-- Limitarse según la cantidad solicitada.
-
-### Endpoint
-
-```http
-GET /productos/:productoId/relacionados?cantidad=4
-```
-
-### Estado
-
-Implementada.
-
----
-
-# Funcionalidades de Subcategorías
-
----
-
-## Subcategorías Existentes
-
-Funcionalidad relacionada:
-
-[[Subcategorías Existentes]]
-
-### Necesidad Backend
-
-Permitir obtener las subcategorías pertenecientes a una categoría determinada.
-
-### Dominio
-
-Subcategorías.
-
-### Módulo
-
-`SubcategoriasModule`
-
-### Service
-
-`SubcategoriasService`
-
-### Endpoint
-
-```http
-GET /categorias/:categoriaId/subcategorias
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Productos por Subcategoría
-
-Funcionalidad relacionada:
-
-[[Productos por Subcategoría]]
-
-### Necesidad Backend
-
-Permitir consultar los productos pertenecientes a una subcategoría específica.
-
-El Backend deberá:
-
-- Verificar la subcategoría.
-- Consultar productos mediante `subcategoriaId`.
-- Retornar una lista vacía cuando la subcategoría exista pero no tenga productos.
-
-### Endpoint
-
-```http
-GET /subcategorias/:subcategoriaId/productos
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Productos Populares por Subcategoría
-
-Funcionalidad relacionada:
-
-[[Productos más Populares por Subcategoría]]
-
-### Necesidad Backend
-
-Permitir consultar los productos más populares pertenecientes a una subcategoría.
-
-### Endpoint
-
-```http
-GET /subcategorias/:subcategoriaId/productos/populares
-```
-
-### Estado
-
-Implementada.
-
----
-
-# Funcionalidades Públicas de Emprendedores
-
----
-
-## Directorio de Emprendedores
-
-Funcionalidad relacionada:
-
-[[Nuestros Emprendedores]]
-
-### Necesidad Backend
-
-Permitir obtener los emprendedores disponibles en BuenOrigen.
-
-Puede utilizarse tanto para:
-
-- El directorio general.
-- Una selección limitada para la página de inicio.
-
-### Endpoint
-
-```http
-GET /emprendedores
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Perfil de Emprendedor
-
-Funcionalidad relacionada:
-
-[[Perfil de Emprendedor]]
-
-### Necesidad Backend
-
-Permitir consultar el perfil público de un emprendedor determinado.
-
-El Backend deberá:
-
-- Recibir `emprendedorId`.
-- Verificar que el emprendedor exista.
-- Entregar únicamente información pública.
-- Evitar exponer información privada de su cuenta.
-
-### Endpoint
-
-```http
-GET /emprendedores/:emprendedorId
-```
-
-### Estado
-
-Implementada.
-
----
-
-## Productos del Emprendedor
-
-Funcionalidad relacionada:
-
-[[Productos del Emprendedor]]
-
-### Necesidad Backend
-
-Permitir consultar los productos asociados a un emprendedor.
-
-La relación se establece mediante:
-
-```typescript
-emprendedorId
-```
-
-presente en el modelo `Producto`.
-
-### Endpoint
-
-```http
-GET /emprendedores/:emprendedorId/productos
-```
-
-### Services involucrados
-
-```text
-EmprendedoresService
-        |
-        v
-ProductosService
-```
-
-### Estado
-
-Implementada.
-
----
-
-# Funcionalidades de Favoritos
-
-Funcionalidad relacionada:
-
-[[Favoritos]]
-
-### Necesidad Backend
-
-Permitir que un usuario pueda administrar una lista de productos favoritos.
-
-Se han identificado las siguientes operaciones:
-
-- Consultar favoritos.
-- Agregar un producto a favoritos.
-- Eliminar un producto de favoritos.
-
-### Endpoints identificados
-
-```http
-GET /favoritos
-
-POST /favoritos/:productoId
-
-DELETE /favoritos/:productoId
-```
-
-### Dominio
-
-Favoritos.
-
-### Módulo Propuesto
-
-`FavoritosModule`
-
-### Estado
-
-Pendiente.
-
-> **Pendiente de definición:** determinar cómo se identificará al usuario propietario de la lista de favoritos.
-
----
-
-# Funcionalidades de Carrito de Compras
-
-Funcionalidad relacionada:
-
-[[Carrito de Compras]]
-
-### Necesidad Backend
-
-Permitir administrar los productos que un comprador incorpora a su carrito.
-
-Se han identificado las siguientes operaciones:
-
-- Consultar carrito.
-- Agregar producto.
-- Modificar cantidad.
-- Eliminar producto.
-- Calcular subtotales.
-- Calcular total.
-
-### Endpoints identificados
-
-```http
-GET /carrito
-
-POST /carrito/items
-
-PATCH /carrito/items/:productoId
-
-DELETE /carrito/items/:productoId
-```
-
-### Dominio
-
-Carrito.
-
-### Módulo Propuesto
-
-`CarritoModule`
-
-### Estado
-
-Pendiente.
-
----
-
-# Funcionalidades de Usuarios
-
-Las funcionalidades asociadas a usuarios representan información privada de las cuentas registradas en BuenOrigen.
-
-Actualmente se encuentran identificadas inicialmente:
+### Cuenta de Usuario
 
 - [[Autenticación]]
+- [[Registro de Usuario]]
 - [[Perfil de Usuario]]
+- [[Direcciones]]
+- [[Mis Compras]]
+- [[Devoluciones]]
+- [[Puntos Verdes]]
 
-A partir del sitemap también se identificaron necesidades relacionadas con:
+La disponibilidad de rutas individuales para usuarios no debe inferirse a partir de la existencia de un modelo o módulo. En particular, los endpoints `customers/me` fueron retirados mientras no existiera un mecanismo adecuado de identificación individual.
 
-- Registro.
-- Datos de cuenta.
-- Direcciones.
-- Métodos de pago.
-- Compras.
-- Devoluciones.
-- Puntos Verdes.
-- Roles.
-
-### Dominio
-
-Usuarios.
-
-### Módulo Propuesto
-
-`UsuariosModule`
-
-### Estado
-
-Pendiente.
-
-> **Pendiente de definición:** determinar qué responsabilidades permanecerán en `UsuariosModule` y cuáles deberán pertenecer a dominios independientes.
-
----
-
-# Funcionalidades de Cuenta de Emprendedor
-
-La cuenta de emprendedor corresponde a funcionalidades privadas utilizadas para administrar un emprendimiento.
-
-Estas funcionalidades son distintas del perfil público documentado en [[Perfil de Emprendedor]].
-
-Actualmente el sitemap identifica:
+### Cuenta de Emprendedor
 
 - [[Dashboard del Emprendedor]]
 - [[Perfil del Emprendedor]]
 - [[Mis Productos]]
 - [[Mis Ventas]]
 
-Además, se han identificado funcionalidades futuras relacionadas con:
+Estas pantallas privadas son conceptualmente distintas de [[Perfil de Emprendedor]], que describe la vista pública. Las reglas de autorización y la totalidad de las operaciones administrativas deben documentarse solo cuando estén implementadas.
 
-- Métricas.
-- Reseñas.
-- Facturación.
-- Devoluciones y reembolsos.
-- Inbox.
+### Blog y otras operaciones comerciales
 
-### Estado
-
-Pendiente de definición e implementación.
+- [[Artículos de nuestro Blog]]
+- Compras, devoluciones y operaciones vinculadas al pago o envío, según el alcance funcional acordado.
 
 ---
 
-# Matriz General de Funcionalidades
+## Correspondencia entre interfaz y arquitectura
 
-| Funcionalidad | Dominio | Estado |
-| --- | --- | --- |
-| Carrusel de Ofertas | Productos |  Implementada |
-| Productos más Populares | Productos |  Implementada |
-| Nuevos Productos | Productos |  Implementada |
-| Búsqueda de Productos | Productos |  Implementada |
-| Detalle de Producto | Productos |  Implementada |
-| Huella Verde del Producto | Productos |  Implementada |
-| Valoraciones de Producto | Productos |  Implementada |
-| Productos Relacionados | Productos |  Implementada |
-| Subcategorías Existentes | Subcategorías |  Implementada |
-| Productos por Subcategoría | Subcategorías |  Implementada |
-| Productos Populares por Subcategoría | Subcategorías |  Implementada |
-| Nuestros Emprendedores | Emprendedores |  Implementada |
-| Perfil de Emprendedor | Emprendedores |  Implementada |
-| Productos del Emprendedor | Emprendedores / Productos |  Implementada |
-| Artículos del Blog | Artículos |  Pendiente |
-| Favoritos | Favoritos |  Pendiente |
-| Carrito de Compras | Carrito |  Pendiente |
-| Autenticación | Usuarios / Por definir |  Pendiente |
-| Perfil de Usuario | Usuarios | Pendiente |
-| Dashboard del Emprendedor | Por definir |  Pendiente |
-| Perfil del Emprendedor | Emprendedores / Usuarios |  Pendiente |
-| Mis Productos | Productos / Emprendedores |  Pendiente |
-| Mis Ventas | Por definir |  Pendiente |
+Una pantalla o sección visual puede consumir varios endpoints; a su vez, un mismo servicio puede respaldar más de una sección de UX/UI.
+
+```mermaid
+flowchart TD
+    A["Página de Inicio - UX/UI"] --> B["Carrusel de Ofertas"]
+    A --> C["Productos más Populares"]
+    A --> D["Novedades"]
+    A --> E["Nuestros Emprendedores"]
+    B --> F["Dominio Productos"]
+    C --> F
+    D --> F
+    E --> G["Dominio Emprendedores"]
+    F --> H["API REST"]
+    G --> H
+```
+
+Esta correspondencia funcional **no obliga a crear un módulo por componente visual**. La organización real de clases, módulos y dependencias se documenta en [[Módulos y Dominios]] y [[Servicios de la API]].
 
 ---
 
-# Relación entre Funcionalidad y Backend
+## Componentes transversales que apoyan las funcionalidades
 
-Una funcionalidad visual no corresponde necesariamente a un módulo o Service independiente.
+Las funcionalidades expuestas por la API utilizan, según su configuración y contrato, elementos comunes de NestJS:
 
-Por ejemplo:
+- **DTOs y validaciones:** control de tipos, campos y parámetros recibidos.
+- **Manejo de excepciones:** respuestas de error consistentes.
+- **Trazabilidad HTTP:** registro de solicitudes y tratamiento seguro de la estructura del cuerpo recibido.
+- **Swagger/OpenAPI:** descripción de rutas y contratos para los equipos consumidores.
 
-```text
-Página de Inicio
-│
-├── Carrusel de Ofertas
-├── Productos más Populares
-└── Nuevos Productos
-```
-
-Aunque Frontend las representa como tres componentes distintos, todas pertenecen al mismo dominio:
-
-```text
-Productos
-```
-
-y pueden utilizar:
-
-```text
-ProductosModule
-        |
-        v
-ProductosService
-```
-
-Esto permite organizar el Backend según responsabilidades de negocio y no según la estructura visual del Frontend.
+Estos mecanismos no constituyen por sí mismos funcionalidades visuales de UX/UI. Su documentación se centraliza en [[Componentes Transversales]], [[DTOs]] y [[OpenAPI y Swagger]].
 
 ---
 
-# Flujo General de una Funcionalidad
+## Referencias de la Wiki
 
-Conceptualmente:
-
-```text
-Necesidad UX/UI
-      |
-      v
-Funcionalidad Backend
-      |
-      v
-Dominio
-      |
-      v
-Módulo
-      |
-      v
-Controller
-      |
-      v
-Service
-      |
-      v
-Reglas de Negocio
-      |
-      v
-DTO
-      |
-      v
-Frontend / Mobile
-```
-
----
-
-# Relación con otras páginas
-
-La definición de funcionalidades deberá mantenerse sincronizada con:
-
+- [[Home]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
+- [[Componentes Transversales]]
 
-El estado detallado de implementación de cada endpoint se encuentra disponible en [[Endpoints]].
+Para rutas, tipos de parámetros y respuestas, consultar siempre los contratos vigentes. Esta página documenta **qué necesidad funcional atiende el backend**, mientras que [[Endpoints]] y [[DTOs]] documentan **cómo se consume**.
+⋮⋮⋮⋮
