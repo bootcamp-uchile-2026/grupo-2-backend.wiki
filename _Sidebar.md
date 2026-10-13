@@ -60,6 +60,7 @@
 - [[Funcionalidades Backend]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
+- [[Componentes Transversales]]
 
 ## Contratos de API
 
