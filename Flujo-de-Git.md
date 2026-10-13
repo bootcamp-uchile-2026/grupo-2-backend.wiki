@@ -1,543 +1,129 @@
 # Flujo de Git
 
-El equipo utilizará **GitFlow** como metodología de trabajo colaborativo para organizar el desarrollo, revisar los cambios y mantener una versión estable del proyecto EcoTienda.
+Esta página describe las convenciones de colaboración para el repositorio **BuenOrigen Backend** y el flujo acordado para el Hito 2. Se distinguen las **reglas de trabajo del equipo** de los ejemplos de comandos.
 
-El flujo permitirá separar el desarrollo de nuevas funcionalidades, la preparación de versiones y las correcciones urgentes, evitando realizar cambios directamente sobre las ramas principales.
+## Repositorio y ramas
 
----
+- Repositorio: `bootcamp-uchile-2026/grupo-2-backend`.
+- Rama de integración: `develop`.
+- Rama principal: `main` (no es la rama de destino de los PR de desarrollo del Hito 2).
+- Cada tarea se desarrolla en una rama específica creada **desde `develop` actualizada**.
+- Los cambios se integran mediante Pull Request hacia `develop`, con revisión del equipo.
 
-## Ramas Principales y de Apoyo
+## Regla obligatoria: issue y backlog antes de programar
 
-El proyecto utilizará las siguientes ramas:
+Para **toda tarea del backend** (funcionalidades, correcciones, refactorizaciones, pruebas y documentación):
 
-| Rama | Propósito |
-|---|---|
-| `main` | Mantener la versión estable y publicada del proyecto. |
-| `develop` | Integrar continuamente los avances desarrollados por el equipo. |
-| `feature/*` | Desarrollar nuevas funcionalidades. |
-| `release/*` | Preparar, probar y validar una nueva versión antes de publicarla. |
-| `hotfix/*` | Resolver correcciones urgentes sobre una versión publicada. |
+1. Revisar los issues existentes y el tablero GitHub Projects **`grupo-2`**; evitar duplicados.
+2. Si ya existe un issue adecuado, trabajar bajo ese issue. Si no existe, crear uno en `grupo-2-backend`.
+3. Incorporar o vincular el issue al tablero `grupo-2` y mantener su estado actualizado.
+4. Documentar alcance y criterios de aceptación antes de desarrollar.
+5. Relacionar el Pull Request con el issue y comprobar los criterios antes de cerrarlo.
 
----
+El título y la descripción del issue deben indicar con claridad qué problema o necesidad se aborda. No se generan issues duplicados solo para seguir una secuencia de trabajo.
 
-## Flujo General de GitFlow
+## Convenciones de nombres
 
-El flujo principal del proyecto será:
+### Ramas
 
-```text
-feature/*
-    |
-    v
-develop
-    |
-    v
-release/*
-    |
-    v
-main
-```
-
-Toda rama `feature/*` deberá crearse a partir de `develop`.
-
-Cuando las funcionalidades necesarias para una entrega se encuentren integradas y `develop` esté estable, se creará una rama `release/*`.
-
-La validación de QA se realizará sobre la rama `release/*` antes de promover la versión a `main`.
-
----
-
-## Convención de Nombres
-
-Las ramas deberán utilizar nombres descriptivos que permitan identificar claramente su propósito.
-
-### Nueva funcionalidad
-
-Formato:
+Se utilizan prefijos convencionales, entre ellos:
 
 ```text
-feature/identificador-descripcion
+feature/descripcion-breve
+fix/descripcion-breve
+refactor/descripcion-breve
+docs/descripcion-breve
+test/descripcion-breve
 ```
 
-Ejemplo:
+El nombre debe describir el cambio. Las tareas existentes pueden mantener el nombre con el que fueron creadas.
+
+### Commits
+
+Los mensajes de commit se redactan **en español**, con un prefijo que describa el tipo de modificación:
 
 ```text
-feature/12345-catalogo-productos
+fix: corregir validaciones de parámetros
+refactor: unificar responsabilidades del servicio de productos
+docs: actualizar contratos de la API
+test: agregar pruebas de validación
 ```
 
-### Preparación de versión
+**No incluir números de issue en los mensajes de commit.** La vinculación con el issue se realiza principalmente en el PR y GitHub Projects.
 
-Formato:
+### Nombres técnicos
 
-```text
-release/version
-```
+Las clases, interfaces, modelos, DTOs, propiedades, métodos y demás identificadores de código se escriben **en inglés**. Las explicaciones y mensajes de commit permanecen en español. **Las rutas HTTP existentes no se traducen automáticamente**: son contratos que deben mantenerse coordinados con Frontend y Mobile.
 
-Ejemplo:
+## Secuencia de trabajo
 
-```text
-release/1.0.0
-```
+### 1. Actualizar `develop`
 
-### Corrección urgente
-
-Formato:
-
-```text
-hotfix/identificador-descripcion
-```
-
-Ejemplo:
-
-```text
-hotfix/12345-error-carrito
-```
-
----
-
-# Flujo de Trabajo
-
-## 1. Crear una rama `feature`
-
-Antes de comenzar una nueva funcionalidad se deberá actualizar la rama `develop`.
-
-```cmd
+```bash
 git switch develop
-git pull origin develop
+git fetch origin
+git pull --ff-only origin develop
 ```
 
-Luego se creará una nueva rama a partir de `develop`.
+Si hay cambios locales sin guardar, resolverlos antes de actualizar.
 
-```cmd
-git switch -c feature/12345-catalogo-productos
+### 2. Crear una rama dedicada
+
+```bash
+git switch -c fix/descripcion-del-cambio
 ```
 
-Cada rama `feature/*` deberá representar una funcionalidad concreta.
+El prefijo depende del alcance; `fix/` es solo un ejemplo.
 
----
+### 3. Implementar y comprobar
 
-## 2. Desarrollar y Probar
+Revisar los criterios del issue, los contratos REST, los DTO y el impacto sobre Swagger y la Wiki. Ejecutar al menos las verificaciones aplicables:
 
-El desarrollo se realizará dentro de la rama correspondiente.
+```bash
+npm run build
+npm test
+```
 
-Durante esta etapa se deberá verificar localmente que el proyecto compile y funcione correctamente.
+> Los scripts concretos disponibles deben verificarse en el `package.json` vigente. La aprobación de un cambio requiere registrar qué comprobaciones se ejecutaron y su resultado; no asumir que las pruebas pasan sin ejecutarlas.
 
-Para revisar los cambios:
+### 4. Confirmar y publicar
 
-```cmd
+```bash
 git status
+git add <archivos-del-cambio>
+git commit -m "fix: describir el cambio realizado"
+git push -u origin fix/descripcion-del-cambio
 ```
 
-Para registrar cambios:
+Revisar `git diff` y `git status` antes del commit. Evitar incluir archivos no relacionados.
 
-```cmd
-git add .
-```
+### 5. Abrir Pull Request hacia `develop`
 
-```cmd
-git commit -m "feat: agregar catálogo de productos"
-```
+El PR debe indicar:
 
-Una vez realizados los commits, la rama deberá publicarse en el repositorio remoto:
+- Issue asociado en `grupo-2-backend` y estado en el tablero `grupo-2`.
+- Problema o requerimiento resuelto.
+- Resumen de los cambios.
+- Pruebas ejecutadas y resultados.
+- Impacto sobre endpoints, DTOs, Swagger, documentación y compatibilidad.
+- Aspectos pendientes o restricciones, si los hay.
 
-```cmd
-git push -u origin feature/12345-catalogo-productos
-```
+Solicitar revisión de un compañero; resolver observaciones antes de integrar. El código y documentación se integran en `develop` siguiendo las decisiones del equipo.
 
----
+### 6. Cierre
 
-## 3. Pull Request hacia `develop`
+Después del merge, comprobar que el PR apunte a `develop`, actualizar el estado del issue en Projects y cerrar el issue cuando los criterios de aceptación estén cumplidos. No volver a auditar cambios previamente aprobados salvo nuevas evidencias de regresión o cambios posteriores.
 
-Cuando la funcionalidad esté terminada se deberá crear un Pull Request desde:
+## Resolución de conflictos
 
-```text
-feature/*
-```
+Si `develop` cambió mientras se trabajaba en una rama, incorporar y resolver esos cambios de forma controlada. Antes de enviar un PR, revisar que no existan diferencias inesperadas ni un PR vacío. En caso de conflicto, no sobrescribir trabajo de compañeros sin revisar su intención.
 
-hacia:
+## Referencias
 
-```text
-develop
-```
+- [[Home]]
+- [[Funcionalidades Backend]]
+- [[Módulos y Dominios]]
+- [[Endpoints]]
+- [[DTOs]]
+- [[OpenAPI y Swagger]]
 
-Ejemplo:
-
-```text
-feature/12345-catalogo-productos
-                |
-                | Pull Request
-                v
-             develop
-```
-
-El Pull Request deberá ser revisado por otro integrante del equipo.
-
-Las observaciones realizadas durante la revisión deberán resolverse antes de realizar el merge.
-
-No se deberán realizar commits directos sobre `develop`.
-
----
-
-## 4. Crear una Rama `release`
-
-Cuando `develop` se encuentre estable y contenga las funcionalidades necesarias para una entrega, se creará una rama `release/*`.
-
-Ejemplo:
-
-```cmd
-git switch develop
-git pull origin develop
-git switch -c release/1.0.0
-```
-
-El flujo será:
-
-```text
-develop
-   |
-   v
-release/1.0.0
-```
-
-La rama `release/*` representa una versión candidata a ser publicada.
-
----
-
-## 5. Validar la Versión
-
-Las pruebas de la versión candidata se realizarán sobre la rama `release/*`.
-
-En esta etapa podrán realizarse:
-
-- Pruebas funcionales.
-- Pruebas integradas.
-- Pruebas visuales.
-- Validaciones de QA.
-
-Conceptualmente:
-
-```text
-release/1.0.0
-      |
-      v
-     QA
-      |
-      +---- aprobado
-      |
-      +---- errores detectados
-```
-
----
-
-## 6. Corregir Hallazgos
-
-Si durante la validación se encuentran errores, estos deberán corregirse sobre la misma rama `release/*`.
-
-Después de realizar las correcciones, los cambios deberán reflejarse también en `develop` para evitar perder las modificaciones realizadas durante la preparación de la versión.
-
-```text
-release/*
-   |
-   | correcciones
-   |
-   +----------------> develop
-```
-
----
-
-## 7. Publicar en `main`
-
-Cuando QA apruebe la versión candidata, se creará un Pull Request desde:
-
-```text
-release/*
-```
-
-hacia:
-
-```text
-main
-```
-
-Ejemplo:
-
-```text
-release/1.0.0
-      |
-      | Pull Request
-      v
-     main
-```
-
-Después de realizar el merge, la versión deberá ser etiquetada.
-
-Por ejemplo:
-
-```text
-v1.0.0
-```
-
-De esta manera `main` mantendrá únicamente versiones estables y aprobadas.
-
----
-
-## 8. Cerrar la `release`
-
-Una vez publicada la versión, la rama `release/*` deberá integrarse nuevamente en `develop`.
-
-```text
-release/1.0.0
-      |
-      v
-   develop
-```
-
-Posteriormente la rama `release/*` podrá eliminarse.
-
-El flujo completo será:
-
-```text
-feature/*
-    |
-    v
-develop
-    |
-    v
-release/*
-   /     \
-  v       v
-main    develop
-```
-
----
-
-# Correcciones Urgentes
-
-Cuando exista un problema crítico en una versión publicada se utilizará una rama `hotfix/*`.
-
-A diferencia de las ramas `feature/*`, una rama `hotfix/*` nace directamente desde `main`.
-
-El flujo será:
-
-```text
-main
- |
- v
-hotfix/*
- |
- +--------> main
- |
- +--------> develop
-```
-
-Por ejemplo:
-
-```cmd
-git switch main
-git pull origin main
-git switch -c hotfix/12345-error-carrito
-```
-
-Después de realizar la corrección:
-
-```cmd
-git add .
-git commit -m "fix: corregir error crítico del carrito"
-git push -u origin hotfix/12345-error-carrito
-```
-
-Una vez revisado el cambio, el `hotfix` deberá integrarse tanto en:
-
-```text
-main
-```
-
-como en:
-
-```text
-develop
-```
-
-Esto permite que la corrección publicada no se pierda en las siguientes versiones del proyecto.
-
----
-
-# Acuerdos de Trabajo
-
-## Protección de Ramas
-
-No se realizarán commits directos sobre:
-
-```text
-main
-develop
-```
-
-Todos los cambios deberán incorporarse mediante Pull Request.
-
----
-
-## Revisión Colaborativa
-
-Cada Pull Request deberá ser revisado por otro integrante antes de realizar el merge.
-
-El objetivo es detectar errores, revisar decisiones técnicas y mantener una visión compartida del código desarrollado.
-
----
-
-## Una Rama, un Objetivo
-
-Cada rama deberá tener un propósito concreto.
-
-Por ejemplo:
-
-```text
-feature/12345-catalogo-productos
-```
-
-deberá contener únicamente cambios relacionados con esa funcionalidad.
-
-Esto también aplica a:
-
-```text
-release/*
-hotfix/*
-```
-
----
-
-## Sin Saltos en el Flujo
-
-Las funcionalidades desarrolladas en ramas `feature/*` no deberán integrarse directamente en `main`.
-
-El flujo deberá respetarse:
-
-```text
-feature/*
-    |
-    v
-develop
-    |
-    v
-release/*
-    |
-    v
-main
-```
-
-La publicación en `main` se realizará únicamente después de la validación correspondiente.
-
----
-
-# Participación de QA
-
-QA validará la versión candidata utilizando la rama:
-
-```text
-release/*
-```
-
-Si se encuentran errores:
-
-```text
-release/*
-    |
-    v
-corrección
-    |
-    v
-nueva validación QA
-```
-
-Las correcciones realizadas durante esta etapa deberán sincronizarse posteriormente con `develop`.
-
-Cuando QA apruebe la versión:
-
-```text
-release/*
-    |
-    v
-main
-```
-
----
-
-# Resumen del Flujo
-
-```text
-1. Actualizar develop
-        |
-        v
-2. Crear feature/*
-        |
-        v
-3. Desarrollar y probar
-        |
-        v
-4. Pull Request a develop
-        |
-        v
-5. Integrar funcionalidades
-        |
-        v
-6. Crear release/*
-        |
-        v
-7. Validar con QA
-        |
-        v
-8. Corregir hallazgos
-        |
-        v
-9. Pull Request release/* -> main
-        |
-        v
-10. Etiquetar versión
-        |
-        v
-11. Integrar release/* -> develop
-        |
-        v
-12. Eliminar release/*
-```
-
----
-
-# Flujo Resumido
-
-```text
-NUEVA FUNCIONALIDAD
-
-develop
-   |
-   v
-feature/*
-   |
-   | Pull Request
-   v
-develop
-
-
-PREPARACIÓN DE VERSIÓN
-
-develop
-   |
-   v
-release/*
-   |
-   | QA
-   v
-main
-
-
-CORRECCIÓN URGENTE
-
-main
- |
- v
-hotfix/*
- |
- +------> main
- |
- +------> develop
-```
-
-Este flujo permite mantener una separación clara entre el desarrollo activo, la validación de versiones y el código estable publicado.
