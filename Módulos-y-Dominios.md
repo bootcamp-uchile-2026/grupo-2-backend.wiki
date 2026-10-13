@@ -2,8 +2,9 @@
 
 Esta página documenta la organización del Backend de **BuenOrigen** mediante dominios y módulos de NestJS.
 
+La organización se explica a partir de las funcionalidades definidas en UX/UI y de la implementación documentada del backend hasta el 13 de octubre de 2026.
 
-Se distinguen los **módulos documentados como implementados** de los **dominios previstos**.
+Se distinguen los **módulos documentados como implementados** de los **dominios previstos**. Una pantalla del sitemap no implica por sí misma un módulo NestJS.
 
 ---
 
@@ -18,13 +19,13 @@ Se distinguen los **módulos documentados como implementados** de los **dominios
 | Usuarios | `UsersModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas |  Pendiente |
 | Carrito | `CartModule` | Gestionar los productos y cantidades incorporados al carrito |  Pendiente |
 | Artículos | `ArticlesModule` | Gestionar los contenidos publicados en el blog |  Pendiente |
-| Autenticación y registro | `AuthModule` (referencial) | Identificación, creación de cuentas y mecanismos de acceso | Identificado en UX/UI; implementación por comprobar |
-| Direcciones | `AddressesModule` (referencial) | Mantener direcciones asociadas a cuentas de compradores | Pendiente de definición e implementación |
-| Pedidos y compras | `OrdersModule` (referencial) | Registrar y consultar compras, pedidos y su seguimiento | Pendiente de definición e implementación |
-| Devoluciones y reembolsos | `ReturnsModule` (referencial) | Solicitudes y seguimiento de devoluciones o reembolsos | Pendiente de definición e implementación |
-| Puntos Verdes | `GreenPointsModule` (referencial) | Consulta y administración de puntos o beneficios verdes | Pendiente de definición e implementación |
-| Pagos y métodos de pago | `PaymentsModule` (referencial) | Métodos y operaciones de pago asociados a compras | Pendiente de definición e implementación |
-| Envíos | `ShippingModule` (referencial) | Información de despacho y entrega de pedidos | Pendiente de definición e implementación |
+| Autenticación y registro | Sin módulo definido (dominio conceptual) | Identificación, creación de cuentas y mecanismos de acceso | Identificado en UX/UI; implementación por comprobar |
+| Direcciones | Sin módulo definido (dominio conceptual) | Mantener direcciones asociadas a cuentas de compradores | Pendiente de definición e implementación |
+| Pedidos y compras | Sin módulo definido (dominio conceptual) | Registrar y consultar compras, pedidos y su seguimiento | Pendiente de definición e implementación |
+| Devoluciones y reembolsos | Sin módulo definido (dominio conceptual) | Solicitudes y seguimiento de devoluciones o reembolsos | Pendiente de definición e implementación |
+| Puntos Verdes | Sin módulo definido (dominio conceptual) | Consulta y administración de puntos o beneficios verdes | Pendiente de definición e implementación |
+| Pagos y métodos de pago | Sin módulo definido (dominio conceptual) | Métodos y operaciones de pago asociados a compras | Pendiente de definición e implementación |
+| Envíos | Sin módulo definido (dominio conceptual) | Información de despacho y entrega de pedidos | Pendiente de definición e implementación |
 | Gestión del emprendedor | Sin módulo independiente definido | Dashboard, edición de perfil privado, productos y ventas | Identificado en UX/UI; alcance por definir |
 | Reseñas, métricas, facturación e inbox | Sin módulo independiente definido | Funciones complementarias de la cuenta de emprendedor | Identificado en antecedentes del sitemap; alcance por definir |
 
@@ -147,7 +148,7 @@ Actualmente la consulta de subcategorías pertenecientes a una categoría se ges
 GET /categorias/:categoriaId/subcategorias
 ```
 
-Por lo tanto, aunque existe el concepto de `Categoria`, actualmente no se ha definido un `CategoriasModule` independiente.
+Por lo tanto, aunque existe el concepto de `Categoria`, actualmente no se ha definido un `CategoriesModule` (hipotético) independiente.
 
 La necesidad de crear un módulo específico para Categorías podrá evaluarse si aparecen nuevas responsabilidades propias de dicho dominio.
 
