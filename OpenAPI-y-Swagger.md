@@ -2,7 +2,6 @@
 
 BuenOrigen Backend utiliza **OpenAPI/Swagger** para publicar la descripción de las operaciones REST disponibles. Es una referencia para los equipos Frontend y Mobile, que consumen los contratos de la API.
 
-> **Alcance documental:** contratos descritos en la Wiki previamente compartida y cambios aprobados hasta el 13 de octubre de 2026 (incluido PR #59). Esta página no reemplaza la especificación OpenAPI generada desde la rama `develop`. Los nombres internos de código siguen la convención en inglés; las rutas HTTP conservan el contrato publicado.
 
 ## Generación de documentación
 
