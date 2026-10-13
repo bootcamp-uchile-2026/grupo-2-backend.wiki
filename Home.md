@@ -126,6 +126,13 @@ La cuenta administrativa del emprendedor se diferencia de su perfil público, de
 
 ---
 
+
+## Funcionalidades previstas en UX/UI
+
+Además de las consultas públicas del catálogo, los wireframes y el sitemap consideran registro y autenticación, direcciones, historial de compras, devoluciones, Puntos Verdes, pagos y envíos; y, para emprendedores, dashboard, perfil privado, gestión de productos, ventas y funciones complementarias.
+
+Estas necesidades se documentan en [[Funcionalidades Backend]] y [[Módulos y Dominios]]. **Su presencia en UX/UI no implica que estén implementadas ni que cada una requiera un módulo independiente.**
+
 # Arquitectura Backend
 
 BuenOrigen Backend utiliza una arquitectura modular basada en NestJS.
@@ -541,4 +548,3 @@ La página [[Endpoints]] constituye una referencia para consultar la disponibili
 ---
 
 **Repositorio:** [BuenOrigen Backend — GitHub](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
-⋮⋮⋮⋮
