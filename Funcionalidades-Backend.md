@@ -2,9 +2,9 @@
 
 Esta página describe las funcionalidades de **BuenOrigen** que requieren soporte de la API REST, tomando como referencia los flujos, wireframes y sitemap de UX/UI y las implementaciones documentadas en el backend.
 
-El backend proporciona datos, aplica reglas de negocio y expone endpoints para que las aplicaciones Frontend y Mobile puedan construirlas.
+El backend **no implementa las pantallas**: proporciona datos, aplica reglas de negocio y expone contratos HTTP para que las aplicaciones Frontend y Mobile puedan construirlas.
 
-> **Alcance de esta documentación:** Los nombres técnicos corresponden a las convenciones en inglés adoptadas en el código y acordadas por Frontend y Backend. Para verificar los detalles de clases, atributos, DTOs y códigos de respuesta específicos, la referencia es [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]]. No todas las funcionalidades presentadas por UX/UI se encuentran implementados.
+> **Alcance de esta documentación:** las operaciones de catálogo, subcategorías y emprendedores están respaldadas por los antecedentes del proyecto. Los nombres técnicos corresponden a las convenciones en inglés adoptadas en el código durante la normalización del 13 de octubre de 2026. Para verificar detalles de parámetros, DTOs y códigos de respuesta específicos, la referencia es [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]]. Las funcionalidades adicionales de UX/UI no deben interpretarse automáticamente como endpoints implementados.
 
 ---
 
@@ -28,6 +28,8 @@ Esta clasificación describe la **cobertura funcional**, no constituye un seguim
 - **Soporte:** consulta de productos que tienen un precio de oferta y entrega información para representar la oferta.
 - **Cobertura:** implementada.
 
+La eventual vigencia temporal de ofertas depende de que existan reglas y datos específicos para ello; no se debe presumir esa funcionalidad.
+
 ### Productos más Populares
 
 - **Página:** [[Productos más Populares]]
@@ -36,7 +38,7 @@ Esta clasificación describe la **cobertura funcional**, no constituye un seguim
 - **Soporte:** consulta de productos ordenados mediante una métrica de ventas, con límite de resultados cuando corresponde.
 - **Cobertura:** implementada.
 
-En el código se utiliza la propiedad `salesLastMonth` para representar las ventas del último mes. La popularidad documentada responde al criterio de mas vendidos.
+En el modelo normalizado se utiliza la propiedad `salesLastMonth` para representar las ventas del último mes. La popularidad documentada responde a este criterio, no a un algoritmo de recomendaciones.
 
 ### Novedades o Nuevos Productos
 
@@ -159,6 +161,31 @@ Estas pantallas privadas son conceptualmente distintas de [[Perfil de Emprendedo
 
 ---
 
+
+## Matriz complementaria de requerimientos pendientes de UX/UI
+
+Estas necesidades corresponden al sitemap y a los antecedentes funcionales compartidos; **no son endpoints ni métodos confirmados**. Antes de incorporarlas al código deberán acordarse reglas, contratos y el issue correspondiente.
+
+| Área | Funcionalidad | Necesidad backend prevista | Situación |
+| --- | --- | --- | --- |
+| Cuenta de comprador | [[Registro de Usuario]] y [[Autenticación]] | Registro, identificación y control de acceso | Alcance vigente por comprobar |
+| Cuenta de comprador | [[Perfil de Usuario]] | Consulta y mantenimiento de datos de cuenta | Comprobar soporte de clientes vigente |
+| Cuenta de comprador | [[Direcciones]] | Guardar y administrar direcciones | Pendiente |
+| Cuenta de comprador | [[Mis Compras]] | Consultar historial y detalle de compras | Pendiente |
+| Cuenta de comprador | [[Devoluciones]] | Solicitar y consultar devoluciones | Pendiente |
+| Cuenta de comprador | [[Puntos Verdes]] | Consultar beneficios, saldos o movimientos según reglas pendientes | Pendiente |
+| Compra | [[Carrito de Compras]] | Productos, cantidades y totales | Pendiente |
+| Compra | Métodos de pago y pagos | Operaciones de pago según flujo a definir | Pendiente |
+| Compra | Envíos | Información de entrega y seguimiento | Pendiente |
+| Cuenta de emprendedor | [[Dashboard del Emprendedor]] | Indicadores y resumen de actividad | Pendiente |
+| Cuenta de emprendedor | [[Perfil del Emprendedor]] | Administración del perfil privado | Pendiente |
+| Cuenta de emprendedor | [[Mis Productos]] | Administración de productos propios | Pendiente |
+| Cuenta de emprendedor | [[Mis Ventas]] | Consulta y gestión de ventas | Pendiente |
+| Cuenta de emprendedor | Métricas, reseñas, facturación, reembolsos e inbox | Funciones complementarias según definición posterior | Por definir |
+| Contenidos | [[Artículos de nuestro Blog]] | Consulta de artículos | Pendiente |
+
+La organización concreta de los módulos para estos requerimientos se encuentra en [[Módulos y Dominios]].
+
 ## Correspondencia entre interfaz y arquitectura
 
 Una pantalla o sección visual puede consumir varios endpoints; a su vez, un mismo servicio puede respaldar más de una sección de UX/UI.
@@ -205,4 +232,3 @@ Estos mecanismos no constituyen por sí mismos funcionalidades visuales de UX/UI
 - [[Componentes Transversales]]
 
 Para rutas, tipos de parámetros y respuestas, consultar siempre los contratos vigentes. Esta página documenta **qué necesidad funcional atiende el backend**, mientras que [[Endpoints]] y [[DTOs]] documentan **cómo se consume**.
-⋮⋮⋮⋮
