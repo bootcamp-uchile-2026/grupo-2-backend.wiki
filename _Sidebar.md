@@ -71,3 +71,7 @@
 ## Desarrollo
 
 - [[Flujo de Git]]
+
+## Instalación y Configuración Local
+
+- [[Instalación y Configuración Local]]
