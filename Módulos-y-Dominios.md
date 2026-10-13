@@ -2,9 +2,8 @@
 
 Esta página documenta la organización del Backend de **BuenOrigen** mediante dominios y módulos de NestJS.
 
-La arquitectura evoluciona de acuerdo con las funcionalidades identificadas en la Wiki y con su implementación progresiva en el código Backend.
 
-Actualmente existen dominios que ya cuentan con módulos implementados y otros que han sido identificados pero permanecen pendientes de desarrollo.
+Se distinguen los **módulos documentados como implementados** de los **dominios previstos**.
 
 ---
 
@@ -12,13 +11,22 @@ Actualmente existen dominios que ya cuentan con módulos implementados y otros q
 
 | Dominio | Módulo NestJS | Responsabilidad principal | Estado |
 | --- | --- | --- | --- |
-| Productos | `ProductosModule` | Gestionar las funcionalidades asociadas al catálogo de productos |  Implementado |
-| Subcategorías | `SubcategoriasModule` | Gestionar subcategorías y consultas de productos asociadas a ellas |  Implementado |
-| Emprendedores | `EmprendedoresModule` | Gestionar la información pública de los emprendedores y sus productos |  Implementado |
-| Favoritos | `FavoritosModule` | Gestionar los productos guardados como favoritos |  Pendiente |
-| Usuarios | `UsuariosModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas |  Pendiente |
-| Carrito | `CarritoModule` | Gestionar los productos y cantidades incorporados al carrito |  Pendiente |
-| Artículos | `ArticulosModule` | Gestionar los contenidos publicados en el blog |  Pendiente |
+| Productos | `ProductsModule` | Gestionar las funcionalidades asociadas al catálogo de productos |  Implementado |
+| Subcategorías | `SubcategoriesModule` | Gestionar subcategorías y consultas de productos asociadas a ellas |  Implementado |
+| Emprendedores | `EntrepreneursModule` | Gestionar la información pública de los emprendedores y sus productos |  Implementado |
+| Favoritos | `FavoritesModule` | Gestionar los productos guardados como favoritos |  Pendiente |
+| Usuarios | `UsersModule` | Gestionar usuarios, perfiles y funcionalidades asociadas a sus cuentas |  Pendiente |
+| Carrito | `CartModule` | Gestionar los productos y cantidades incorporados al carrito |  Pendiente |
+| Artículos | `ArticlesModule` | Gestionar los contenidos publicados en el blog |  Pendiente |
+| Autenticación y registro | `AuthModule` (referencial) | Identificación, creación de cuentas y mecanismos de acceso | Identificado en UX/UI; implementación por comprobar |
+| Direcciones | `AddressesModule` (referencial) | Mantener direcciones asociadas a cuentas de compradores | Pendiente de definición e implementación |
+| Pedidos y compras | `OrdersModule` (referencial) | Registrar y consultar compras, pedidos y su seguimiento | Pendiente de definición e implementación |
+| Devoluciones y reembolsos | `ReturnsModule` (referencial) | Solicitudes y seguimiento de devoluciones o reembolsos | Pendiente de definición e implementación |
+| Puntos Verdes | `GreenPointsModule` (referencial) | Consulta y administración de puntos o beneficios verdes | Pendiente de definición e implementación |
+| Pagos y métodos de pago | `PaymentsModule` (referencial) | Métodos y operaciones de pago asociados a compras | Pendiente de definición e implementación |
+| Envíos | `ShippingModule` (referencial) | Información de despacho y entrega de pedidos | Pendiente de definición e implementación |
+| Gestión del emprendedor | Sin módulo independiente definido | Dashboard, edición de perfil privado, productos y ventas | Identificado en UX/UI; alcance por definir |
+| Reseñas, métricas, facturación e inbox | Sin módulo independiente definido | Funciones complementarias de la cuenta de emprendedor | Identificado en antecedentes del sitemap; alcance por definir |
 
 La estructura podrá continuar evolucionando a medida que se incorporen nuevas funcionalidades de BuenOrigen.
 
@@ -28,7 +36,7 @@ La estructura podrá continuar evolucionando a medida que se incorporen nuevas f
 
 ## Módulo
 
-`ProductosModule`
+`ProductsModule`
 
 ## Estado
 
@@ -54,61 +62,38 @@ También proporciona operaciones relacionadas con productos que pueden ser reuti
 ## Estructura Actual
 
 ```text
-ProductosModule
-├── ProductosController
-└── ProductosService
+ProductsModule
+├── ProductsController
+└── ProductsService
 ```
 
-Los modelos y DTO utilizados por este módulo se encuentran centralizados en:
+Los modelos y DTOs asociados se encuentran organizados en `src/models/` y `src/dto/`.
 
-```text
-src/model/
-src/model/dtos/
-```
+## Operaciones principales
 
-## Operaciones Implementadas
+`ProductsService` concentra las consultas del catálogo necesarias para búsqueda, ofertas, productos más vendidos, novedades, detalle, Huella Verde, valoraciones y relacionados. También proporciona consultas reutilizables de productos por emprendedor.
 
-Entre las principales operaciones implementadas en `ProductosService` se encuentran:
-
-```typescript
-buscarProductos()
-
-obtenerProductosEnOferta()
-
-obtenerProductosMasVendidos()
-
-obtenerProductosNuevos()
-
-obtenerProductoPorId()
-
-obtenerHuellaVerde()
-
-obtenerValoraciones()
-
-obtenerProductosRelacionados()
-
-obtenerProductosPorEmprendedor()
-```
+Para los **nombres exactos de los métodos**, consultar el archivo vigente [`products.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/productos/productos.service.ts), ya que la firma de los métodos debe corresponder al código y no a una traducción de la documentación anterior.
 
 ## Relación con otros módulos
 
-`ProductosService` es exportado por `ProductosModule` para permitir su utilización desde otros módulos.
+`ProductsService` es exportado por `ProductsModule` para permitir su utilización desde otros módulos.
 
 Actualmente:
 
 ```text
-ProductosModule
+ProductsModule
        |
        | exports
        v
-ProductosService
+ProductsService
        |
        | utilizado por
        v
-EmprendedoresModule
+EntrepreneursModule
 ```
 
-Esto permite reutilizar la lógica de productos sin duplicar los datos o las operaciones dentro de `EmprendedoresService`.
+Esto permite reutilizar la lógica de productos sin duplicar los datos o las operaciones dentro de `EntrepreneursService`.
 
 ---
 
@@ -116,7 +101,7 @@ Esto permite reutilizar la lógica de productos sin duplicar los datos o las ope
 
 ## Módulo
 
-`SubcategoriasModule`
+`SubcategoriesModule`
 
 ## Estado
 
@@ -135,9 +120,9 @@ Actualmente considera:
 ## Estructura Actual
 
 ```text
-SubcategoriasModule
-├── SubcategoriasController
-└── SubcategoriasService
+SubcategoriesModule
+├── SubcategoriesController
+└── SubcategoriesService
 ```
 
 ## Operaciones Implementadas
@@ -172,7 +157,7 @@ La necesidad de crear un módulo específico para Categorías podrá evaluarse s
 
 ## Módulo
 
-`EmprendedoresModule`
+`EntrepreneursModule`
 
 ## Estado
 
@@ -191,35 +176,16 @@ Actualmente considera:
 ## Estructura Actual
 
 ```text
-EmprendedoresModule
-├── EmprendedoresController
-└── EmprendedoresService
+EntrepreneursModule
+├── EntrepreneursController
+└── EntrepreneursService
 ```
 
-Los modelos y DTO asociados se encuentran centralizados en:
+Los modelos y DTOs se encuentran organizados en `src/models/` y `src/dto/`. La representación resumida de productos utiliza el contrato `ProductSummaryDto`, compartido con las consultas del catálogo.
 
-```text
-src/model/emprendedor.model.ts
+## Operaciones principales
 
-src/model/dtos/EmprendedorResumen.dto.ts
-src/model/dtos/EmprendedorDetalle.dto.ts
-```
-
-La representación resumida de productos reutiliza:
-
-```text
-src/model/dtos/ProductoResumen.dto.ts
-```
-
-## Operaciones Implementadas
-
-```typescript
-obtenerEmprendedores()
-
-obtenerEmprendedorPorId()
-
-obtenerProductosPorEmprendedor()
-```
+El servicio de emprendedores atiende el listado público, el detalle público por identificador y la consulta de productos asociados. La búsqueda de productos se delega al servicio del catálogo para no duplicar datos ni reglas de negocio.
 
 ## Relación con Productos
 
@@ -240,33 +206,33 @@ Producto
 Cada producto incorpora:
 
 ```typescript
-emprendedorId: number;
+entrepreneurId: number;
 ```
 
 para identificar al emprendedor al cual pertenece.
 
-Para obtener sus productos, `EmprendedoresService` utiliza `ProductosService`.
+Para obtener sus productos, `EntrepreneursService` utiliza `ProductsService`.
 
 ```text
-EmprendedoresController
+EntrepreneursController
           |
           v
-EmprendedoresService
+EntrepreneursService
           |
           v
-ProductosService
+ProductsService
           |
           v
-ProductoResumenDto[]
+ProductSummaryDto[]
 ```
 
 ---
 
 # Favoritos
 
-## Módulo Propuesto
+## Módulo conceptual (no confirmado como implementado)
 
-`FavoritosModule`
+`FavoritesModule`
 
 ## Estado
 
@@ -286,23 +252,17 @@ Actualmente se han identificado las siguientes operaciones:
 - Agregar un producto a favoritos.
 - Eliminar un producto de favoritos.
 
-## Estructura Propuesta
+## Posible organización (referencial)
 
 ```text
-FavoritosModule
-├── FavoritosController
-└── FavoritosService
+FavoritesModule
+├── FavoritesController
+└── FavoritesService
 ```
 
-## Operaciones Identificadas
+## Operaciones identificadas
 
-```typescript
-obtenerFavoritos()
-
-agregarFavorito()
-
-eliminarFavorito()
-```
+Las operaciones planteadas en esta sección son **requerimientos funcionales**, no métodos confirmados del repositorio. Su contrato se definirá al implementarse.
 
 Los contratos preliminares se encuentran documentados en [[Endpoints]] y [[DTOs]].
 
@@ -310,13 +270,13 @@ Los contratos preliminares se encuentran documentados en [[Endpoints]] y [[DTOs]
 
 # Usuarios
 
-## Módulo Propuesto
+## Módulo conceptual (no confirmado como implementado)
 
-`UsuariosModule`
+`UsersModule`
 
-## Estado
+## Alcance documental
 
- Pendiente de implementación
+Los módulos y contratos específicos de clientes o usuarios deben comprobarse en la versión vigente de `develop`, ya que el documento original antecede a cambios de integración de clientes. No se deben inferir endpoints privados de autenticación o perfil a partir del sitemap.
 
 ## Responsabilidades
 
@@ -336,23 +296,23 @@ A partir del sitemap también se han identificado futuras responsabilidades rela
 - Puntos Verdes.
 - Roles de usuario.
 
-## Estructura Propuesta
+## Posible organización (referencial)
 
 ```text
-UsuariosModule
-├── UsuariosController
-└── UsuariosService
+UsersModule
+├── UsersController
+└── UsersService
 ```
 
-> **Pendiente de definición:** determinar qué funcionalidades pertenecerán directamente a `UsuariosModule` y cuáles requerirán módulos independientes, por ejemplo Autenticación, Pedidos o Direcciones.
+> **Pendiente de definición:** determinar qué funcionalidades pertenecerán directamente a `UsersModule` y cuáles requerirán módulos independientes, por ejemplo Autenticación, Pedidos o Direcciones.
 
 ---
 
 # Carrito
 
-## Módulo Propuesto
+## Módulo conceptual (no confirmado como implementado)
 
-`CarritoModule`
+`CartModule`
 
 ## Estado
 
@@ -373,25 +333,17 @@ Actualmente considera:
 - Actualizar cantidades.
 - Eliminar productos.
 
-## Estructura Propuesta
+## Posible organización (referencial)
 
 ```text
-CarritoModule
-├── CarritoController
-└── CarritoService
+CartModule
+├── CartController
+└── CartService
 ```
 
-## Operaciones Identificadas
+## Operaciones identificadas
 
-```typescript
-obtenerCarrito()
-
-agregarProducto()
-
-actualizarCantidad()
-
-eliminarProducto()
-```
+Las operaciones planteadas en esta sección son **requerimientos funcionales**, no métodos confirmados del repositorio. Su contrato se definirá al implementarse.
 
 Los DTO preliminares asociados al carrito se encuentran definidos en [[DTOs]].
 
@@ -399,9 +351,9 @@ Los DTO preliminares asociados al carrito se encuentran definidos en [[DTOs]].
 
 # Artículos
 
-## Módulo Propuesto
+## Módulo conceptual (no confirmado como implementado)
 
-`ArticulosModule`
+`ArticlesModule`
 
 ## Estado
 
@@ -415,18 +367,14 @@ Funcionalidad asociada:
 
 [[Artículos de nuestro Blog]]
 
-Actualmente se ha identificado inicialmente la operación:
+Actualmente se identifica la consulta pública de artículos. El nombre del método y sus parámetros deberán definirse con la implementación.
 
-```typescript
-obtenerArticulos()
-```
-
-## Estructura Propuesta
+## Posible organización (referencial)
 
 ```text
-ArticulosModule
-├── ArticulosController
-└── ArticulosService
+ArticlesModule
+├── ArticlesController
+└── ArticlesService
 ```
 
 A partir del sitemap podrán incorporarse posteriormente funcionalidades relacionadas con:
@@ -438,83 +386,110 @@ A partir del sitemap podrán incorporarse posteriormente funcionalidades relacio
 
 ---
 
+# Pendientes funcionales identificados en UX/UI
+
+Además de Favoritos, Carrito y Artículos, los antecedentes compartidos del wireframe y sitemap contemplan funcionalidades de las cuentas de compradores y emprendedores que todavía no están desarrolladas como dominios independientes en esta documentación.
+
+Las siguientes agrupaciones son **propuestas de responsabilidad de negocio**, no una instrucción de crear un módulo por cada pantalla ni una afirmación de que existan clases o endpoints:
+
+| Área UX/UI | Funcionalidades identificadas | Posible responsabilidad backend | Situación documental |
+| --- | --- | --- | --- |
+| Cuenta de usuario | [[Registro de Usuario]], [[Autenticación]], [[Perfil de Usuario]] | Cuentas, identidad, información del perfil y permisos | Revisar el soporte vigente de clientes; autenticación no confirmada |
+| Cuenta de usuario | [[Direcciones]] | Dirección de contacto, despacho y asociación con cuenta | Pendiente |
+| Cuenta de usuario | [[Mis Compras]] | Historial y detalle de pedidos o compras | Pendiente |
+| Cuenta de usuario | [[Devoluciones]] | Solicitudes de devolución y seguimiento | Pendiente |
+| Cuenta de usuario | [[Puntos Verdes]] | Saldo, movimientos o beneficios, según definición de producto | Pendiente de reglas de negocio |
+| Compra | Métodos de pago y pagos | Registro de información necesaria para el pago, según definición posterior | Pendiente de reglas y contratos |
+| Compra | Envíos | Datos de entrega y seguimiento, si el flujo de compra lo requiere | Pendiente de definición |
+| Cuenta de emprendedor | [[Dashboard del Emprendedor]] | Resúmenes e indicadores privados | Pendiente |
+| Cuenta de emprendedor | [[Perfil del Emprendedor]] | Consulta y edición de información privada del emprendimiento | Pendiente |
+| Cuenta de emprendedor | [[Mis Productos]] | Gestión de catálogo propio por emprendedor | Pendiente |
+| Cuenta de emprendedor | [[Mis Ventas]] | Consulta y administración de ventas | Pendiente |
+| Cuenta de emprendedor | Métricas, reseñas, facturación, devoluciones/reembolsos e inbox | Funciones administrativas identificadas en antecedentes del sitemap | Pendiente de definición |
+| Contenido | [[Artículos de nuestro Blog]] | Consulta y publicación de contenido editorial | Pendiente |
+
+## Criterios para convertir estos pendientes en módulos
+
+1. Revisar si las operaciones ya están cubiertas por un módulo existente, especialmente clientes/usuarios, productos y emprendedores.
+2. Definir reglas de negocio, propiedad de los datos y operaciones antes de crear controllers, services o DTOs.
+3. Evitar replicar un módulo por cada componente visual del wireframe.
+4. Registrar cualquier desarrollo nuevo en el backlog y comprobar que no exista un issue equivalente.
+5. Incorporar a [[Endpoints]] y [[DTOs]] solamente los contratos efectivamente definidos, distinguiendo propuestas de implementaciones.
+
+## Relación conceptual entre áreas
+
+```mermaid
+flowchart TD
+    UX["Wireframes y sitemap UX/UI"] --> PUBLIC["Catálogo público"]
+    UX --> BUYER["Cuenta de comprador"]
+    UX --> SELLER["Cuenta de emprendedor"]
+    PUBLIC --> PROD["ProductsModule"]
+    PUBLIC --> SUB["SubcategoriesModule"]
+    PUBLIC --> ENT["EntrepreneursModule"]
+    BUYER -. "Por definir" .-> ACCOUNT["Cuentas, carrito, favoritos, pedidos, pagos y devoluciones"]
+    SELLER -. "Por definir" .-> ADMIN["Perfil privado, productos, ventas y dashboard"]
+```
+
+La representación es **conceptual**: los nodos de áreas pendientes no equivalen a módulos implementados.
+
+---
+
 # Organización General Actual
 
-La estructura actual del Backend considera los siguientes módulos implementados:
+Los módulos de catálogo que se documentan en esta página son:
 
 ```text
 AppModule
 │
-├── ProductosModule
-├── SubcategoriasModule
-└── EmprendedoresModule
+├── ProductsModule
+├── SubcategoriesModule
+└── EntrepreneursModule
 ```
 
-Los demás dominios identificados serán incorporados progresivamente.
+Los demás dominios se incorporan según las decisiones del equipo y las necesidades de la API. Esta enumeración no reemplaza la revisión de `AppModule`, particularmente para componentes de clientes o usuarios incorporados en otros cambios.
 
 Conceptualmente, la arquitectura proyectada podrá evolucionar hacia:
 
 ```text
 AppModule
 │
-├── ProductosModule                  
-├── SubcategoriasModule              
-├── EmprendedoresModule              
-├── FavoritosModule                  
-├── UsuariosModule                   
-├── CarritoModule                    
-└── ArticulosModule                  
+├── ProductsModule                  
+├── SubcategoriesModule              
+├── EntrepreneursModule              
+├── FavoritesModule                  
+├── UsersModule                   
+├── CartModule                    
+└── ArticlesModule                  
 ```
 
 ---
 
 # Organización de Modelos y DTOs
 
-Actualmente los modelos de dominio y DTO se encuentran centralizados bajo:
-
-```text
-src/model/
-```
-
-La estructura utilizada es aproximadamente:
+Como resultado de la normalización del código, los modelos y DTOs utilizan **nombres en inglés** y se organizan en directorios independientes.
 
 ```text
 src/
-│
-├── model/
-│   ├── dtos/
-│   │   ├── EmprendedorDetalle.dto.ts
-│   │   ├── EmprendedorResumen.dto.ts
-│   │   ├── ProductoResumen.dto.ts
-│   │   └── ...
-│   │
-│   ├── categoria.model.ts
-│   ├── emprendedor.model.ts
-│   ├── huella-verde.model.ts
-│   ├── producto.model.ts
-│   ├── subcategoria.model.ts
-│   └── valoracion.model.ts
-│
+├── models/
+│   ├── product.model.ts
+│   ├── entrepreneur.model.ts
+│   └── ...
+├── dto/
+│   ├── product-summary.dto.ts
+│   ├── product-search.dto.ts
+│   ├── product-detail.dto.ts
+│   └── ...
 ├── productos/
-│   ├── productos.module.ts
-│   ├── productos.controller.ts
-│   └── productos.service.ts
-│
 ├── subcategorias/
-│   ├── subcategorias.module.ts
-│   ├── subcategorias.controller.ts
-│   └── subcategorias.service.ts
-│
 ├── emprendedores/
-│   ├── emprendedores.module.ts
-│   ├── emprendedores.controller.ts
-│   └── emprendedores.service.ts
-│
+├── common/
 ├── app.module.ts
 └── main.ts
 ```
 
-Esta estructura refleja la implementación actual y podrá evolucionar durante el desarrollo.
+La estructura es **ilustrativa**, no un inventario exhaustivo de archivos. Para conocer las clases, propiedades y contratos precisos, consultar el código integrado en `develop` y la página [[DTOs]].
+
+Las rutas HTTP pueden conservar su nomenclatura en español aun cuando las clases, DTOs y propiedades internas se encuentren nombrados en inglés.
 
 ---
 
@@ -522,25 +497,34 @@ Esta estructura refleja la implementación actual y podrá evolucionar durante e
 
 | Funcionalidad | Dominio / Módulo | Estado |
 | --- | --- | --- |
-| [[Búsqueda de Productos]] | `ProductosModule` |  Implementado |
-| [[Carrusel de Ofertas]] | `ProductosModule` |  Implementado |
-| [[Productos más Populares]] | `ProductosModule` |  Implementado |
-| [[Novedades o Nuevos Productos]] | `ProductosModule` |  Implementado |
-| [[Detalle de Producto]] | `ProductosModule` |  Implementado |
-| [[Huella Verde del Producto]] | `ProductosModule` |  Implementado |
-| [[Valoraciones de Producto]] | `ProductosModule` |  Implementado |
-| [[Productos Relacionados]] | `ProductosModule` |  Implementado |
-| [[Subcategorías Existentes]] | `SubcategoriasModule` |  Implementado |
-| [[Productos por Subcategoría]] | `SubcategoriasModule` |  Implementado |
-| [[Productos más Populares por Subcategoría]] | `SubcategoriasModule` |  Implementado |
-| [[Nuestros Emprendedores]] | `EmprendedoresModule` |  Implementado |
-| [[Perfil de Emprendedor]] | `EmprendedoresModule` |  Implementado |
-| [[Productos del Emprendedor]] | `EmprendedoresModule` / `ProductosModule` |  Implementado |
-| [[Favoritos]] | `FavoritosModule` |  Pendiente |
-| [[Perfil de Usuario]] | `UsuariosModule` |  Pendiente |
-| [[Autenticación]] | Por definir |  Pendiente |
-| [[Carrito de Compras]] | `CarritoModule` |  Pendiente |
-| [[Artículos de nuestro Blog]] | `ArticulosModule` |  Pendiente |
+| [[Búsqueda de Productos]] | `ProductsModule` |  Implementado |
+| [[Carrusel de Ofertas]] | `ProductsModule` |  Implementado |
+| [[Productos más Populares]] | `ProductsModule` |  Implementado |
+| [[Novedades o Nuevos Productos]] | `ProductsModule` |  Implementado |
+| [[Detalle de Producto]] | `ProductsModule` |  Implementado |
+| [[Huella Verde del Producto]] | `ProductsModule` |  Implementado |
+| [[Valoraciones de Producto]] | `ProductsModule` |  Implementado |
+| [[Productos Relacionados]] | `ProductsModule` |  Implementado |
+| [[Subcategorías Existentes]] | `SubcategoriesModule` |  Implementado |
+| [[Productos por Subcategoría]] | `SubcategoriesModule` |  Implementado |
+| [[Productos más Populares por Subcategoría]] | `SubcategoriesModule` |  Implementado |
+| [[Nuestros Emprendedores]] | `EntrepreneursModule` |  Implementado |
+| [[Perfil de Emprendedor]] | `EntrepreneursModule` |  Implementado |
+| [[Productos del Emprendedor]] | `EntrepreneursModule` / `ProductsModule` |  Implementado |
+| [[Favoritos]] | `FavoritesModule` |  Pendiente |
+| [[Perfil de Usuario]] | Usuarios / clientes: verificar contrato vigente | Por comprobar |
+| [[Autenticación]] | Identificación / autorización | Sin contrato confirmado |
+| [[Carrito de Compras]] | `CartModule` |  Pendiente |
+| [[Artículos de nuestro Blog]] | `ArticlesModule` |  Pendiente |
+| [[Registro de Usuario]] | Cuentas / autenticación por definir | Por comprobar |
+| [[Direcciones]] | Direcciones / cuenta de usuario | Pendiente |
+| [[Mis Compras]] | Pedidos / compras | Pendiente |
+| [[Devoluciones]] | Devoluciones / pedidos | Pendiente |
+| [[Puntos Verdes]] | Beneficios / cuenta de usuario | Pendiente |
+| [[Dashboard del Emprendedor]] | Administración del emprendedor | Pendiente |
+| [[Perfil del Emprendedor]] | Administración del emprendedor | Pendiente |
+| [[Mis Productos]] | Productos / emprendedores | Pendiente |
+| [[Mis Ventas]] | Ventas / pedidos | Pendiente |
 
 ---
 
@@ -548,18 +532,18 @@ Esta estructura refleja la implementación actual y podrá evolucionar durante e
 
 Los módulos pueden utilizar servicios proporcionados por otros módulos cuando una funcionalidad cruza responsabilidades de dominio.
 
-Actualmente existe la siguiente relación:
+La relación documentada para la consulta de productos de un emprendedor es:
 
 ```text
-EmprendedoresModule
+EntrepreneursModule
         |
         | imports
         v
-ProductosModule
+ProductsModule
         |
         | exports
         v
-ProductosService
+ProductsService
 ```
 
 Esto permite que:
@@ -568,7 +552,7 @@ Esto permite que:
 GET /emprendedores/:emprendedorId/productos
 ```
 
-pueda ser recibido por `EmprendedoresController`, mientras que la lógica de búsqueda de productos permanece dentro de `ProductosService`.
+pueda ser recibido por `EntrepreneursController`, mientras que la lógica de búsqueda de productos permanece dentro de `ProductsService`.
 
 De esta forma se evita duplicar responsabilidades entre servicios.
 
@@ -595,23 +579,31 @@ Productos
 Muchas operaciones y reglas propias
     |
     v
-ProductosModule
+ProductsModule
 ```
 
 Mientras que una sección exclusivamente visual de Frontend podría no requerir un módulo Backend específico.
 
 ---
 
-# Estado
+# Referencias de documentación
 
-| Dominio | Módulo | Estado |
-| --- | --- | --- |
-| Productos | `ProductosModule` |  Implementado |
-| Subcategorías | `SubcategoriasModule` |  Implementado |
-| Emprendedores | `EmprendedoresModule` |  Implementado |
-| Favoritos | `FavoritosModule` |  Pendiente |
-| Usuarios | `UsuariosModule` |  Pendiente |
-| Carrito | `CarritoModule` |  Pendiente |
-| Artículos | `ArticulosModule` |  Pendiente |
+- [[Funcionalidades Backend]]
+- [[Servicios de la API]]
+- [[Endpoints]]
+- [[DTOs]]
+- [[OpenAPI y Swagger]]
+- [[Componentes Transversales]]
+- [[Instalación y Configuración Local]]
+- [[Docker]]
+- [[Despliegue]]
 
-El estado específico de los endpoints asociados a estos módulos se encuentra centralizado en [[Endpoints]].
+La descripción de arquitectura corresponde a los antecedentes disponibles hasta el **13 de octubre de 2026**. Los nombres y contratos específicos que no se han contrastado directamente con los archivos más recientes se presentan como referencias conceptuales, no como garantías de implementación.
+
+---
+
+# Componentes transversales
+
+Además de los módulos de negocio, el backend incorpora componentes compartidos para el tratamiento de solicitudes HTTP. La trazabilidad mediante middleware, la gestión de excepciones y la validación de contratos REST forman parte del trabajo integrado hasta el 13 de octubre de 2026.
+
+Estos componentes no deben representarse como dominios comerciales independientes; se documentan de forma transversal en [[Componentes Transversales]].
