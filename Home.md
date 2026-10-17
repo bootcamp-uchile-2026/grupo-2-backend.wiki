@@ -390,38 +390,39 @@ Para conocer las convenciones de ramas, commits y revisión de cambios, consulta
 
 # Docker y despliegue
 
-La documentación de infraestructura complementa las instrucciones de ejecución local.
+La documentación de infraestructura complementa las instrucciones de ejecución local y describe cómo se construye, ejecuta y publica **BuenOrigen Backend** en los entornos utilizados por el equipo.
 
 Su objetivo es permitir que los integrantes del equipo comprendan cómo se construye, configura, ejecuta y publica la aplicación en los entornos utilizados por BuenOrigen.
 
 ## Docker
 
-La página [[Docker]] reunirá la configuración efectivamente incorporada al proyecto.
+La página [[Docker]] documenta la configuración de contenedores utilizada por BuenOrigen Backend.
 
-Según los archivos y servicios disponibles, podrá incluir:
+Incluye:
 
-- Construcción de imágenes.
-- Configuración del contenedor de la aplicación.
-- Archivos Dockerfile y Compose.
-- Variables de entorno.
-- Puertos y servicios.
-- Comandos de ejecución y detención.
-- Verificaciones de funcionamiento.
+- Archivos `Dockerfile` y `.dockerignore`.
+- Construcción de imágenes Docker.
+- Ejecución y verificación de contenedores.
+- Publicación de puertos.
+- Comprobación de Swagger.
+- Buenas prácticas de seguridad y revisión de logs.
+
+**Estado:** la imagen `buenorigen-backend:qa` se construyó correctamente y el contenedor de QA se ejecutó tanto localmente como en la VM de Oracle Cloud.
 
 ## Despliegue
 
-La página [[Despliegue]] describirá la infraestructura realmente utilizada por el equipo.
+La página [[Despliegue]] describe la infraestructura utilizada para ejecutar BuenOrigen Backend en Oracle Cloud.
 
-Cuando se encuentre disponible, incluirá:
+Incluye:
 
-- Plataforma o servidor de alojamiento.
-- Requisitos de configuración.
-- Variables de entorno necesarias.
-- Procedimiento de publicación.
-- Dirección de acceso a la API.
-- Acceso a Swagger.
-- Comprobaciones de funcionamiento.
-- Procedimiento de actualización.
+- Acceso a la máquina virtual mediante SSH.
+- Actualización del código desde GitHub.
+- Ejecución de contenedores en la VM.
+- Configuración de puertos y reglas de ingreso.
+- Verificación de disponibilidad de la API y Swagger.
+- Diagnóstico, seguridad y procedimientos de actualización.
+
+**Estado:** el contenedor de QA se ejecutó en Oracle Cloud y Swagger respondió correctamente desde la VM y desde un navegador externo.
 
 Los enlaces anteriores permiten reservar un lugar para estas páginas en la Wiki. Su contenido se completará a partir de los archivos y procedimientos efectivamente implementados por el equipo; el enlace no implica que la funcionalidad ya esté terminada.
 
