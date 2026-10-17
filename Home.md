@@ -424,8 +424,6 @@ Incluye:
 
 **Estado:** el contenedor de QA se ejecutó en Oracle Cloud y Swagger respondió correctamente desde la VM y desde un navegador externo.
 
-Los enlaces anteriores permiten reservar un lugar para estas páginas en la Wiki. Su contenido se completará a partir de los archivos y procedimientos efectivamente implementados por el equipo; el enlace no implica que la funcionalidad ya esté terminada.
-
 ---
 
 # Relación entre funcionalidades y dominios
