@@ -313,4 +313,3 @@ El modelo de datos contempla las estructuras necesarias para estas operaciones, 
 
 Los contratos específicos de las operaciones deben consultarse en Swagger y en el código fuente vigente.
 
-**Actualización:** Hito 3 — 15 de noviembre de 2026.
