@@ -1,3 +1,4 @@
+
 # BuenOrigen
 
 ## Inicio
@@ -25,11 +26,11 @@
 - [[Perfil de Emprendedor]]
 - [[Productos del Emprendedor]]
 
-### Página de Subcategoría
+### Categorías
 
-- [[Subcategorías Existentes]]
-- [[Productos por Subcategoría]]
-- [[Productos más Populares por Subcategoría]]
+- [[Categorías Existentes]]
+- [[Productos por Categoría]]
+- [[Productos más Populares por Categoría]]
 
 ### Detalle de Producto
 
@@ -62,6 +63,12 @@
 - [[Servicios de la API]]
 - [[Componentes Transversales]]
 
+## Modelo de Datos y Persistencia
+
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Migraciones y Datos de Prueba]]
+
 ## Contratos de API
 
 - [[Endpoints]]
@@ -71,18 +78,9 @@
 ## Desarrollo
 
 - [[Flujo de Git]]
-
-## Instalación y Configuración Local
-
 - [[Instalación y Configuración Local]]
 
 ## Docker y Despliegue
 
 - [[Docker]]
 - [[Despliegue]]
-
-## Modelo de Datos y Persistencia
-
-- [[Modelo de Datos]]
-- [[Diagrama Entidad Relación]]
-- [[Migraciones y Datos de Prueba]]
