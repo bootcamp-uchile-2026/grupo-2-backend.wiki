@@ -1,234 +1,316 @@
 # Funcionalidades Backend
 
-Esta página describe las funcionalidades de **BuenOrigen** que requieren soporte de la API REST, tomando como referencia los flujos, wireframes y sitemap de UX/UI y las implementaciones documentadas en el backend.
+Esta página documenta las funcionalidades de BuenOrigen que requieren soporte de la API REST, considerando los requerimientos de UX/UI, las reglas de negocio y la implementación desarrollada durante el Hito 3.
 
-El backend **no implementa las pantallas**: proporciona datos, aplica reglas de negocio y expone contratos HTTP para que las aplicaciones Frontend y Mobile puedan construirlas.
-
-> **Alcance de esta documentación:** las operaciones de catálogo, subcategorías y emprendedores están respaldadas por los antecedentes del proyecto. Los nombres técnicos corresponden a las convenciones en inglés adoptadas en el código durante la normalización del 13 de octubre de 2026. Para verificar detalles de parámetros, DTOs y códigos de respuesta específicos, la referencia es [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]]. Las funcionalidades adicionales de UX/UI no deben interpretarse automáticamente como endpoints implementados.
+El Backend proporciona información, ejecuta reglas de negocio, administra la persistencia y expone servicios para las aplicaciones Frontend y Mobile.
 
 ---
 
-## Criterios de documentación
+# Estados de Implementación
 
-- **Implementada:** existe un endpoint o servicio de soporte documentado para esa funcionalidad.
-- **Definida en UX/UI:** la funcionalidad forma parte del diseño, sin que esta página acredite una implementación completa en backend.
-- **Parcial o por precisar:** existe soporte relacionado, pero no está confirmado el alcance completo del flujo de usuario.
+| Estado | Descripción |
+|---|---|
+| Implementado | La funcionalidad dispone de servicios incorporados en develop. |
+| Parcial | Existe soporte para una parte de la funcionalidad. |
+| Desarrollado | La funcionalidad fue desarrollada, pero se encuentra pendiente de integración. |
+| Pendiente | La funcionalidad requiere desarrollo. |
 
-Esta clasificación describe la **cobertura funcional**, no constituye un seguimiento de entregas o hitos.
-
----
-
-## Página de Inicio
-
-### Carrusel de Ofertas
-
-- **Página:** [[Carrusel de Ofertas]]
-- **Dominio:** Productos.
-- **Operación documentada:** `GET /productos/ofertas`.
-- **Soporte:** consulta de productos que tienen un precio de oferta y entrega información para representar la oferta.
-- **Cobertura:** implementada.
-
-La eventual vigencia temporal de ofertas depende de que existan reglas y datos específicos para ello; no se debe presumir esa funcionalidad.
-
-### Productos más Populares
-
-- **Página:** [[Productos más Populares]]
-- **Dominio:** Productos.
-- **Operación documentada:** `GET /productos/mas-vendidos`.
-- **Soporte:** consulta de productos ordenados mediante una métrica de ventas, con límite de resultados cuando corresponde.
-- **Cobertura:** implementada.
-
-En el modelo normalizado se utiliza la propiedad `salesLastMonth` para representar las ventas del último mes. La popularidad documentada responde a este criterio, no a un algoritmo de recomendaciones.
-
-### Novedades o Nuevos Productos
-
-- **Página:** [[Novedades o Nuevos Productos]]
-- **Dominio:** Productos.
-- **Operación documentada:** `GET /productos/nuevos`.
-- **Soporte:** consulta de productos ordenados por su fecha de creación, utilizando la propiedad `createdAt`.
-- **Cobertura:** implementada.
-
-### Nuestros Emprendedores
-
-- **Página:** [[Nuestros Emprendedores]]
-- **Dominio:** Emprendedores.
-- **Operación documentada:** `GET /emprendedores`.
-- **Soporte:** consulta pública del directorio y uso de los datos en una sección destacada de la página de inicio.
-- **Cobertura:** implementada.
-
-### Artículos de nuestro Blog
-
-- **Página:** [[Artículos de nuestro Blog]]
-- **Dominio funcional identificado:** Artículos.
-- **Operación propuesta en la documentación funcional:** `GET /articulos`.
-- **Cobertura:** definida en UX/UI; no se acredita como implementada.
+Los estados corresponden a la cobertura funcional del Backend y no necesariamente al estado completo de las interfaces Frontend y Mobile.
 
 ---
 
-## Catálogo y Detalle de Producto
+# Página de Inicio
 
-| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
-| --- | --- | --- | --- |
-| Búsqueda de productos | [[Búsqueda de Productos]] | `GET /productos` | Implementada |
-| Detalle de producto | [[Detalle de Producto]] | `GET /productos/:productoId` | Implementada |
-| Huella Verde | [[Huella Verde del Producto]] | `GET /productos/:productoId/huella-verde` | Implementada |
-| Valoraciones públicas | [[Valoraciones de Producto]] | `GET /productos/:productoId/valoraciones` | Implementada |
-| Productos relacionados | [[Productos Relacionados]] | `GET /productos/:productoId/relacionados` | Implementada |
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| [[Carrusel de Ofertas]] | `GET /products/offers` | Implementado |
+| [[Productos más Populares]] | `GET /products/best-sellers` | Implementado |
+| [[Novedades o Nuevos Productos]] | `GET /products/new` | Implementado |
+| [[Nuestros Emprendedores]] | `GET /producers` | Implementado |
+| [[Artículos de nuestro Blog]] | Consulta pública de artículos | Implementado |
 
-### Búsqueda de Productos
+## Ofertas
 
-El backend recibe los criterios de consulta documentados y devuelve los productos coincidentes. La ausencia de coincidencias se representa mediante una colección vacía, cuando corresponde al contrato de búsqueda. Los parámetros admitidos deben consultarse en [[Endpoints]] para evitar mantener ejemplos desactualizados.
+Permite consultar productos que cuentan con una oferta vigente durante el período definido para esta.
 
-### Detalle de Producto
+El Backend calcula el precio efectivo y el porcentaje de descuento correspondiente.
 
-La consulta utiliza el identificador del producto y devuelve la información de detalle. Si el producto solicitado no existe, debe responder mediante el tratamiento HTTP de recurso no encontrado definido por la API.
+## Productos más populares
 
-### Huella Verde del Producto
+Permite consultar los productos con mayor cantidad de unidades netas vendidas durante los últimos 30 días.
 
-Expone información ambiental asociada al producto cuando se encuentra disponible en sus datos, según el contrato documentado. No debe confundirse con una certificación externa independiente.
+Se consideran los pedidos entregados y se descuentan las unidades correspondientes a devoluciones completadas.
 
-### Valoraciones de Producto
+## Novedades
 
-Permite consultar las valoraciones públicas de un producto. El servicio contempla verificar la existencia del producto y devolver la colección correspondiente.
+Permite consultar productos recientes mediante consultas paginadas y ordenadas por fecha de creación, conforme a los parámetros correspondientes.
 
-### Productos Relacionados
+## Emprendedores
 
-Obtiene productos de la misma subcategoría, excluye el producto consultado y utiliza los criterios de ordenamiento y límite definidos en el servicio.
+Permite consultar información pública de los productores registrados y activos.
 
----
+## Artículos
 
-## Subcategorías
-
-| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
-| --- | --- | --- | --- |
-| Subcategorías de una categoría | [[Subcategorías Existentes]] | `GET /categorias/:categoriaId/subcategorias` | Implementada |
-| Productos por subcategoría | [[Productos por Subcategoría]] | `GET /subcategorias/:subcategoriaId/productos` | Implementada |
-| Productos populares por subcategoría | [[Productos más Populares por Subcategoría]] | `GET /subcategorias/:subcategoriaId/productos/populares` | Implementada |
-
-Estas operaciones permiten navegar por la clasificación del catálogo, obtener los productos vinculados a una subcategoría y consultar su selección popular. La definición del comportamiento ante identificadores inexistentes y parámetros inválidos corresponde a los contratos REST documentados.
+Permite consultar los artículos publicados del blog de BuenOrigen.
 
 ---
 
-## Emprendedores: consultas públicas
+# Catálogo de Productos
 
-| Funcionalidad | Página de la Wiki | Operación documentada | Cobertura |
-| --- | --- | --- | --- |
-| Directorio de emprendedores | [[Nuestros Emprendedores]] | `GET /emprendedores` | Implementada |
-| Perfil público | [[Perfil de Emprendedor]] | `GET /emprendedores/:emprendedorId` | Implementada |
-| Productos del emprendedor | [[Productos del Emprendedor]] | `GET /emprendedores/:emprendedorId/productos` | Implementada |
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| [[Búsqueda de Productos]] | `GET /products` | Implementado |
+| [[Categorías Existentes]] | `GET /categories` | Implementado |
+| [[Categorías Existentes]] | `GET /categories/:categoryId` | Implementado |
+| [[Productos por Categoría]] | `GET /products?categoryId=9` | Implementado |
+| [[Productos más Populares por Categoría]] | Filtro por categoría de productos más vendidos | Parcial |
+| Filtros por atributos de sustentabilidad | Ampliación de filtros del catálogo | Pendiente |
 
-La consulta del perfil público debe limitarse a información destinada a exposición pública. La consulta de productos se relaciona con el identificador del emprendedor, representado como `entrepreneurId` en el modelo normalizado de productos.
+## Búsqueda y filtros
 
-El acceso a productos asociados debe reutilizar la fuente y las operaciones del catálogo, evitando presentar una colección duplicada e independiente como si fuera la fuente principal.
+La consulta general del catálogo permite combinar filtros por:
 
----
+- Nombre del producto.
+- Categoría.
+- Productor.
 
-## Funcionalidades identificadas en UX/UI
+También permite aplicar paginación y ordenamiento.
 
-Las siguientes funcionalidades forman parte de la estructura funcional de BuenOrigen. Su inclusión en esta Wiki **no equivale a declarar implementadas todas las operaciones necesarias**.
+Los filtros por atributos de sustentabilidad se incorporarán conforme a las actividades pendientes del Hito 3.
 
-### Header
+## Visibilidad del catálogo
 
-- [[Favoritos]]: listado y administración de productos guardados.
-- [[Carrito de Compras]]: consulta, incorporación, actualización y eliminación de artículos del carrito.
-- [[Perfil de Usuario]]: acceso a datos vinculados a la cuenta.
+Las consultas públicas consideran productos activos asociados a productores activos.
 
-### Cuenta de Usuario
+Los productos sin stock pueden continuar visibles, indicando su condición de disponibilidad.
 
-- [[Autenticación]]
-- [[Registro de Usuario]]
-- [[Perfil de Usuario]]
-- [[Direcciones]]
-- [[Mis Compras]]
-- [[Devoluciones]]
-- [[Puntos Verdes]]
-
-La disponibilidad de rutas individuales para usuarios no debe inferirse a partir de la existencia de un modelo o módulo. En particular, los endpoints `customers/me` fueron retirados mientras no existiera un mecanismo adecuado de identificación individual.
-
-### Cuenta de Emprendedor
-
-- [[Dashboard del Emprendedor]]
-- [[Perfil del Emprendedor]]
-- [[Mis Productos]]
-- [[Mis Ventas]]
-
-Estas pantallas privadas son conceptualmente distintas de [[Perfil de Emprendedor]], que describe la vista pública. Las reglas de autorización y la totalidad de las operaciones administrativas deben documentarse solo cuando estén implementadas.
-
-### Blog y otras operaciones comerciales
-
-- [[Artículos de nuestro Blog]]
-- Compras, devoluciones y operaciones vinculadas al pago o envío, según el alcance funcional acordado.
+Durante el Hito 3 se eliminó el nivel de subcategorías, permitiendo consultar directamente los productos asociados a una categoría.
 
 ---
 
+# Detalle de Producto
 
-## Matriz complementaria de requerimientos pendientes de UX/UI
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| [[Detalle de Producto]] | `GET /products/:productId` | Implementado |
+| [[Huella Verde del Producto]] | `GET /products/:productId/green-footprint` | Implementado |
+| [[Valoraciones de Producto]] | `GET /products/:productId/reviews` | Implementado |
+| [[Productos Relacionados]] | `GET /products/:productId/related` | Implementado |
 
-Estas necesidades corresponden al sitemap y a los antecedentes funcionales compartidos; **no son endpoints ni métodos confirmados**. Antes de incorporarlas al código deberán acordarse reglas, contratos y el issue correspondiente.
+## Información disponible
 
-| Área | Funcionalidad | Necesidad backend prevista | Situación |
-| --- | --- | --- | --- |
-| Cuenta de comprador | [[Registro de Usuario]] y [[Autenticación]] | Registro, identificación y control de acceso | Alcance vigente por comprobar |
-| Cuenta de comprador | [[Perfil de Usuario]] | Consulta y mantenimiento de datos de cuenta | Comprobar soporte de clientes vigente |
-| Cuenta de comprador | [[Direcciones]] | Guardar y administrar direcciones | Pendiente |
-| Cuenta de comprador | [[Mis Compras]] | Consultar historial y detalle de compras | Pendiente |
-| Cuenta de comprador | [[Devoluciones]] | Solicitar y consultar devoluciones | Pendiente |
-| Cuenta de comprador | [[Puntos Verdes]] | Consultar beneficios, saldos o movimientos según reglas pendientes | Pendiente |
-| Compra | [[Carrito de Compras]] | Productos, cantidades y totales | Pendiente |
-| Compra | Métodos de pago y pagos | Operaciones de pago según flujo a definir | Pendiente |
-| Compra | Envíos | Información de entrega y seguimiento | Pendiente |
-| Cuenta de emprendedor | [[Dashboard del Emprendedor]] | Indicadores y resumen de actividad | Pendiente |
-| Cuenta de emprendedor | [[Perfil del Emprendedor]] | Administración del perfil privado | Pendiente |
-| Cuenta de emprendedor | [[Mis Productos]] | Administración de productos propios | Pendiente |
-| Cuenta de emprendedor | [[Mis Ventas]] | Consulta y gestión de ventas | Pendiente |
-| Cuenta de emprendedor | Métricas, reseñas, facturación, reembolsos e inbox | Funciones complementarias según definición posterior | Por definir |
-| Contenidos | [[Artículos de nuestro Blog]] | Consulta de artículos | Pendiente |
+El detalle y las consultas asociadas permiten obtener información relacionada con:
 
-La organización concreta de los módulos para estos requerimientos se encuentra en [[Módulos y Dominios]].
+- Identificación del producto.
+- Productor y categoría.
+- Descripción.
+- Precio y ofertas.
+- Stock y disponibilidad.
+- Imágenes.
+- Características especializadas.
+- CO2 evitado.
+- Puntos verdes asociados.
+- Valoraciones.
+- Atributos de sustentabilidad.
 
-## Correspondencia entre interfaz y arquitectura
+La información ambiental corresponde a los datos registrados en la plataforma.
 
-Una pantalla o sección visual puede consumir varios endpoints; a su vez, un mismo servicio puede respaldar más de una sección de UX/UI.
+## Valoraciones
 
-```mermaid
-flowchart TD
-    A["Página de Inicio - UX/UI"] --> B["Carrusel de Ofertas"]
-    A --> C["Productos más Populares"]
-    A --> D["Novedades"]
-    A --> E["Nuestros Emprendedores"]
-    B --> F["Dominio Productos"]
-    C --> F
-    D --> F
-    E --> G["Dominio Emprendedores"]
-    F --> H["API REST"]
-    G --> H
-```
+Actualmente se encuentra implementada la consulta pública de valoraciones.
 
-Esta correspondencia funcional **no obliga a crear un módulo por componente visual**. La organización real de clases, módulos y dependencias se documenta en [[Módulos y Dominios]] y [[Servicios de la API]].
+El registro de nuevas valoraciones por parte de clientes, la validación de compras previas y la acreditación de puntos verdes se encuentran pendientes.
+
+## Productos relacionados
+
+Permite consultar productos pertenecientes a la misma categoría, excluyendo el producto consultado.
 
 ---
 
-## Componentes transversales que apoyan las funcionalidades
+# Emprendedores: Consultas Públicas
 
-Las funcionalidades expuestas por la API utilizan, según su configuración y contrato, elementos comunes de NestJS:
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| [[Nuestros Emprendedores]] | `GET /producers` | Implementado |
+| [[Perfil de Emprendedor]] | `GET /producers/:producerId` | Implementado |
+| [[Productos del Emprendedor]] | `GET /producers/:producerId/products` | Implementado |
 
-- **DTOs y validaciones:** control de tipos, campos y parámetros recibidos.
-- **Manejo de excepciones:** respuestas de error consistentes.
-- **Trazabilidad HTTP:** registro de solicitudes y tratamiento seguro de la estructura del cuerpo recibido.
-- **Swagger/OpenAPI:** descripción de rutas y contratos para los equipos consumidores.
+Estas operaciones proporcionan información pública de los emprendimientos y sus productos.
 
-Estos mecanismos no constituyen por sí mismos funcionalidades visuales de UX/UI. Su documentación se centraliza en [[Componentes Transversales]], [[DTOs]] y [[OpenAPI y Swagger]].
+El Backend reutiliza las consultas del catálogo para evitar duplicar reglas de negocio entre productores y productos.
+
+La consulta pública de un emprendimiento se diferencia de las operaciones administrativas privadas que puede realizar su propietario.
 
 ---
 
-## Referencias de la Wiki
+# Favoritos
 
-- [[Home]]
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| Consultar favoritos | `GET /customers/:customerId/favorites` | Implementado |
+| Agregar favorito | `POST /customers/:customerId/favorites` | Implementado |
+| Eliminar favorito | `DELETE /customers/:customerId/favorites/:productId` | Implementado |
+
+El Backend permite guardar productos favoritos asociados a un cliente y evita registros duplicados.
+
+La información de los productos se obtiene mediante los servicios del catálogo.
+
+Consultar [[Favoritos]].
+
+La autorización individual mediante JWT se encuentra pendiente de integración.
+
+---
+
+# Carrito de Compras
+
+| Funcionalidad | Operación de soporte | Estado |
+|---|---|---|
+| Consultar carrito | `GET /customers/:customerId/cart` | Desarrollado |
+| Agregar producto | `POST /customers/:customerId/cart/items` | Desarrollado |
+| Modificar cantidad | `PATCH /customers/:customerId/cart/items/:productId` | Desarrollado |
+| Eliminar producto | `DELETE /customers/:customerId/cart/items/:productId` | Desarrollado |
+| Vaciar carrito | `DELETE /customers/:customerId/cart/items` | Desarrollado |
+
+La implementación se encuentra en feature/cart, pendiente de integración mediante Pull Request.
+
+El carrito permite calcular:
+
+- Cantidad de productos.
+- Cantidad total de unidades.
+- Subtotal.
+- Descuentos por ofertas.
+- CO2 evitado asociado a los productos.
+- Puntos verdes asociados a los productos.
+
+También incorpora validaciones de stock, disponibilidad y cantidad máxima por producto.
+
+El carrito no representa una compra confirmada ni acredita beneficios ambientales al cliente.
+
+Consultar [[Carrito de Compras]].
+
+---
+
+# Cuenta de Cliente
+
+| Funcionalidad | Cobertura Backend | Estado |
+|---|---|---|
+| [[Registro de Usuario]] | Creación de usuarios con rol CUSTOMER y registro de clientes. | Implementado |
+| [[Perfil de Usuario]] | Consulta y actualización de información de clientes. | Parcial |
+| [[Autenticación]] | Inicio de sesión y autorización JWT. | Pendiente |
+| [[Direcciones]] | Administración de direcciones de despacho. | Pendiente |
+| [[Mis Compras]] | Consulta de historial y detalle de pedidos. | Pendiente |
+| [[Devoluciones]] | Solicitud y seguimiento de devoluciones. | Pendiente |
+| [[Puntos Verdes]] | Bienvenida y consulta de saldo. | Parcial |
+| Dashboard del cliente | Indicadores de compras, puntos y CO2 evitado. | Pendiente |
+
+## Registro del cliente
+
+El registro de un cliente contempla:
+
+1. Validar los datos recibidos.
+2. Verificar la disponibilidad del correo electrónico.
+3. Generar el hash de la contraseña.
+4. Crear el usuario con rol CUSTOMER.
+5. Crear el registro del cliente.
+6. Crear su carrito de compras.
+7. Registrar 80 puntos verdes de bienvenida.
+
+Estas operaciones de persistencia se realizan mediante una transacción.
+
+## Perfil del cliente
+
+La implementación dispone de operaciones de consulta y actualización de clientes.
+
+La disponibilidad de estas operaciones no equivale a una implementación completa del perfil privado autenticado.
+
+## Puntos Verdes
+
+El sistema incorpora un registro de movimientos de puntos verdes.
+
+Actualmente se encuentra implementada la asignación de puntos de bienvenida y la consulta de saldo asociada al cliente.
+
+Los movimientos derivados de compras, valoraciones, canjes y devoluciones deberán incorporarse en las funcionalidades correspondientes.
+
+---
+
+# Compra y Despacho
+
+El modelo de datos contempla pedidos, productos asociados a pedidos, información de despacho y estados de pago.
+
+La implementación de los servicios correspondientes se encuentra pendiente.
+
+| Funcionalidad | Responsabilidad Backend | Estado |
+|---|---|---|
+| Direcciones de despacho | Administrar direcciones del cliente. | Pendiente |
+| Checkout | Validar productos, cantidades, precios, stock y dirección. | Pendiente |
+| Canje de puntos | Aplicar descuentos conforme a las reglas de negocio. | Pendiente |
+| Creación de pedido | Registrar una compra y sus productos. | Pendiente |
+| Pago | Registrar y simular el pago. | Pendiente |
+| Preparación | Gestionar la preparación de productos. | Pendiente |
+| Despacho | Gestionar estados de envío y entrega. | Pendiente |
+| Cancelación | Gestionar la cancelación conforme al estado del pedido. | Pendiente |
+
+---
+
+# Cuenta de Emprendedor
+
+| Funcionalidad | Responsabilidad Backend | Estado |
+|---|---|---|
+| Dashboard del Emprendedor | Consultar indicadores de ventas y actividad. | Pendiente |
+| Perfil del Emprendedor | Administrar información privada del emprendimiento. | Pendiente |
+| Mis Productos | Crear y administrar productos propios. | Pendiente |
+| Mis Ventas | Consultar productos vendidos y pedidos asociados. | Pendiente |
+
+Estas operaciones requieren mecanismos de autenticación y autorización que permitan limitar el acceso a la información correspondiente a cada productor.
+
+---
+
+# Administración de la Plataforma
+
+| Funcionalidad | Responsabilidad Backend | Estado |
+|---|---|---|
+| Administración de clientes | Consulta y actualización de información. | Parcial |
+| Administración de usuarios | Gestión de cuentas, roles y estados. | Pendiente |
+| Administración de productores | Gestión y activación de productores. | Pendiente |
+| Administración de pedidos | Control de estados, preparación y despacho. | Pendiente |
+| Administración de devoluciones | Evaluación y procesamiento de solicitudes. | Pendiente |
+| Administración de artículos | Crear, modificar y publicar artículos. | Pendiente |
+| Gestión de archivos | Carga y consulta de imágenes y archivos. | Pendiente |
+
+---
+
+# Relación con las Reglas de Negocio
+
+Las funcionalidades del Backend deben mantener coherencia con las reglas de negocio acordadas para BuenOrigen.
+
+Entre los principales ámbitos se encuentran:
+
+- Clasificación de productos.
+- Visibilidad de productos y productores.
+- Registro de clientes.
+- Gestión del carrito.
+- Disponibilidad y stock.
+- Precios y descuentos.
+- Pedidos y devoluciones.
+- Puntos verdes.
+- CO2 evitado.
+- Valoraciones.
+- Roles y permisos.
+
+El modelo de datos contempla las estructuras necesarias para estas operaciones, pero su existencia no implica que todos los servicios estén implementados.
+
+---
+
+# Documentación Relacionada
+
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
+- [[Modelo de Datos]]
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
 - [[Componentes Transversales]]
 
-Para rutas, tipos de parámetros y respuestas, consultar siempre los contratos vigentes. Esta página documenta **qué necesidad funcional atiende el backend**, mientras que [[Endpoints]] y [[DTOs]] documentan **cómo se consume**.
+Los contratos específicos de las operaciones deben consultarse en Swagger y en el código fuente vigente.
+
+**Actualización:** Hito 3 — 15 de noviembre de 2026.
