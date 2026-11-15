@@ -564,4 +564,3 @@ Una pantalla o componente visual de Frontend no requiere necesariamente un módu
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
 
-**Actualización:** Hito 3 — 15 de noviembre de 2026.
