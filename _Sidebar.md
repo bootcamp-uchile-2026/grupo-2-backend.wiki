@@ -85,5 +85,4 @@
 
 - [[Modelo de Datos]]
 - [[Diagrama Entidad Relación]]
-- [[Diccionario de Datos]]
 - [[Migraciones y Datos de Prueba]]
