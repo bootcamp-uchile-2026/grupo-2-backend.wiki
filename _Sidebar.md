@@ -80,3 +80,10 @@
 
 - [[Docker]]
 - [[Despliegue]]
+
+## Modelo de Datos y Persistencia
+
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Diccionario de Datos]]
+- [[Migraciones y Datos de Prueba]]
