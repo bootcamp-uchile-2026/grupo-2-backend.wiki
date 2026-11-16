@@ -1,1117 +1,701 @@
 # Valoraciones de Producto
 
-La funcionalidad **Valoraciones de Producto** permite mostrar las evaluaciones públicas asociadas a un producto disponible en **BuenOrigen**.
+## Funcionalidad
 
-Esta información puede presentarse dentro del detalle del producto y permite que Frontend y Mobile muestren comentarios y puntuaciones realizadas sobre un producto determinado.
+Permite consultar las valoraciones públicas asociadas a los productos disponibles en BuenOrigen.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en recibir el identificador de un producto, verificar que exista, consultar sus valoraciones y devolver únicamente aquellas habilitadas para exposición pública.
+Los clientes autenticados pueden registrar valoraciones de productos que hayan adquirido mediante pedidos entregados, consultar sus valoraciones y actualizar las evaluaciones realizadas previamente.
 
----
-
-# Objetivo
-
-Proporcionar a Frontend y Mobile las valoraciones públicas asociadas a un producto determinado.
+Cada nueva valoración válida genera cinco Puntos Verdes para el cliente.
 
 ---
 
-# Estado
-**Implementado**
+## Objetivo
 
-La funcionalidad se encuentra implementada mediante:
+Proporcionar a Frontend y Mobile información sobre las experiencias de compra de los clientes, permitiendo consultar puntuaciones y comentarios relacionados con los productos del catálogo.
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ValoracionDetalleDto[]
-```
-
-Actualmente la funcionalidad permite únicamente:
-
-```text
-Consultar valoraciones públicas
-```
-
-La creación, modificación o eliminación de valoraciones permanece pendiente.
+Además, incentivar la participación de los clientes mediante la asignación de Puntos Verdes y garantizar que las valoraciones correspondan a compras efectivamente realizadas y entregadas.
 
 ---
 
-# Responsabilidad Backend
+## Responsabilidad del Backend
 
-Actualmente el Backend debe:
+El Backend se encarga de:
 
-- Recibir el identificador del producto.
-- Transformar `productoId` a un número entero.
-- Verificar que el producto exista.
-- Consultar las valoraciones asociadas al producto.
-- Seleccionar únicamente las valoraciones cuya propiedad `publicada` sea `true`.
-- Entregar el nombre público del autor.
-- Entregar el comentario.
-- Entregar la puntuación.
-- Transformar las valoraciones a `ValoracionDetalleDto`.
-- Retornar una lista vacía cuando el producto exista pero no tenga valoraciones públicas.
-- Responder `404 Not Found` cuando el producto no exista.
-
----
-
-# Contrato de API
-
-## Endpoint
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-Ejemplo:
-
-```http
-GET /productos/1/valoraciones
-```
-
-## Parámetro de Ruta
-
-```text
-productoId
-```
-
-Tipo esperado:
-
-```text
-number
-```
-
-## DTO de salida
-
-```typescript
-ValoracionDetalleDto[]
-```
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
+1. Consultar las valoraciones públicas asociadas a un producto.
+2. Verificar la existencia del producto solicitado.
+3. Proporcionar la información pública del autor de una valoración.
+4. Identificar al cliente autenticado.
+5. Validar la propiedad del perfil solicitado.
+6. Consultar las valoraciones realizadas por el cliente.
+7. Verificar que el cliente haya adquirido el producto mediante un pedido entregado.
+8. Validar la puntuación y el comentario recibido.
+9. Evitar valoraciones duplicadas para un mismo cliente y producto.
+10. Registrar nuevas valoraciones.
+11. Permitir actualizar valoraciones existentes.
+12. Acreditar cinco Puntos Verdes por cada nueva valoración válida.
+13. Mantener la consistencia de las operaciones mediante transacciones.
+14. Proporcionar la puntuación promedio y cantidad de valoraciones de los productos.
+15. Evitar la exposición de información personal sensible.
 
 ---
 
-# Parámetro `productoId`
+## Contrato de API
 
-El Controller recibe el identificador mediante:
+### Operaciones públicas
 
-```typescript
-@Param('productoId', ParseIntPipe) productoId: number
-```
-
-Los parámetros recibidos mediante HTTP llegan inicialmente como texto.
-
-Por ejemplo:
-
-```http
-GET /productos/1/valoraciones
-```
-
-entrega inicialmente:
-
-```text
-"1"
-```
-
-`ParseIntPipe` transforma el valor en:
-
-```typescript
-1
-```
-
-antes de entregarlo al método del Controller.
-
-Conceptualmente:
-
-```text
-HTTP
-"1"
- |
- v
-ParseIntPipe
- |
- v
-1
- |
- v
-ProductosController
-```
-
----
-
-# Validación mediante ParseIntPipe
-
-Una solicitud válida:
-
-```http
-GET /productos/1/valoraciones
-```
-
-permite transformar correctamente:
-
-```text
-"1"
-```
-
-en:
-
-```typescript
-1
-```
-
-Sin embargo:
-
-```http
-GET /productos/abc/valoraciones
-```
-
-contiene un identificador que no puede convertirse a un número entero.
-
-En este caso NestJS responde:
-
-```text
-400 Bad Request
-```
-
-antes de ejecutar la lógica de `ProductosService`.
-
-Conceptualmente:
-
-```text
-productoId
-    |
-    v
-ParseIntPipe
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-number 400 Bad Request
- |
- v
-ProductosService
-```
-
----
-
-# Verificación del Producto
-
-Antes de consultar las valoraciones, el Service verifica que el producto solicitado exista.
-
-Conceptualmente:
-
-```text
-Producto[]
-    |
-    | find()
-    v
-producto.id === productoId
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Producto  undefined
-```
-
-Si el producto no existe:
-
-```text
-NotFoundException
-```
-
-y la API responde:
-
-```text
-404 Not Found
-```
-
----
-
-# Modelo de Valoración
-
-Las valoraciones se mantienen separadas del modelo principal `Producto`.
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   | id
-   |
-   v
-Valoracion
-   |
-   +---- id
-   +---- productoId
-   +---- autor
-   +---- comentario
-   +---- puntuacion
-   +---- publicada
-```
-
-Una representación conceptual corresponde a:
-
-```typescript
-export class Valoracion {
-  id: number;
-  productoId: number;
-  autor: string;
-  comentario: string;
-  puntuacion: number;
-  publicada: boolean;
-}
-```
-
----
-
-# Relación entre Producto y Valoración
-
-Un producto puede poseer múltiples valoraciones.
-
-La relación conceptual es:
-
-```text
-Producto 1 -------- N Valoraciones
-```
-
-Cada valoración pertenece a un producto mediante:
-
-```typescript
-productoId: number;
-```
-
-Por ejemplo:
-
-```text
-Producto
-id = 1
-   |
-   +---- Valoración 1 → productoId = 1
-   |
-   +---- Valoración 2 → productoId = 1
-   |
-   +---- Valoración 3 → productoId = 1
-```
-
----
-
-# Selección por Producto
-
-El Backend selecciona únicamente las valoraciones pertenecientes al producto solicitado.
-
-Conceptualmente:
-
-```text
-Valoracion[]
-      |
-      | filter()
-      v
-valoracion.productoId === productoId
-```
-
-Por ejemplo, si existen:
-
-```text
-Valoración A → productoId = 1
-Valoración B → productoId = 2
-Valoración C → productoId = 1
-```
-
-y se consulta:
-
-```http
-GET /productos/1/valoraciones
-```
-
-se seleccionan inicialmente:
-
-```text
-Valoración A
-Valoración C
-```
-
----
-
-# Valoraciones Públicas
-
-Además de pertenecer al producto solicitado, una valoración debe encontrarse habilitada para exposición pública.
-
-Actualmente esta condición se representa mediante:
-
-```typescript
-publicada: boolean;
-```
-
-Solo se entregan valoraciones cuyo valor sea:
-
-```typescript
-publicada === true
-```
-
-Conceptualmente:
-
-```text
-Valoraciones del producto
-        |
-        +---- Valoración 1
-        |       publicada: true
-        |             |
-        |             v
-        |          mostrar
-        |
-        +---- Valoración 2
-        |       publicada: false
-        |             |
-        |             v
-        |         no mostrar
-        |
-        +---- Valoración 3
-                publicada: true
-                      |
-                      v
-                   mostrar
-```
-
----
-
-# Filtrado Completo
-
-La selección puede representarse conceptualmente como:
-
-```text
-Valoracion[]
-      |
-      | filtrar por productoId
-      v
-Valoraciones del producto
-      |
-      | filtrar publicada === true
-      v
-Valoraciones públicas
-      |
-      | map()
-      v
-ValoracionDetalleDto[]
-```
-
-Por lo tanto, una valoración debe cumplir ambas condiciones:
-
-```text
-valoracion.productoId === productoId
-             +
-valoracion.publicada === true
-             |
-             v
-     Valoración pública
-```
-
----
-
-# ValoracionDetalleDto
-
-Cada valoración pública se transforma a:
-
-```text
-ValoracionDetalleDto
-```
-
-con la siguiente estructura:
-
-```typescript
-export class ValoracionDetalleDto {
-  id: number;
-  autor: string;
-  comentario: string;
-  puntuacion: number;
-}
-```
-
-El endpoint devuelve:
-
-```typescript
-ValoracionDetalleDto[]
-```
-
----
-
-# Información Expuesta
-
-El contrato de salida contiene:
-
-| Campo | Tipo | Descripción |
+| Método | Endpoint | Funcionalidad |
 | --- | --- | --- |
-| `id` | number | Identificador único de la valoración |
-| `autor` | string | Nombre público del autor |
-| `comentario` | string | Comentario realizado sobre el producto |
-| `puntuacion` | number | Puntuación entregada |
+| GET | `/products/:productId/reviews` | Consultar las valoraciones públicas de un producto. |
+| GET | `/products/:productId` | Consultar el detalle del producto, incluyendo su puntuación promedio y cantidad de valoraciones. |
 
-La propiedad interna:
+### Operaciones del cliente
 
-```text
-productoId
-```
+| Método | Endpoint | Funcionalidad |
+| --- | --- | --- |
+| GET | `/customers/:customerId/reviews` | Consultar las valoraciones realizadas por el cliente. |
+| POST | `/customers/:customerId/reviews` | Registrar una nueva valoración. |
+| PATCH | `/customers/:customerId/reviews/:reviewId` | Actualizar una valoración existente. |
 
-no necesita ser devuelta porque el producto ya está identificado mediante la URL.
+Las operaciones privadas requieren autenticación mediante JWT.
 
-La propiedad:
-
-```text
-publicada
-```
-
-tampoco necesita exponerse porque se utiliza internamente como criterio de filtrado.
-
-Conceptualmente:
-
-```text
-Valoracion
-     |
-     | productoId → filtrar
-     | publicada  → filtrar
-     |
-     v
-ValoracionDetalleDto
-     |
-     +---- id
-     +---- autor
-     +---- comentario
-     +---- puntuacion
-```
+La definición completa de los métodos HTTP, parámetros, DTOs y respuestas se encuentra centralizada en [[Endpoints]] y [[DTOs]].
 
 ---
 
-# Puntuación
+## Consulta pública de valoraciones
 
-Cada valoración utiliza:
-
-```typescript
-puntuacion: number;
+```http
+GET /products/:productId/reviews
 ```
 
-Actualmente se considera conceptualmente una escala:
+Permite consultar las valoraciones públicas asociadas a un producto del catálogo.
 
-```text
-1 a 5
+El Backend verifica que el producto solicitado exista y se encuentre disponible para consulta pública.
+
+La respuesta proporciona información relacionada con:
+
+- Identificación de la valoración.
+- Nombre público del autor.
+- Puntuación.
+- Comentario, cuando corresponda.
+
+No se exponen datos privados del autor, como su correo electrónico, contraseña, teléfono o dirección.
+
+### Producto sin valoraciones
+
+Si el producto existe y no dispone de valoraciones públicas, la respuesta corresponde a una colección vacía.
+
+Esta situación no representa un error.
+
+Si el producto solicitado no existe o no se encuentra disponible para consulta pública, se genera una respuesta HTTP 404.
+
+---
+
+## Registro de valoraciones
+
+```http
+POST /customers/:customerId/reviews
 ```
 
-donde:
+Permite registrar una nueva valoración asociada a un producto previamente adquirido por el cliente.
 
-```text
-1 → Evaluación mínima
-2
-3
-4
-5 → Evaluación máxima
-```
-
-Por ejemplo:
+### Ejemplo de solicitud
 
 ```json
 {
-  "puntuacion": 5
+    "productId": 97,
+    "rating": 5,
+    "comment": "Excelente producto, muy buena calidad."
 }
 ```
 
----
+Antes de registrar una nueva valoración, el Backend verifica:
 
-# Puntuación Individual vs Puntuación Promedio
+- Que el cliente exista.
+- Que la cuenta se encuentre activa.
+- Que el usuario autenticado corresponda al cliente solicitado.
+- Que el producto exista.
+- Que el cliente haya adquirido el producto mediante un pedido entregado.
+- Que no exista una valoración previa del mismo cliente para el producto.
+- Que la puntuación y el comentario cumplan las validaciones correspondientes.
 
-La propiedad:
-
-```text
-puntuacion
-```
-
-de `ValoracionDetalleDto` corresponde a la evaluación de **una valoración individual**.
-
-Por ejemplo:
-
-```text
-María  → 5
-Carlos → 4
-Ana    → 5
-```
-
-El endpoint actualmente devuelve cada valoración de forma independiente.
-
-No calcula en esta operación:
-
-```text
-promedio
-cantidad total
-distribución por estrellas
-```
-
-Estas funcionalidades podrán incorporarse posteriormente si son requeridas.
+Cuando todas las validaciones son exitosas, se registra la valoración y se acreditan cinco Puntos Verdes.
 
 ---
 
-# Comentario
+## Compra verificada
 
-Cada valoración posee:
+Una valoración solo puede registrarse cuando existe una compra entregada que relaciona al cliente con el producto solicitado.
 
-```typescript
-comentario: string;
-```
+El Backend consulta los pedidos y sus elementos para verificar esta condición.
 
-Por ejemplo:
+| Estado del pedido | Permite valorar |
+| --- | --- |
+| PENDING | No |
+| CONFIRMED | No |
+| PREPARING | No |
+| SHIPPED | No |
+| DELIVERED | Sí |
+| CANCELLED | No |
 
-```text
-Muy buen producto y excelente calidad.
-```
+No es suficiente agregar un producto al carrito o confirmar una compra.
 
-Este comentario forma parte de la información pública retornada por la API.
+El pedido debe haber alcanzado el estado DELIVERED.
+
+Esta regla permite que las valoraciones correspondan a clientes que efectivamente han adquirido los productos.
 
 ---
 
-# Autor
+## Puntuación
 
-Cada valoración contiene:
+La puntuación se representa mediante el atributo rating.
 
-```typescript
-autor: string;
-```
+Debe corresponder a un número entero entre uno y cinco.
 
-que representa el nombre público utilizado para mostrar la valoración.
+| Puntuación | Representación |
+| --- | --- |
+| 1 | Una estrella. |
+| 2 | Dos estrellas. |
+| 3 | Tres estrellas. |
+| 4 | Cuatro estrellas. |
+| 5 | Cinco estrellas. |
 
-Por ejemplo:
+La puntuación es obligatoria al registrar una nueva valoración.
+
+Los valores decimales, negativos, iguales a cero o superiores a cinco no se encuentran permitidos.
+
+La validación se realiza mediante los mecanismos de class-validator y ValidationPipe.
+
+---
+
+## Comentario
+
+El comentario permite al cliente complementar su puntuación mediante una descripción de su experiencia con el producto.
+
+El comentario es opcional.
+
+Por lo tanto, es posible registrar una valoración proporcionando únicamente el producto y su puntuación.
 
 ```json
 {
-  "autor": "María"
+    "productId": 97,
+    "rating": 4
 }
 ```
 
-La respuesta no debe incluir información privada del usuario.
-
-Actualmente no se exponen mediante este DTO datos como:
-
-```text
-correo electrónico
-contraseña
-identificador de autenticación
-dirección
-teléfono
-```
-
----
-
-# Flujo Completo de la Operación
-
-```text
-GET /productos/1/valoraciones
-             |
-             v
-       ParseIntPipe
-             |
-             v
-      productoId: 1
-             |
-             v
-    ProductosController
-             |
-             v
-     ProductosService
-             |
-             | find()
-             v
-     ¿Existe producto?
-        |
-   +----+----+
-   |         |
-  Sí         No
-   |         |
-   v         v
-Buscar      404
-valoraciones Not Found
-   |
-   | filter productoId
-   v
-Valoraciones del producto
-   |
-   | filter publicada
-   v
-Valoraciones públicas
-   |
-   | map()
-   v
-ValoracionDetalleDto[]
-   |
-   v
- 200 OK
-```
-
----
-
-# Ejemplo de Solicitud
-
-```http
-GET /productos/1/valoraciones
-```
-
----
-
-# Ejemplo de Respuesta
+También es posible registrar una valoración con un comentario.
 
 ```json
-[
-  {
-    "id": 1,
-    "autor": "María",
-    "comentario": "Muy buen producto y excelente calidad.",
-    "puntuacion": 5
-  },
-  {
-    "id": 2,
-    "autor": "Carlos",
-    "comentario": "Buena calidad y materiales.",
-    "puntuacion": 4
-  }
-]
+{
+    "productId": 97,
+    "rating": 5,
+    "comment": "El producto cumplió con mis expectativas."
+}
 ```
 
-Respuesta HTTP:
-
-```text
-200 OK
-```
+La obligatoriedad de la puntuación se mantiene independientemente de la existencia de un comentario.
 
 ---
 
-# Producto sin Valoraciones Públicas
+## Unicidad de las valoraciones
 
-Si el producto existe pero no posee valoraciones que cumplan:
+Cada cliente puede registrar una única valoración por producto.
 
-```typescript
-publicada === true
-```
+La cantidad de unidades adquiridas y la cantidad de compras realizadas no modifican esta restricción.
 
-el Backend devuelve:
+### Ejemplo
 
-```json
-[]
-```
+| Cliente | Producto | Resultado |
+| --- | --- | --- |
+| Cliente 6 | Producto 97 | Primera valoración permitida. |
+| Cliente 6 | Producto 97 | Segunda valoración rechazada. |
+| Cliente 6 | Producto 65 | Permitida si existe una compra entregada. |
+| Cliente 7 | Producto 97 | Permitida si existe una compra entregada. |
 
-con:
+La unicidad se garantiza mediante validaciones de negocio y una restricción de unicidad en PostgreSQL.
 
-```text
-200 OK
-```
-
-Esto no se considera un error.
-
-Conceptualmente:
+La restricción correspondiente es:
 
 ```text
-Producto existe
-       |
-       v
-Buscar valoraciones
-       |
-       v
-0 valoraciones públicas
-       |
-       v
-[]
-       |
-       v
-200 OK
+uq_reviews_customer_product
 ```
+
+Esta restricción impide registrar múltiples valoraciones para la misma combinación de cliente y producto.
+
+Los intentos de creación duplicada generan una respuesta HTTP 409.
 
 ---
 
-# Producto con Valoraciones no Publicadas
-
-También puede ocurrir que existan valoraciones asociadas al producto, pero todas tengan:
-
-```typescript
-publicada: false
-```
-
-Por ejemplo:
-
-```text
-Valoración A → publicada: false
-Valoración B → publicada: false
-```
-
-En ese caso la respuesta pública será igualmente:
-
-```json
-[]
-```
-
-con:
-
-```text
-200 OK
-```
-
----
-
-# Diferencia entre Producto Inexistente y Producto sin Valoraciones
-
-Es importante distinguir ambos casos.
-
-```text
-Producto no existe
-        |
-        v
-404 Not Found
-```
-
-Mientras que:
-
-```text
-Producto existe
-pero no posee
-valoraciones públicas
-        |
-        v
-200 OK
-[]
-```
-
-La ausencia de valoraciones no significa que el producto no exista.
-
----
-
-# Manejo de Errores
-
-## Identificador inválido
-
-Ejemplo:
+## Consulta de valoraciones propias
 
 ```http
-GET /productos/abc/valoraciones
+GET /customers/:customerId/reviews
 ```
 
-Respuesta:
+Permite al cliente consultar las valoraciones realizadas anteriormente.
 
-```text
-400 Bad Request
-```
+La operación requiere autenticación y validación de propiedad del perfil.
 
-Gestionado mediante:
+El cliente únicamente puede consultar las valoraciones asociadas a su propia cuenta mediante este endpoint.
 
-```text
-ParseIntPipe
-```
+Esta funcionalidad permite identificar los productos que ya han sido valorados y acceder posteriormente a la edición de sus evaluaciones.
 
 ---
 
-## Producto inexistente
-
-Ejemplo:
+## Actualización de valoraciones
 
 ```http
-GET /productos/999/valoraciones
+PATCH /customers/:customerId/reviews/:reviewId
 ```
 
-Si el producto no existe:
+Permite modificar la puntuación o el comentario de una valoración existente.
+
+### Actualizar puntuación
+
+```json
+{
+    "rating": 4
+}
+```
+
+### Actualizar comentario
+
+```json
+{
+    "comment": "Después de utilizar el producto, considero que tiene una excelente calidad."
+}
+```
+
+### Actualizar puntuación y comentario
+
+```json
+{
+    "rating": 5,
+    "comment": "Muy recomendable."
+}
+```
+
+### Eliminar el comentario
+
+```json
+{
+    "comment": null
+}
+```
+
+La actualización se realiza mediante PATCH, permitiendo modificar únicamente los atributos informados.
+
+El cliente no puede modificar:
+
+- El identificador de la valoración.
+- El cliente propietario.
+- El producto asociado.
+
+La actualización de una valoración no genera nuevos Puntos Verdes.
+
+---
+
+## Puntuación promedio y cantidad de valoraciones
+
+La información general de los productos incorpora indicadores obtenidos a partir de sus valoraciones.
+
+| Atributo | Descripción |
+| --- | --- |
+| `rating` | Puntuación promedio del producto. |
+| `reviewCount` | Cantidad de valoraciones del producto. |
+
+### Ejemplo
+
+Un producto dispone de tres valoraciones:
+
+| Cliente | Puntuación |
+| --- | ---: |
+| Cliente A | 5 |
+| Cliente B | 4 |
+| Cliente C | 5 |
+
+El promedio se calcula mediante:
 
 ```text
-404 Not Found
+Promedio = (5 + 4 + 5) / 3
+```
+
+El producto presenta una puntuación promedio aproximada de 4.67 y un total de tres valoraciones.
+
+Estos indicadores se obtienen a partir de la información registrada en PostgreSQL.
+
+No se requiere almacenar permanentemente el promedio y la cantidad de valoraciones como atributos independientes del producto.
+
+La transformación de la información comercial del producto se realiza mediante los mecanismos de consulta de ProductsService y ProductMapper.
+
+---
+
+## Relación con Puntos Verdes
+
+Cada nueva valoración válida genera cinco Puntos Verdes para el cliente.
+
+La acreditación se registra mediante un movimiento de tipo REVIEW.
+
+| Operación | Puntos Verdes |
+| --- | ---: |
+| Crear una valoración válida | +5 |
+| Actualizar una valoración | 0 |
+| Eliminar el comentario de una valoración | 0 |
+| Intentar registrar una valoración duplicada | 0 |
+| Intentar valorar sin una compra entregada | 0 |
+
+La creación de la valoración y la acreditación de puntos se ejecutan mediante una misma transacción.
+
+Si alguna operación falla, no deben generarse registros parciales ni acreditaciones incorrectas.
+
+Los puntos obtenidos por valoraciones no representan emisiones de CO₂ evitadas.
+
+Para más información, consultar [[Puntos Verdes]].
+
+---
+
+## Relación con devoluciones
+
+Una devolución posterior a la compra no elimina automáticamente las valoraciones realizadas por el cliente.
+
+Los cinco Puntos Verdes obtenidos por registrar una valoración tampoco se revierten como consecuencia de una devolución.
+
+Se distingue entre:
+
+| Origen de los puntos | Comportamiento ante una devolución |
+| --- | --- |
+| Compra del producto | Se revierten los puntos correspondientes a las unidades devueltas. |
+| Valoración del producto | Se conservan los cinco puntos obtenidos. |
+
+La valoración representa una experiencia del cliente con el producto adquirido.
+
+Las devoluciones se gestionan mediante el dominio Returns, sin modificar automáticamente las valoraciones existentes.
+
+Para más información, consultar [[Devoluciones]].
+
+---
+
+## Modelo de datos y persistencia
+
+Las valoraciones se almacenan mediante PostgreSQL y TypeORM.
+
+| Tabla | Responsabilidad |
+| --- | --- |
+| `reviews` | Almacenar las valoraciones realizadas por los clientes. |
+| `customers` | Identificar al cliente autor de la valoración. |
+| `users` | Obtener la información pública del autor. |
+| `products` | Identificar el producto valorado. |
+| `orders` | Verificar la existencia de una compra entregada. |
+| `order_items` | Verificar que el producto corresponda a la compra. |
+| `green_point_movements` | Registrar los puntos obtenidos mediante valoraciones. |
+
+### Información principal de una valoración
+
+| Atributo | Descripción |
+| --- | --- |
+| `id` | Identificador único de la valoración. |
+| `customerId` | Identificador del cliente propietario. |
+| `productId` | Identificador del producto valorado. |
+| `rating` | Puntuación entre uno y cinco. |
+| `comment` | Comentario opcional. |
+| `createdAt` | Fecha y hora de creación. |
+| `updatedAt` | Fecha y hora de última actualización. |
+
+### Relaciones principales
+
+```mermaid
+erDiagram
+    USERS ||--o| CUSTOMERS : posee
+    CUSTOMERS ||--o{ REVIEWS : registra
+    PRODUCTS ||--o{ REVIEWS : recibe
+
+    CUSTOMERS {
+        int id PK
+    }
+
+    PRODUCTS {
+        int id PK
+    }
+
+    REVIEWS {
+        int id PK
+        int customer_id FK
+        int product_id FK
+        int rating
+        text comment
+    }
+```
+
+Un cliente puede realizar múltiples valoraciones correspondientes a diferentes productos.
+
+Un producto puede recibir múltiples valoraciones pertenecientes a diferentes clientes.
+
+La combinación customer_id y product_id debe ser única.
+
+Para más información, consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
+
+---
+
+## Separación de responsabilidades
+
+La funcionalidad utiliza dos dominios principales.
+
+| Dominio | Responsabilidad |
+| --- | --- |
+| Products | Consultar valoraciones públicas e incorporar indicadores de puntuación en los productos. |
+| Reviews | Registrar, consultar y actualizar las valoraciones de los clientes. |
+
+Esta separación permite mantener la consulta pública dentro del dominio de productos y centralizar la lógica de negocio relacionada con la administración de valoraciones en ReviewsService.
+
+```mermaid
+flowchart TD
+    A[Frontend y Mobile] --> B[Detalle de Producto]
+    A --> C[Cuenta de Cliente]
+
+    B --> D[ProductsController]
+    D --> E[ProductsService]
+
+    C --> F[ReviewsController]
+    F --> G[ReviewsService]
+
+    E --> H[(PostgreSQL Reviews)]
+    G --> H
+
+    G --> I[Validar compra entregada]
+    I --> J[(PostgreSQL Orders)]
+
+    G --> K[Registrar puntos por valoracion]
+    K --> L[(Green Point Movements)]
 ```
 
 ---
 
-# Respuestas HTTP
+## Transacciones y consistencia
+
+La creación de una valoración involucra dos operaciones relacionadas:
+
+1. Registrar la valoración.
+2. Registrar el movimiento de cinco Puntos Verdes.
+
+Ambas operaciones deben realizarse dentro de una misma transacción mediante TypeORM.
+
+Las validaciones de negocio y las restricciones de unicidad complementan los mecanismos transaccionales para evitar valoraciones y acreditaciones duplicadas.
+
+Si el registro de la valoración o el movimiento de puntos falla, la transacción se revierte.
+
+La modificación de una valoración existente no genera nuevos movimientos de Puntos Verdes.
+
+---
+
+## Autenticación y autorización
+
+Las valoraciones públicas pueden consultarse sin autenticación.
+
+Para registrar, consultar o actualizar valoraciones propias, el cliente debe proporcionar un token JWT válido.
+
+```http
+Authorization: Bearer <access_token>
+```
+
+El Backend utiliza los siguientes componentes:
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `JwtAuthGuard` | Validar la autenticación del usuario. |
+| `RolesGuard` | Verificar que el usuario disponga del rol autorizado. |
+| `CurrentUser` | Identificar al usuario autenticado. |
+| `CustomersService` | Validar la propiedad del perfil de cliente. |
+| `ReviewsService` | Validar la propiedad de las valoraciones y sus reglas de negocio. |
+
+Un cliente no puede modificar valoraciones pertenecientes a otros clientes.
+
+La identificación del cliente mediante la URL no reemplaza las validaciones de autenticación y autorización.
+
+---
+
+## Reglas de negocio
+
+- Las valoraciones públicas pueden consultarse sin autenticación.
+- El producto debe existir para consultar sus valoraciones.
+- El cliente debe estar autenticado para registrar o modificar valoraciones.
+- La cuenta del cliente debe encontrarse activa.
+- El cliente debe haber adquirido el producto mediante un pedido entregado.
+- Cada valoración debe pertenecer a un cliente y a un producto.
+- Cada cliente puede registrar una única valoración por producto.
+- La puntuación debe ser un número entero entre uno y cinco.
+- La puntuación es obligatoria al crear una valoración.
+- El comentario es opcional.
+- El cliente puede modificar la puntuación y el comentario de sus propias valoraciones.
+- El cliente no puede modificar el producto asociado a una valoración existente.
+- Cada nueva valoración válida genera cinco Puntos Verdes.
+- Actualizar una valoración no genera puntos adicionales.
+- Las valoraciones duplicadas deben ser rechazadas.
+- La creación de valoraciones y acreditación de puntos debe ejecutarse mediante una transacción.
+- Las devoluciones no eliminan las valoraciones existentes.
+- Las devoluciones no revierten los puntos obtenidos por realizar valoraciones.
+- La información privada del autor no debe exponerse en las respuestas públicas.
+- Los indicadores de puntuación y cantidad deben obtenerse a partir de las valoraciones registradas.
+
+---
+
+## Respuestas HTTP
 
 | Código | Situación |
 | --- | --- |
-| `200 OK` | Valoraciones públicas obtenidas correctamente |
-| `200 OK` con `[]` | El producto existe pero no posee valoraciones públicas |
-| `400 Bad Request` | `productoId` no corresponde a un entero válido |
-| `404 Not Found` | El producto solicitado no existe |
+| `200 OK` | Consulta o actualización exitosa. |
+| `201 Created` | Valoración registrada correctamente. |
+| `400 Bad Request` | Identificadores, puntuación o datos de entrada inválidos. |
+| `401 Unauthorized` | Autenticación inválida o inexistente. |
+| `403 Forbidden` | Operación no autorizada. |
+| `404 Not Found` | Cliente, producto o valoración no encontrada. |
+| `409 Conflict` | Valoración duplicada o incumplimiento de las condiciones de compra. |
+| `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
+
+Las restricciones de PostgreSQL permiten identificar adicionalmente los intentos de registrar valoraciones duplicadas.
+
+Estos conflictos se procesan mediante ConflictFilter.
 
 ---
 
-# Reglas de Negocio Actuales
+## Relación con Detalle de Producto
 
-Actualmente las reglas implementadas pueden resumirse como:
+La página Detalle de Producto puede consultar de forma independiente la información general y las valoraciones públicas.
 
-```text
-1. productoId debe poder convertirse a entero.
+```mermaid
+flowchart TD
+    A[Detalle de Producto] --> B[Consultar informacion general]
+    A --> C[Consultar valoraciones]
 
-2. El producto debe existir.
+    B --> D[GET products/productId]
+    C --> E[GET products/productId/reviews]
 
-3. Si no existe:
-      404 Not Found.
+    D --> F[Informacion del producto]
+    F --> G[Puntuacion promedio]
+    F --> H[Cantidad de valoraciones]
 
-4. Buscar valoraciones asociadas mediante productoId.
+    E --> I[Valoraciones publicas]
 
-5. Considerar únicamente:
-      publicada === true.
-
-6. Transformar las valoraciones públicas a:
-      ValoracionDetalleDto[].
-
-7. Si no existen valoraciones públicas:
-      retornar [].
+    G --> J[Mostrar informacion]
+    H --> J
+    I --> J
 ```
+
+Esta separación permite que Frontend y Mobile consulten las valoraciones independientemente de la información principal del producto.
 
 ---
 
-# Consulta vs Registro de Valoraciones
+## Relación con Mis Compras
 
-Actualmente la funcionalidad implementada corresponde únicamente a:
+El cliente puede registrar valoraciones de productos adquiridos mediante pedidos entregados.
 
-```text
-CONSULTAR
+```mermaid
+flowchart TD
+    A[Cliente autenticado] --> B[Mis Compras]
+    B --> C[Seleccionar producto adquirido]
+
+    C --> D{Pedido entregado}
+
+    D -->|No| E[Valoracion no permitida]
+    D -->|Si| F{Valoracion existente}
+
+    F -->|Si| G[Actualizar valoracion]
+    F -->|No| H[Crear valoracion]
+
+    H --> I[Ingresar puntuacion]
+    I --> J[Comentario opcional]
+    J --> K[POST customers/customerId/reviews]
+
+    K --> L[Validar solicitud]
+
+    subgraph TX[Transaccion PostgreSQL]
+        L --> M[Registrar valoracion]
+        M --> N[Registrar 5 puntos REVIEW]
+    end
+
+    N --> O[Valoracion registrada]
+
+    G --> P[PATCH customers/customerId/reviews/reviewId]
+    P --> Q[Actualizar puntuacion o comentario]
+    Q --> R[Sin acreditacion adicional]
+
+    O --> S[Consultar producto]
+    R --> S
 ```
 
-mediante:
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-Todavía no existe un endpoint como:
-
-```http
-POST /productos/:productoId/valoraciones
-```
-
-para crear una nueva valoración.
-
-Por lo tanto:
-
-```text
-Consulta pública         Implementada
-Creación                 Pendiente
-Edición                  Pendiente
-Eliminación              Pendiente
-Moderación administrativa  Pendiente
-```
+El Backend realiza las validaciones correspondientes, independientemente de las restricciones visuales implementadas en Frontend o Mobile.
 
 ---
 
-# Registro de Nuevas Valoraciones
+## Componentes Backend relacionados
 
-Si posteriormente se implementa la creación de valoraciones, deberán definirse reglas relacionadas con:
-
-- Usuario autenticado.
-- Compra previa del producto.
-- Cantidad máxima de valoraciones por usuario y producto.
-- Puntuación válida.
-- Comentario obligatorio u opcional.
-- Fecha de publicación.
-- Moderación.
-- Estado de publicación.
-
-Estas reglas no forman parte actualmente del endpoint de consulta.
-
----
-
-# Moderación
-
-La propiedad:
-
-```typescript
-publicada: boolean;
-```
-
-permite actualmente distinguir entre valoraciones visibles y no visibles.
-
-Sin embargo, la funcionalidad administrativa que modifica este estado todavía no se encuentra implementada.
-
-Conceptualmente podría evolucionar hacia:
-
-```text
-Usuario crea valoración
-        |
-        v
-publicada: false
-        |
-        v
-Moderación
-        |
-    +---+---+
-    |       |
-Aprobar   Rechazar
-    |
-    v
-publicada: true
-```
-
-Este flujo deberá definirse posteriormente si BuenOrigen incorpora moderación.
+| Componente | Responsabilidad |
+| --- | --- |
+| `ReviewsModule` | Organización del dominio de valoraciones. |
+| `ReviewsController` | Recepción de solicitudes privadas de valoraciones. |
+| `ReviewsService` | Lógica de creación, consulta y actualización de valoraciones. |
+| `ReviewEntity` | Representación persistente de las valoraciones. |
+| `ProductsModule` | Organización del dominio de productos. |
+| `ProductsController` | Recepción de solicitudes de consulta pública. |
+| `ProductsService` | Consulta de valoraciones públicas e indicadores de puntuación. |
+| `ProductMapper` | Transformación de la información comercial del producto. |
+| `CustomersService` | Validaciones del cliente y propiedad del perfil. |
+| `CustomerEntity` | Representación del cliente autor de la valoración. |
+| `OrderEntity` | Validación de compras entregadas. |
+| `OrderItemEntity` | Identificación de productos adquiridos. |
+| `GreenPointMovementEntity` | Registro de puntos obtenidos por valoraciones. |
+| `ConflictFilter` | Gestión de conflictos de negocio y persistencia. |
+| `ResourceNotFoundFilter` | Gestión de recursos no encontrados. |
+| `DataSource` | Administración de transacciones. |
+| `JwtAuthGuard` | Autenticación de solicitudes protegidas. |
+| `RolesGuard` | Autorización basada en roles. |
 
 ---
 
-# Posibles Ampliaciones Futuras
+## Estado de implementación
 
-Posteriormente podrá evaluarse incorporar:
-
-- Creación de valoraciones.
-- Fecha de publicación.
-- Puntuación promedio.
-- Cantidad total de valoraciones.
-- Distribución de puntuaciones.
-- Compra verificada.
-- Identificación del usuario autenticado.
-- Edición de una valoración.
-- Eliminación de una valoración.
-- Moderación.
-- Reporte de comentarios.
-- Paginación.
-- Ordenamiento por fecha.
-- Ordenamiento por puntuación.
-
-Estas funcionalidades no forman parte del contrato actual.
-
----
-
-# Relación con Detalle de Producto
-
-Las valoraciones corresponden a información ampliada relacionada con:
-
-[[Detalle de Producto]]
-
-pero se consultan mediante un endpoint independiente.
-
-```text
-Detalle de Producto
-        |
-        +-----------------------------+
-        |                             |
-        v                             v
-ProductoDetalleDto              Valoraciones
-                                      |
-                                      v
-                           ValoracionDetalleDto[]
-```
-
-Esto permite que Frontend pueda cargar la información de valoraciones independientemente del detalle principal del producto.
+| Funcionalidad | Estado |
+| --- | --- |
+| Consulta pública de valoraciones | Implementado |
+| Creación de valoraciones | Implementado |
+| Consulta de valoraciones propias | Implementado |
+| Actualización de valoraciones | Implementado |
+| Validación de puntuación entre uno y cinco | Implementado |
+| Comentario opcional | Implementado |
+| Eliminación del comentario mediante actualización | Implementado |
+| Validación de compra entregada | Implementado |
+| Una valoración por cliente y producto | Implementado |
+| Restricción de unicidad en PostgreSQL | Implementado |
+| Puntuación promedio del producto | Implementado |
+| Cantidad de valoraciones del producto | Implementado |
+| Acreditación de cinco Puntos Verdes | Implementado |
+| Prevención de acreditaciones duplicadas | Implementado |
+| Persistencia en PostgreSQL | Implementado |
+| Procesamiento transaccional | Implementado |
+| Autenticación mediante JWT | Implementado |
+| Autorización y validación de propiedad | Implementado |
+| Documentación en Swagger | Implementado |
+| Eliminación completa de valoraciones | No implementado |
+| Moderación administrativa | No implementado |
+| Reporte de comentarios | No implementado |
 
 ---
 
-# Separación de Responsabilidades
+## Referencias
 
-La información general del producto se obtiene mediante:
-
-```http
-GET /productos/:productoId
-```
-
-y devuelve:
-
-```text
-ProductoDetalleDto
-```
-
-Mientras que:
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-devuelve:
-
-```text
-ValoracionDetalleDto[]
-```
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   +--> Información principal
-   |          |
-   |          v
-   |   ProductoDetalleDto
-   |
-   +--> Valoraciones públicas
-              |
-              v
-      ValoracionDetalleDto[]
-```
-
----
-
-# Documentación Swagger
-
-El endpoint se encuentra documentado mediante decoradores de `@nestjs/swagger`.
-
-Entre ellos:
-
-```typescript
-@ApiOperation()
-@ApiParam()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-```
-
-El parámetro:
-
-```text
-productoId
-```
-
-se documenta como:
-
-```text
-Number
-```
-
-La respuesta exitosa corresponde a un arreglo de:
-
-```typescript
-ValoracionDetalleDto
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
-
----
-
-# Relación con la Arquitectura
-
-La funcionalidad pertenece actualmente al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ValoracionDetalleDto[]
-```
-
-Páginas relacionadas:
-
+- [[Autenticación]]
+- [[Perfil de Usuario]]
 - [[Detalle de Producto]]
 - [[Huella Verde del Producto]]
 - [[Productos Relacionados]]
+- [[Mis Compras]]
+- [[Devoluciones]]
+- [[Puntos Verdes]]
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
 - [[Endpoints]]
 - [[DTOs]]
-- [[Servicios de la API]]
+- [[Componentes Transversales]]
 - [[OpenAPI y Swagger]]
-- [[Módulos y Dominios]]
