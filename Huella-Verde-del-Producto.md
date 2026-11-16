@@ -1,403 +1,307 @@
 # Huella Verde del Producto
 
-La funcionalidad **Huella Verde del Producto** permite mostrar información asociada al carácter sustentable de un producto disponible en **BuenOrigen**.
+## Funcionalidad
 
-Esta información puede ser presentada dentro del detalle del producto y permite que Frontend y Mobile comuniquen al usuario aspectos relacionados con los materiales, la elaboración y la evaluación sustentable del producto.
+Permite consultar la información ambiental y las características de sustentabilidad asociadas a los productos disponibles en BuenOrigen.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en recibir el identificador de un producto, verificar que exista y devolver la información de Huella Verde asociada.
+La Huella Verde del Producto proporciona información sobre:
 
----
+- Kilogramos de CO₂ equivalente estimados que permite evitar una unidad del producto.
+- Puntos Verdes asociados a su adquisición.
+- Atributos de sustentabilidad asociados al producto.
 
-# Objetivo
-
-Proporcionar a Frontend y Mobile información resumida sobre las características sustentables de un producto determinado.
-
----
-
-# Estado
-
-**Implementado**
-
-La funcionalidad se encuentra implementada mediante:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-HuellaVerdeProductoDto
-```
+Esta información puede presentarse dentro del detalle del producto y permite que Frontend y Mobile comuniquen al cliente los beneficios ambientales estimados de su compra.
 
 ---
 
-# Responsabilidad Backend
+## Objetivo
 
-Actualmente el Backend debe:
-
-- Recibir el identificador del producto.
-- Transformar `productoId` a un número entero.
-- Verificar que el producto exista.
-- Consultar la información de Huella Verde asociada al producto.
-- Entregar información relacionada con los materiales utilizados.
-- Entregar información relacionada con la elaboración.
-- Entregar la calificación sustentable cuando exista.
-- Transformar la información a `HuellaVerdeProductoDto`.
-- Manejar el caso en que el producto exista pero todavía no posea información de Huella Verde.
-- Responder `404 Not Found` cuando el producto no exista.
+Proporcionar información ambiental que facilite la identificación y comparación de productos sustentables, incentivando decisiones de compra informadas y relacionando los beneficios ambientales de los productos con el sistema de Puntos Verdes de BuenOrigen.
 
 ---
 
-# Contrato de API
+## Responsabilidad del Backend
 
-## Endpoint
+El Backend se encarga de:
 
-```http
-GET /productos/:productoId/huella-verde
-```
-
-Ejemplo:
-
-```http
-GET /productos/1/huella-verde
-```
-
-## Parámetro de Ruta
-
-```text
-productoId
-```
-
-Tipo esperado:
-
-```text
-number
-```
-
-## DTO de salida
-
-```typescript
-HuellaVerdeProductoDto
-```
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
+1. Recibir el identificador del producto solicitado.
+2. Validar el identificador recibido.
+3. Verificar la existencia del producto.
+4. Comprobar que el producto se encuentre disponible para consulta pública.
+5. Consultar el CO₂ equivalente evitado asociado al producto.
+6. Calcular los Puntos Verdes correspondientes.
+7. Consultar los atributos de sustentabilidad asociados.
+8. Transformar la información mediante ProductGreenFootprintDto.
+9. Proporcionar la información ambiental sin duplicar datos derivados.
+10. Mantener criterios consistentes de cálculo en los distintos dominios de BuenOrigen.
 
 ---
 
-# Parámetro `productoId`
+## Contrato de API
 
-El Controller recibe el identificador mediante:
+**Endpoint asociado:**
 
-```typescript
-@Param('productoId', ParseIntPipe) productoId: number
-```
+[GET /products/:productId/green-footprint](Endpoints#get-productsproductidgreen-footprint)
 
-Los parámetros incluidos en una URL llegan inicialmente como texto.
+**DTO de salida:**
 
-Por ejemplo:
+[ProductGreenFootprintDto](DTOs#productgreenfootprintdto)
 
-```http
-GET /productos/1/huella-verde
-```
+### Parámetros de ruta
 
-entrega inicialmente:
-
-```text
-"1"
-```
-
-`ParseIntPipe` transforma ese valor en:
-
-```typescript
-1
-```
-
-antes de entregarlo al método del Controller.
-
-Conceptualmente:
-
-```text
-HTTP
-"1"
- |
- v
-ParseIntPipe
- |
- v
-1
- |
- v
-ProductosController
-```
-
----
-
-# Validación mediante ParseIntPipe
-
-Si el identificador posee un formato válido:
-
-```http
-GET /productos/1/huella-verde
-```
-
-el parámetro puede transformarse correctamente a:
-
-```typescript
-1
-```
-
-Sin embargo, una solicitud como:
-
-```http
-GET /productos/abc/huella-verde
-```
-
-no contiene un identificador entero válido.
-
-En ese caso, NestJS responde:
-
-```text
-400 Bad Request
-```
-
-antes de ejecutar la lógica de `ProductosService`.
-
-Conceptualmente:
-
-```text
-productoId
-    |
-    v
-ParseIntPipe
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-number 400 Bad Request
- |
- v
-ProductosService
-```
-
----
-
-# Verificación del Producto
-
-Una vez recibido un identificador válido, el Service verifica que el producto exista.
-
-Conceptualmente:
-
-```text
-Producto[]
-    |
-    | find()
-    v
-producto.id === productoId
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Producto  undefined
-```
-
-Si el producto no existe, el Backend genera:
-
-```text
-NotFoundException
-```
-
-y responde:
-
-```text
-404 Not Found
-```
-
----
-
-# Información de Huella Verde
-
-La información inicial de Huella Verde está compuesta por:
-
-```text
-Huella Verde
-    |
-    +---- Calificación sustentable
-    |
-    +---- Materiales
-    |
-    +---- Elaboración
-```
-
-Estos datos se encuentran representados mediante:
-
-```text
-HuellaVerdeProductoDto
-```
-
----
-
-# HuellaVerdeProductoDto
-
-La estructura utilizada corresponde a:
-
-```typescript
-export class HuellaVerdeProductoDto {
-  calificacionSustentable: number | null;
-  materiales: string[];
-  elaboracion: string | null;
-}
-```
-
-Por lo tanto, la respuesta contiene:
-
-| Campo | Tipo | Descripción |
+| Parámetro | Tipo | Descripción |
 | --- | --- | --- |
-| `calificacionSustentable` | `number \| null` | Evaluación sustentable del producto |
-| `materiales` | `string[]` | Materiales utilizados |
-| `elaboracion` | `string \| null` | Descripción resumida de su elaboración |
+| `productId` | number | Identificador único del producto. |
+
+La consulta es pública y no requiere autenticación.
+
+La definición completa del método HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
+
+La estructura completa de los datos devueltos se encuentra centralizada en [[DTOs]].
 
 ---
 
-# Modelo Backend
+## Información de Huella Verde
 
-La información de Huella Verde se mantiene separada del modelo principal `Producto`.
+ProductGreenFootprintDto contiene la información ambiental correspondiente al producto solicitado.
 
-Conceptualmente:
+| Atributo | Tipo | Descripción |
+| --- | --- | --- |
+| `productId` | number | Identificador del producto. |
+| `co2Avoided` | number | Kilogramos de CO₂ equivalente estimados que permite evitar una unidad del producto. |
+| `greenPoints` | number | Puntos Verdes asociados a una unidad del producto. |
+| `sustainabilityAttributes` | array | Atributos de sustentabilidad asociados al producto. |
 
-```text
-Producto
-   |
-   | id
-   |
-   v
-HuellaVerde
-   |
-   +---- productoId
-   +---- calificacionSustentable
-   +---- materiales
-   +---- elaboracion
-```
+Cada atributo de sustentabilidad contiene:
 
-La relación se establece mediante:
-
-```typescript
-productoId: number;
-```
-
-Una representación conceptual es:
-
-```typescript
-export class HuellaVerde {
-  productoId: number;
-  calificacionSustentable: number | null;
-  materiales: string[];
-  elaboracion: string | null;
-}
-```
+| Atributo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | number | Identificador del atributo. |
+| `name` | string | Nombre del atributo de sustentabilidad. |
+| `description` | string o null | Descripción del atributo. |
 
 ---
 
-# Relación entre Producto y Huella Verde
+## CO₂ equivalente evitado
 
-Conceptualmente:
+Cada producto contiene el atributo co2Avoided.
+
+Este atributo representa una estimación de los kilogramos de CO₂ equivalente que permite evitar la adquisición de una unidad del producto.
+
+### Características del atributo
+
+| Característica | Definición |
+| --- | --- |
+| Nombre | co2Avoided |
+| Columna PostgreSQL | co2_avoided |
+| Tipo PostgreSQL | numeric(10,4) |
+| Unidad de medida | Kilogramos de CO₂ equivalente. |
+| Valor mínimo | 0 |
+| Precisión decimal | Cuatro decimales. |
+| Persistencia | Tabla products. |
+
+El valor se almacena directamente como parte de la información del producto.
+
+BuenOrigen no implementa actualmente un algoritmo científico que determine automáticamente las emisiones evitadas a partir de los materiales, procesos de fabricación, transporte u otros factores ambientales.
+
+El Backend utiliza el valor registrado para realizar los cálculos asociados a compras, Puntos Verdes e indicadores ambientales.
+
+Por esta razón, el indicador corresponde a una estimación ambiental y no constituye una certificación oficial de reducción de emisiones.
+
+---
+
+## Cálculo de Puntos Verdes
+
+Los Puntos Verdes asociados a un producto se calculan a partir del atributo co2Avoided.
+
+BuenOrigen establece la siguiente equivalencia:
 
 ```text
-Producto
-    |
-    | id
-    v
-HuellaVerde
-    |
-    | productoId
-    v
-Información sustentable
+1 kg de CO₂ equivalente evitado = 100 Puntos Verdes
 ```
+
+El cálculo corresponde a:
+
+```text
+Puntos Verdes unitarios = Parte entera de (CO₂ evitado × 100)
+```
+
+El resultado debe corresponder a un número entero.
+
+### Ejemplos
+
+| CO₂ evitado por unidad | Puntos Verdes |
+| ---: | ---: |
+| 0.0000 kg | 0 |
+| 0.5000 kg | 50 |
+| 1.0000 kg | 100 |
+| 2.2962 kg | 229 |
+| 3.0562 kg | 305 |
+| 4.1962 kg | 419 |
+| 5.0000 kg | 500 |
+
+El cálculo se encuentra centralizado en el método calculateGreenPoints() de ProductsService.
+
+Esto permite reutilizar la misma lógica en las consultas de productos, el carrito de compras y la confirmación de pedidos.
+
+Los Puntos Verdes unitarios no se almacenan como un atributo independiente en la tabla products, ya que corresponden a un valor derivado del CO₂ evitado.
+
+---
+
+## Atributos de sustentabilidad
+
+BuenOrigen contempla un catálogo de atributos de sustentabilidad que permite identificar características ambientales y de producción asociadas a los productos.
+
+Actualmente se consideran siete atributos.
+
+| Atributo | Descripción general |
+| --- | --- |
+| Vegano | Producto asociado a características de origen no animal. |
+| Cruelty-free | Producto asociado a prácticas libres de experimentación animal. |
+| Material reciclado | Producto elaborado utilizando materiales reciclados. |
+| Reutilizable | Producto diseñado para utilizarse en múltiples ocasiones. |
+| Libre de plástico | Producto identificado como libre de plástico. |
+| Orgánico certificado | Producto asociado a una certificación orgánica. |
+| Compostable certificado | Producto asociado a una certificación de compostabilidad. |
+
+Los atributos corresponden a información registrada en el catálogo.
+
+Su incorporación no implica que el Backend valide automáticamente la autenticidad de las certificaciones o declaraciones ambientales asociadas.
+
+---
+
+## Asociación de atributos a productos
+
+Un producto puede encontrarse asociado a uno o más atributos de sustentabilidad.
+
+Un mismo atributo puede encontrarse asociado a diferentes productos del catálogo.
 
 Por ejemplo:
 
-```typescript
-{
-  productoId: 1,
-  calificacionSustentable: 4.8,
-  materiales: [
-    'Algodón orgánico',
-    'Tintes naturales',
-  ],
-  elaboracion:
-    'Producto confeccionado utilizando procesos de bajo impacto ambiental.',
-}
-```
+| Producto | Atributos de sustentabilidad |
+| --- | --- |
+| Bolsa de tela | Reutilizable, Libre de plástico. |
+| Shampoo sólido | Vegano, Cruelty-free. |
+| Macetero reciclado | Material reciclado, Reutilizable. |
 
-indica que esta información corresponde al:
+Los ejemplos son ilustrativos.
 
-```text
-Producto 1
-```
+Esta relación permite reutilizar el catálogo de atributos sin duplicar sus nombres y descripciones en cada producto.
 
 ---
 
-# Búsqueda de Huella Verde
+## Modelo de datos y persistencia
 
-Después de verificar que el producto exista, el Service busca la información asociada mediante:
+La información de Huella Verde se obtiene mediante PostgreSQL y TypeORM.
 
-```text
-productoId
+| Tabla | Responsabilidad |
+| --- | --- |
+| `products` | Almacenar la información del producto y su CO₂ evitado. |
+| `sustainability_attributes` | Almacenar el catálogo de atributos de sustentabilidad. |
+| `product_sustainability_attributes` | Registrar las asociaciones entre productos y atributos. |
+
+### Entidades relacionadas
+
+| Entidad | Responsabilidad |
+| --- | --- |
+| `ProductEntity` | Representar el producto y su información ambiental general. |
+| `SustainabilityAttributeEntity` | Representar un atributo de sustentabilidad. |
+| `ProductSustainabilityAttributeEntity` | Representar la asociación entre un producto y un atributo. |
+
+### Diagrama entidad-relación
+
+```mermaid
+erDiagram
+    PRODUCTS ||--o{ PRODUCT_SUSTAINABILITY_ATTRIBUTES : posee
+    SUSTAINABILITY_ATTRIBUTES ||--o{ PRODUCT_SUSTAINABILITY_ATTRIBUTES : clasifica
+
+    PRODUCTS {
+        int id PK
+        string name
+        numeric co2_avoided
+    }
+
+    SUSTAINABILITY_ATTRIBUTES {
+        int id PK
+        string name
+        string description
+    }
+
+    PRODUCT_SUSTAINABILITY_ATTRIBUTES {
+        int product_id PK, FK
+        int sustainability_attribute_id PK, FK
+    }
 ```
 
-Conceptualmente:
+La tabla intermedia utiliza una clave primaria compuesta por product_id y sustainability_attribute_id.
 
-```text
-HuellaVerde[]
-      |
-      | find()
-      v
-huella.productoId === productoId
-      |
- +----+----+
- |         |
-Existe   No existe
- |         |
- v         v
-Datos    Valores
-reales   vacíos
-```
+Esta restricción permite evitar asociaciones duplicadas entre un producto y un mismo atributo de sustentabilidad.
+
+No existe una tabla independiente denominada Huella Verde.
+
+La información se obtiene a partir de los productos y sus asociaciones con los atributos de sustentabilidad.
+
+Para más información, consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
 
 ---
 
-# Producto con Información de Huella Verde
+## Diferencia entre atributos de sustentabilidad y atributos especializados
 
-Si existe información asociada al producto, el Backend construye:
+BuenOrigen contempla dos tipos diferentes de características de productos.
 
-```text
-HuellaVerdeProductoDto
+| Tipo | Descripción | Ejemplos |
+| --- | --- | --- |
+| Atributos de sustentabilidad | Características ambientales que pueden aplicarse a productos de distintas categorías. | Vegano, Reutilizable, Material reciclado. |
+| Atributos especializados | Características técnicas específicas de cada categoría. | Peso, volumen, material, talla, ingredientes. |
+
+Los atributos especializados se almacenan en las tablas correspondientes a cada categoría de productos.
+
+Por ejemplo:
+
+- Alimentos: peso, ingredientes y alérgenos.
+- Cuidado personal: volumen, ingredientes y tipo de piel.
+- Ropa y accesorios: talla, color y material.
+- Decoración y artesanía: material, dimensiones, peso y color.
+
+El material de un producto constituye un atributo especializado cuando corresponde a su categoría.
+
+No debe confundirse con el atributo de sustentabilidad Material reciclado.
+
+Los atributos especializados se consultan mediante el endpoint de detalle del producto.
+
+Los atributos de sustentabilidad se consultan mediante el endpoint de Huella Verde.
+
+---
+
+## Ejemplo de solicitud
+
+```http
+GET /products/65/green-footprint
 ```
 
-con los valores disponibles.
+La solicitud no requiere cuerpo ni autenticación.
 
-Ejemplo:
+---
+
+## Ejemplo de respuesta
 
 ```json
 {
-  "calificacionSustentable": 4.8,
-  "materiales": [
-    "Algodón orgánico",
-    "Tintes naturales"
-  ],
-  "elaboracion": "Producto confeccionado utilizando algodón orgánico y procesos de bajo impacto ambiental."
+    "productId": 65,
+    "co2Avoided": 3.0562,
+    "greenPoints": 305,
+    "sustainabilityAttributes": [
+        {
+            "id": 11,
+            "name": "Reutilizable",
+            "description": "Producto diseñado para utilizarse en múltiples ocasiones."
+        },
+        {
+            "id": 12,
+            "name": "Libre de plástico",
+            "description": "Producto identificado como libre de plástico."
+        }
+    ]
 }
 ```
 
@@ -407,528 +311,313 @@ Respuesta HTTP:
 200 OK
 ```
 
+El ejemplo representa la estructura del contrato de respuesta.
+
+Los atributos y descripciones utilizados son ilustrativos y no necesariamente corresponden a las asociaciones registradas para el producto indicado.
+
 ---
 
-# Producto sin Información de Huella Verde
+## Producto sin atributos de sustentabilidad
 
-La ausencia de Huella Verde **no significa que el producto no exista**.
+Un producto puede existir sin atributos de sustentabilidad asociados.
 
-Si el producto existe pero todavía no posee información asociada, el Backend puede devolver:
+En este caso, el Backend proporciona igualmente su información de CO₂ evitado y Puntos Verdes.
 
 ```json
 {
-  "calificacionSustentable": null,
-  "materiales": [],
-  "elaboracion": null
+    "productId": 65,
+    "co2Avoided": 3.0562,
+    "greenPoints": 305,
+    "sustainabilityAttributes": []
 }
 ```
 
-con:
+La ausencia de atributos asociados no representa un error.
 
-```text
-200 OK
-```
-
-Conceptualmente:
-
-```text
-Producto existe
-       |
-       v
-Buscar Huella Verde
-       |
-       v
-No existe información
-       |
-       v
-{
-  calificacionSustentable: null,
-  materiales: [],
-  elaboracion: null
-}
-       |
-       v
-200 OK
-```
-
-Este comportamiento permite distinguir entre:
-
-```text
-Producto inexistente
-        |
-        v
-404 Not Found
-```
-
-y:
-
-```text
-Producto existente
-sin Huella Verde
-        |
-        v
-200 OK
-con datos vacíos
-```
+La respuesta corresponde a HTTP 200.
 
 ---
 
-# Calificación Sustentable
+## Producto sin CO₂ evitado
 
-La propiedad:
+El modelo permite registrar productos con un valor de CO₂ evitado igual a cero.
 
-```typescript
-calificacionSustentable: number | null;
-```
-
-representa una evaluación resumida de sustentabilidad.
-
-Actualmente se utiliza conceptualmente una escala:
-
-```text
-1 a 5
-```
-
-donde valores mayores representan una mejor evaluación sustentable.
-
-Por ejemplo:
-
-```text
-4.8
-```
-
-Si todavía no existe una evaluación:
+En este caso, los Puntos Verdes correspondientes también serán iguales a cero.
 
 ```json
 {
-  "calificacionSustentable": null
+    "productId": 65,
+    "co2Avoided": 0,
+    "greenPoints": 0,
+    "sustainabilityAttributes": []
 }
 ```
 
+El producto puede igualmente disponer de atributos de sustentabilidad.
+
+La existencia de atributos de sustentabilidad no modifica automáticamente el valor numérico de CO₂ evitado.
+
 ---
 
-# Método de Cálculo
+## Validación del producto
 
-Actualmente el Backend **no calcula dinámicamente** la calificación sustentable.
+Antes de consultar la información ambiental, el Backend verifica que el producto exista y se encuentre disponible para consulta pública.
 
-La información se encuentra almacenada directamente como parte de los datos de Huella Verde.
+El método findGreenFootprint() de ProductsService reutiliza los mecanismos de validación y consulta de productos del catálogo público.
 
-Por lo tanto:
+| Situación | Resultado |
+| --- | --- |
+| Producto activo y disponible para consulta pública | HTTP 200. |
+| Producto activo sin stock | Puede consultarse su Huella Verde. |
+| Producto inexistente | HTTP 404. |
+| Producto inactivo | HTTP 404 en la consulta pública. |
+| Producto perteneciente a un emprendedor inactivo | HTTP 404 en la consulta pública. |
+| Identificador inválido | HTTP 400. |
+
+La disponibilidad de stock afecta la posibilidad de comprar el producto, pero no necesariamente la consulta de su información ambiental.
+
+---
+
+## Relación con el carrito de compras
+
+Cuando un cliente incorpora productos al carrito, el Backend calcula los indicadores ambientales estimados considerando las cantidades seleccionadas.
 
 ```text
-calificacionSustentable
-        |
-        v
-Dato almacenado
+CO₂ evitado estimado = CO₂ evitado unitario × Cantidad
 ```
-
-y no:
 
 ```text
-materiales
-+
-proceso
-+
-emisiones
-+
-otros factores
-        |
-        v
-algoritmo automático
-        |
-        v
-calificación
+Puntos Verdes estimados = Puntos Verdes unitarios × Cantidad
 ```
 
-El mecanismo definitivo para calcular o asignar esta calificación permanece pendiente de definición.
+### Ejemplo
+
+| Concepto | Valor |
+| --- | ---: |
+| CO₂ evitado por unidad | 3.0562 kg |
+| Puntos Verdes por unidad | 305 |
+| Cantidad | 2 |
+| CO₂ evitado estimado | 6.1124 kg |
+| Puntos Verdes estimados | 610 |
+
+Los indicadores presentados en el carrito tienen carácter informativo.
+
+Agregar un producto al carrito no acredita Puntos Verdes ni incrementa el CO₂ evitado acumulado del cliente.
+
+Para más información, consultar [[Carrito de Compras]].
 
 ---
 
-# Materiales
+## Relación con el proceso de compra
 
-La propiedad:
+Durante la confirmación de compra, el Backend conserva los valores ambientales correspondientes a cada producto en el detalle del pedido.
 
-```typescript
-materiales: string[];
-```
+Se registran:
 
-contiene los principales materiales utilizados en el producto.
+- Cantidad adquirida.
+- CO₂ evitado unitario histórico.
+- Puntos Verdes unitarios históricos.
 
-Ejemplo:
+Esto permite mantener la información ambiental correspondiente al momento de la compra.
 
-```json
-[
-  "Algodón orgánico",
-  "Tintes naturales"
-]
-```
+### Ejemplo
 
-Si todavía no existe información:
+| Información | Valor |
+| --- | ---: |
+| CO₂ evitado al momento de la compra | 3.0562 kg |
+| CO₂ evitado vigente después de una actualización | 3.2500 kg |
 
-```json
-[]
-```
+Los pedidos anteriores conservan el valor histórico de 3.0562 kg por unidad.
 
-continúa siendo un valor válido.
+La actualización posterior del producto no modifica la información ambiental registrada en compras anteriores.
+
+Para más información, consultar [[Mis Compras]].
 
 ---
 
-# Elaboración
+## Diferencia entre Huella Verde del Producto y Huella Verde del Cliente
 
-La propiedad:
+Ambas funcionalidades se encuentran relacionadas, pero representan información diferente.
 
-```typescript
-elaboracion: string | null;
-```
+| Característica | Huella Verde del Producto | Huella Verde del Cliente |
+| --- | --- | --- |
+| Alcance | Un producto. | Compras acumuladas de un cliente. |
+| CO₂ evitado | Valor estimado por unidad. | Valor acumulado de compras entregadas. |
+| Información utilizada | Datos vigentes del producto. | Información histórica de pedidos y devoluciones. |
+| Atributos de sustentabilidad | Sí. | No corresponde al indicador acumulado. |
+| Autenticación | No requerida. | Requerida. |
+| Efecto de devoluciones | No modifica el valor unitario del producto. | Disminuye el CO₂ evitado acumulado. |
 
-permite entregar una descripción resumida del proceso de elaboración.
-
-Ejemplo:
-
-```text
-Producto confeccionado utilizando algodón orgánico y procesos de bajo impacto ambiental.
-```
-
-Si todavía no existe información:
-
-```json
-{
-  "elaboracion": null
-}
-```
-
----
-
-# Flujo Completo de la Operación
-
-```text
-GET /productos/1/huella-verde
-             |
-             v
-       ParseIntPipe
-             |
-             v
-      productoId: 1
-             |
-             v
-   ProductosController
-             |
-             v
-    ProductosService
-             |
-             | find()
-             v
-     ¿Existe producto?
-        |
-   +----+----+
-   |         |
-  Sí         No
-   |         |
-   v         v
-Buscar      404
-Huella     Not Found
-   |
-   v
-¿Existe información?
-   |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Datos   null / [] / null
- |          |
- +-----+----+
-       |
-       v
-HuellaVerdeProductoDto
-       |
-       v
-     200 OK
-```
-
----
-
-# Ejemplo de Solicitud
+La Huella Verde del Cliente se obtiene mediante:
 
 ```http
-GET /productos/1/huella-verde
+GET /customers/:customerId/green-footprint
 ```
+
+Este indicador considera las compras entregadas y descuenta los valores ambientales correspondientes a las devoluciones completadas.
+
+El registro de una cuenta, la creación de valoraciones y el canje de Puntos Verdes no incrementan ni disminuyen directamente la Huella Verde acumulada del cliente.
 
 ---
 
-# Ejemplo de Respuesta Exitosa
+## Administración de información ambiental
 
-```json
-{
-  "calificacionSustentable": 4.8,
-  "materiales": [
-    "Algodón orgánico",
-    "Tintes naturales"
-  ],
-  "elaboracion": "Producto confeccionado utilizando algodón orgánico y procesos de bajo impacto ambiental."
-}
-```
+La información ambiental forma parte de los datos administrados en el dominio Products.
 
-Respuesta:
+El CO₂ evitado y las asociaciones de sustentabilidad se encuentran contemplados en el modelo de datos.
 
-```text
-200 OK
-```
+La creación y actualización de estos atributos mediante los endpoints privados del emprendedor forma parte de la funcionalidad de administración de productos.
+
+Su integración definitiva se encuentra sujeta a la incorporación del Pull Request correspondiente.
+
+Para más información, consultar [[Mis Productos]].
 
 ---
 
-# Manejo de Errores
+## Reglas de negocio
 
-## Identificador inválido
-
-Ejemplo:
-
-```http
-GET /productos/abc/huella-verde
-```
-
-Respuesta:
-
-```text
-400 Bad Request
-```
-
-Gestionado mediante:
-
-```text
-ParseIntPipe
-```
-
----
-
-## Producto inexistente
-
-Ejemplo:
-
-```http
-GET /productos/999/huella-verde
-```
-
-Si el producto no existe:
-
-```text
-404 Not Found
-```
+- La Huella Verde del Producto puede consultarse sin autenticación.
+- El producto debe existir y encontrarse disponible para consulta pública.
+- El CO₂ evitado debe ser un valor no negativo.
+- El CO₂ evitado se expresa en kilogramos de CO₂ equivalente.
+- El valor admite hasta cuatro decimales.
+- Los Puntos Verdes se calculan a partir del CO₂ evitado.
+- Se generan 100 Puntos Verdes por kilogramo de CO₂ equivalente evitado.
+- Los Puntos Verdes deben corresponder a números enteros.
+- Los Puntos Verdes unitarios no se almacenan como un atributo redundante del producto.
+- Un producto puede disponer de múltiples atributos de sustentabilidad.
+- Un atributo de sustentabilidad puede asociarse a diferentes productos.
+- Las asociaciones duplicadas no están permitidas.
+- Los atributos de sustentabilidad no modifican automáticamente el CO₂ evitado.
+- Los atributos especializados y de sustentabilidad cumplen responsabilidades diferentes.
+- La falta de atributos de sustentabilidad no representa un error.
+- Los productos sin stock pueden conservar su información ambiental pública.
+- Los valores ambientales históricos deben conservarse en los pedidos.
+- Los puntos asociados a compras se acreditan cuando el pedido es entregado.
+- Consultar la Huella Verde de un producto no modifica la información almacenada.
 
 ---
 
-# Respuestas HTTP
+## Respuestas HTTP
 
 | Código | Situación |
 | --- | --- |
-| `200 OK` | Información de Huella Verde obtenida correctamente |
-| `200 OK` con valores vacíos | El producto existe pero todavía no posee información de Huella Verde |
-| `400 Bad Request` | `productoId` no corresponde a un entero válido |
-| `404 Not Found` | El producto solicitado no existe |
+| `200 OK` | Información de Huella Verde obtenida correctamente. |
+| `400 Bad Request` | Identificador inválido. |
+| `404 Not Found` | Producto inexistente o no disponible para consulta pública. |
+| `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
+
+Las excepciones asociadas a productos no encontrados se gestionan mediante ProductNotFoundError y ResourceNotFoundFilter.
 
 ---
 
-# Reglas de Negocio Actuales
+## Relación con Detalle de Producto
 
-Actualmente las reglas pueden resumirse como:
+La información general del producto y su Huella Verde se consultan mediante endpoints independientes.
 
-```text
-1. productoId debe ser un entero válido.
+| Endpoint | Información |
+| --- | --- |
+| `GET /products/:productId` | Información comercial, descripción y atributos especializados. |
+| `GET /products/:productId/green-footprint` | CO₂ evitado, Puntos Verdes y atributos de sustentabilidad. |
+| `GET /products/:productId/reviews` | Valoraciones públicas del producto. |
 
-2. El producto debe existir.
+Esta separación permite que Frontend y Mobile construyan la página de detalle utilizando los contratos necesarios.
 
-3. Si el producto no existe:
-      404 Not Found.
+```mermaid
+flowchart TD
+    A[Detalle de Producto] --> B[Informacion general]
+    A --> C[Huella Verde]
+    A --> D[Valoraciones]
 
-4. Si existe:
-      buscar Huella Verde mediante productoId.
+    B --> E[GET products/productId]
+    C --> F[GET products/productId/green-footprint]
+    D --> G[GET products/productId/reviews]
 
-5. Si existe información:
-      devolver sus datos.
+    F --> H[ProductsController]
+    H --> I[ProductsService]
 
-6. Si no existe información:
-      devolver:
-      {
-        calificacionSustentable: null,
-        materiales: [],
-        elaboracion: null
-      }.
+    I --> J[Validar producto publico]
 
-7. La consulta no modifica la información.
-```
+    J --> K{Producto disponible}
 
----
+    K -->|No| L[HTTP 404]
+    K -->|Si| M[(PostgreSQL)]
 
-# Responsabilidades Pendientes de Definición
+    M --> N[Consultar CO2 evitado]
+    M --> O[Consultar atributos de sustentabilidad]
 
-Aunque la consulta ya se encuentra implementada, todavía pueden definirse reglas adicionales relacionadas con:
+    N --> P[Calcular Puntos Verdes]
 
-```text
-quién registra la información
-quién valida la información
-quién puede actualizarla
-cómo se calcula la calificación
-qué criterios sustentables deben considerarse
-```
+    P --> Q[ProductGreenFootprintDto]
+    O --> Q
 
-Estas responsabilidades podrán formar parte posteriormente de funcionalidades administrativas o de la cuenta del emprendedor.
-
----
-
-# Relación con Detalle de Producto
-
-La Huella Verde corresponde a información ampliada asociada a:
-
-[[Detalle de Producto]]
-
-Sin embargo, utiliza un endpoint independiente.
-
-```text
-Detalle de Producto
-        |
-        +----------------------------+
-        |                            |
-        v                            v
-ProductoDetalleDto          Huella Verde
-                                  |
-                                  v
-                   HuellaVerdeProductoDto
-```
-
-Frontend puede construir una misma página utilizando ambos contratos.
-
----
-
-# Separación de Responsabilidades
-
-El endpoint principal:
-
-```http
-GET /productos/:productoId
-```
-
-devuelve:
-
-```text
-ProductoDetalleDto
-```
-
-mientras que:
-
-```http
-GET /productos/:productoId/huella-verde
-```
-
-devuelve:
-
-```text
-HuellaVerdeProductoDto
-```
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   +--> Información general
-   |          |
-   |          v
-   |   ProductoDetalleDto
-   |
-   +--> Información sustentable
-              |
-              v
-      HuellaVerdeProductoDto
+    Q --> R[HTTP 200]
+    R --> S[Mostrar informacion ambiental]
 ```
 
 ---
 
-# Documentación Swagger
+## Componentes Backend relacionados
 
-El endpoint se encuentra documentado mediante decoradores de `@nestjs/swagger`.
-
-Entre ellos:
-
-```typescript
-@ApiOperation()
-@ApiParam()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-```
-
-El parámetro:
-
-```text
-productoId
-```
-
-se documenta como:
-
-```text
-Number
-```
-
-y la respuesta exitosa utiliza:
-
-```typescript
-HuellaVerdeProductoDto
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
+| Componente | Responsabilidad |
+| --- | --- |
+| `ProductsModule` | Organización del dominio de productos. |
+| `ProductsController` | Recepción de solicitudes de consulta pública. |
+| `ProductsService` | Consulta y procesamiento de información ambiental. |
+| `findGreenFootprint()` | Obtener la Huella Verde del producto. |
+| `findPublicProduct()` | Validar y consultar productos públicos. |
+| `calculateGreenPoints()` | Calcular los Puntos Verdes unitarios. |
+| `ProductEntity` | Almacenar la información del producto y CO₂ evitado. |
+| `SustainabilityAttributeEntity` | Representar los atributos de sustentabilidad. |
+| `ProductSustainabilityAttributeEntity` | Representar las asociaciones entre productos y atributos. |
+| `ProductGreenFootprintDto` | Contrato de respuesta de Huella Verde. |
+| `ParseIntPipe` | Validación y transformación del identificador. |
+| `ProductNotFoundError` | Identificar productos no encontrados. |
+| `ResourceNotFoundFilter` | Gestionar respuestas HTTP 404. |
 
 ---
 
-# Posibles Mejoras Futuras
+## Estado de implementación
 
-Posteriormente podrán evaluarse funcionalidades como:
-
-- Definir el método de cálculo de la calificación sustentable.
-- Incorporar certificaciones.
-- Incorporar origen de materiales.
-- Incorporar información de reciclabilidad.
-- Incorporar huella de carbono.
-- Incorporar lugar de fabricación.
-- Incorporar validación administrativa de la información.
-- Permitir que un emprendedor registre o actualice los datos.
-- Mantener historial de modificaciones.
-
-Estas mejoras deberán implementarse cuando formen parte de las reglas funcionales de BuenOrigen.
+| Funcionalidad | Estado |
+| --- | --- |
+| Consulta pública de Huella Verde | Implementado |
+| Persistencia de CO₂ evitado | Implementado |
+| Precisión de cuatro decimales | Implementado |
+| Cálculo de Puntos Verdes | Implementado |
+| Catálogo de atributos de sustentabilidad | Implementado |
+| Relación entre productos y atributos | Implementado |
+| Prevención de asociaciones duplicadas | Implementado |
+| Diferenciación de atributos especializados | Implementado |
+| Integración con el carrito de compras | Implementado |
+| Conservación de valores ambientales históricos | Implementado |
+| Integración con pedidos | Implementado |
+| Cálculo de Huella Verde acumulada del cliente | Implementado |
+| Integración con devoluciones | Implementado |
+| Persistencia en PostgreSQL | Implementado |
+| Documentación en Swagger | Implementado |
+| Administración de atributos por el emprendedor | Pendiente de integración mediante Pull Request |
+| Cálculo científico automático de emisiones evitadas | No contemplado |
+| Validación automática de certificaciones ambientales | No contemplado |
 
 ---
 
-# Relación con la Arquitectura
-
-La funcionalidad pertenece actualmente al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-HuellaVerdeProductoDto
-```
-
-Páginas relacionadas:
+## Referencias
 
 - [[Detalle de Producto]]
 - [[Valoraciones de Producto]]
 - [[Productos Relacionados]]
+- [[Búsqueda de Productos]]
+- [[Carrito de Compras]]
+- [[Mis Compras]]
+- [[Mis Productos]]
+- [[Puntos Verdes]]
+- [[Devoluciones]]
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
 - [[Endpoints]]
 - [[DTOs]]
-- [[Servicios de la API]]
+- [[Componentes Transversales]]
 - [[OpenAPI y Swagger]]
-- [[Módulos y Dominios]]
