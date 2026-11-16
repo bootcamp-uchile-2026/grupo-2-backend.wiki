@@ -1,4 +1,3 @@
-
 # Componentes Transversales
 
 BuenOrigen Backend incorpora componentes transversales que centralizan responsabilidades comunes a los distintos módulos de la aplicación, permitiendo mantener criterios consistentes de validación, seguridad, trazabilidad y gestión de errores.
@@ -45,7 +44,9 @@ Por cada solicitud se genera un identificador único mediante `randomUUID()`, qu
 
 El registro se realiza cuando finaliza la respuesta HTTP.
 
-Para evitar registrar directamente contraseñas, tokens u otros datos sensibles contenidos en el body, el middleware registra los nombres de sus atributos y no sus valores. La URL original se registra íntegramente, por lo que no deben enviarse credenciales mediante parámetros de consulta.
+Para evitar registrar directamente contraseñas, tokens u otros datos sensibles contenidos en el body, el middleware registra los nombres de sus atributos y no sus valores.
+
+La URL original se registra íntegramente, por lo que no deben enviarse credenciales mediante parámetros de consulta.
 
 ### Implementación
 
@@ -96,15 +97,21 @@ Las restricciones adicionales, como exigir identificadores positivos, se complem
 
 Las validaciones que requieren consultar información persistida o comprobar reglas del dominio se realizan en los servicios correspondientes.
 
-Entre ellas se encuentran:
-
-- Existencia de clientes, productos, categorías y productores.
-- Unicidad del correo electrónico.
-- Existencia de productos favoritos.
-- Disponibilidad de stock.
-- Cantidades permitidas en el carrito.
-- Estado activo de los clientes.
-- Propiedad de los recursos.
+| Dominio | Validaciones principales |
+| --- | --- |
+| Usuarios | Unicidad del correo electrónico y estado activo. |
+| Clientes | Existencia y propiedad del perfil. |
+| Emprendedores | Existencia, estado activo y propiedad del perfil. |
+| Productos | Existencia, estado activo y disponibilidad. |
+| Categorías | Existencia de categorías. |
+| Favoritos | Existencia de productos y asociaciones no duplicadas. |
+| Direcciones | Existencia y propiedad de las direcciones. |
+| Carrito | Stock disponible y máximo de tres unidades del mismo producto. |
+| Pedidos | Disponibilidad, propiedad y transiciones de estado permitidas. |
+| Puntos verdes | Saldo disponible y límite de canje del 20% del subtotal de productos. |
+| Valoraciones | Compra entregada, calificación entre una y cinco estrellas y valoración única por cliente y producto. |
+| Devoluciones | Propiedad del pedido, estado entregado, cantidades disponibles para devolución y transiciones permitidas. |
+| Estadísticas | Propiedad de los recursos y períodos de consulta permitidos. |
 
 Las declaraciones de OpenAPI y Swagger documentan los contratos, pero no reemplazan las validaciones ejecutadas por la aplicación.
 
@@ -160,27 +167,25 @@ Los mecanismos de autenticación y autorización pueden aplicarse conjuntamente.
 @Roles(UserRole.CUSTOMER)
 ```
 
-El primer guard comprueba la autenticación del usuario y el segundo verifica los permisos requeridos.
+El primer guard comprueba la autenticación del usuario y el segundo verifica los roles requeridos.
 
-### Guards heredados
+### Control de acceso por perfil
 
-El código también conserva componentes correspondientes al mecanismo anterior de autorización mediante API Keys.
-
-| Guard | Variable de entorno |
+| Perfil | Operaciones |
 | --- | --- |
-| `AdminGuard` | `ADMIN_API_KEY` |
-| `CustomerAccessGuard` | `CUSTOMER_API_KEY` |
+| Visitante | Consultas públicas del catálogo, categorías, emprendedores, artículos y valoraciones. |
+| Cliente | Gestión de perfil, direcciones, carrito, favoritos, compras, devoluciones, valoraciones y puntos verdes. |
+| Emprendedor | Consulta de ventas, preparación de productos asociados a pedidos e indicadores propios. |
+| Administrador | Gestión de estados de pedidos, procesamiento de devoluciones y consulta de estadísticas generales. |
 
-Ambos comprueban el valor de la cabecera `x-api-key` y generan una respuesta HTTP 403 cuando la clave no es válida.
+La autorización basada en roles se complementa con validaciones de propiedad en los servicios.
 
-Estos componentes corresponden a una etapa anterior del desarrollo. Su permanencia en el código no implica que constituyan el mecanismo de autorización de los endpoints protegidos mediante JWT.
+Disponer del rol requerido no implica tener acceso a todos los recursos asociados a ese rol.
 
 ### Implementación
 
 - `src/common/guards/jwt-auth/jwt-auth.guard.ts`
 - `src/common/guards/roles/roles.guard.ts`
-- `src/common/guards/admin-access/admin.guard.ts`
-- `src/common/guards/customer-access/customer-access.guard.ts`
 
 Para más información, consultar [[Autenticación]].
 
@@ -207,17 +212,24 @@ Pueden definirse a nivel de Controller o de método.
 Permite recuperar la información del usuario autenticado disponible en `request.user`.
 
 ```typescript
-@CurrentUser() user: {
-    id: number;
-    role: UserRole;
-}
+@CurrentUser() user: { id: number; role: UserRole }
 ```
 
 Esta información permite identificar al usuario que ejecuta una operación y aplicar las validaciones de propiedad correspondientes.
 
 El identificador del usuario autenticado no necesariamente coincide con el identificador de su perfil de cliente o emprendedor.
 
-La validación de propiedad de los recursos se complementa mediante los servicios de cada dominio.
+### Validación de propiedad
+
+Los servicios de clientes y emprendedores incorporan mecanismos reutilizables para comprobar que el usuario autenticado corresponde al propietario del perfil solicitado.
+
+Por ejemplo:
+
+```typescript
+await this.validateOwnership(customerId, userId);
+```
+
+Esta validación permite restringir el acceso a los recursos propios de cada usuario.
 
 ### Implementación
 
@@ -234,6 +246,8 @@ Permiten identificar errores de negocio sin incorporar directamente la construcc
 
 ### Recursos no encontrados
 
+Entre las excepciones personalizadas utilizadas por la aplicación se encuentran:
+
 | Excepción | Dominio |
 | --- | --- |
 | `CustomerNotFoundError` | Clientes |
@@ -246,20 +260,35 @@ Permiten identificar errores de negocio sin incorporar directamente la construcc
 | `CartItemNotFoundError` | Productos del carrito |
 | `AddressNotFoundError` | Direcciones |
 
-Estas excepciones se procesan mediante `ResourceNotFoundFilter`.
+Los dominios de pedidos, valoraciones y devoluciones también incorporan mecanismos de gestión de recursos no encontrados.
+
+Las excepciones personalizadas registradas para este propósito se procesan mediante `ResourceNotFoundFilter`.
 
 ### Conflictos de negocio
+
+Entre las excepciones personalizadas de conflicto se encuentran:
 
 | Excepción | Situación |
 | --- | --- |
 | `DuplicateEmailError` | Correo electrónico previamente registrado. |
 | `FavoriteAlreadyExistsError` | Producto previamente agregado a favoritos. |
 
-Estas excepciones se procesan mediante `ConflictFilter`.
+Los servicios también gestionan conflictos asociados a las siguientes situaciones:
+
+- Stock insuficiente.
+- Cantidades de productos no permitidas.
+- Saldo de puntos verdes insuficiente.
+- Transiciones de estado inválidas.
+- Valoraciones duplicadas.
+- Valoraciones de productos cuya compra no ha sido entregada.
+- Solicitudes de devolución que exceden las cantidades disponibles.
+- Procesamiento de devoluciones en estados no permitidos.
+
+Las excepciones personalizadas registradas como conflictos se procesan mediante `ConflictFilter`.
 
 ### Excepciones de NestJS
 
-La aplicación también utiliza excepciones proporcionadas por NestJS para situaciones generales de validación, seguridad y conflicto.
+La aplicación también utiliza excepciones proporcionadas por NestJS para situaciones generales de validación, autenticación, autorización y conflicto.
 
 | Excepción | Código HTTP |
 | --- | --- |
@@ -304,10 +333,11 @@ Captura excepciones personalizadas de conflicto y errores de consulta de TypeORM
 
 También permite identificar determinadas restricciones de unicidad de PostgreSQL.
 
-| Código PostgreSQL | Restricción | Excepción resultante |
+| Código PostgreSQL | Restricción | Situación |
 | --- | --- | --- |
-| `23505` | `users_email_key` | `DuplicateEmailError` |
-| `23505` | `favorites_pkey` | `FavoriteAlreadyExistsError` |
+| `23505` | `users_email_key` | Correo electrónico duplicado. |
+| `23505` | `favorites_pkey` | Asociación de favorito duplicada. |
+| `23505` | `uq_reviews_customer_product` | Valoración duplicada para un mismo cliente y producto. |
 
 Cuando se identifica un conflicto contemplado por el filtro, se genera una respuesta HTTP 409.
 
@@ -343,7 +373,7 @@ Las excepciones estándar de NestJS pueden incorporar atributos adicionales en s
 | Código | Significado | Aplicación |
 | --- | --- | --- |
 | 200 | OK | Consultas y operaciones exitosas. |
-| 201 | Created | Creación exitosa de recursos. |
+| 201 | Created | Creación exitosa de recursos y otras operaciones POST. |
 | 400 | Bad Request | Datos o parámetros inválidos. |
 | 401 | Unauthorized | Autenticación inválida o inexistente. |
 | 403 | Forbidden | Operación no autorizada. |
@@ -394,6 +424,8 @@ flowchart TD
 
 Los Guards se ejecutan en aquellas rutas que requieren autenticación o autorización. Las operaciones públicas pueden acceder directamente a la etapa de validación.
 
+Los servicios incorporan las validaciones de propiedad y reglas de negocio que requieren consultar los recursos persistidos.
+
 La lógica de negocio permanece en los Services y los mecanismos transversales permiten mantener responsabilidades comunes centralizadas.
 
 ---
@@ -409,14 +441,18 @@ La lógica de negocio permanece en los Services y los mecanismos transversales p
 | Autorización por roles | Implementado |
 | Decorador Roles | Implementado |
 | Decorador CurrentUser | Implementado |
+| Validación de propiedad de recursos | Implementado |
 | Excepciones personalizadas | Implementado |
 | ResourceNotFoundFilter | Implementado |
 | ConflictFilter | Implementado |
-| Guards mediante API Keys | Componentes heredados |
-| Integración JWT en carrito y direcciones | Pendiente de integración mediante Pull Request |
-| Ajustes de autorización de favoritos y usuarios activos | Pendiente de integración mediante Pull Request |
+| Autorización de carrito y direcciones | Implementado |
+| Autorización de favoritos | Implementado |
+| Autorización de pedidos | Implementado |
+| Autorización de valoraciones | Implementado |
+| Autorización de devoluciones | Implementado |
+| Autorización de estadísticas privadas | Implementado |
 
-Los componentes transversales continuarán ampliándose de acuerdo con los requerimientos de los servicios restantes, particularmente pedidos, puntos verdes, devoluciones, valoraciones y administración.
+Los componentes transversales permiten reutilizar mecanismos de autenticación, autorización, validación y gestión de errores en los distintos dominios de BuenOrigen Backend.
 
 ---
 
