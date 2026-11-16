@@ -40,7 +40,6 @@
 - [[Productos Relacionados]]
 
 ### Cuenta de Usuario
-
 - [[Autenticación]]
 - [[Registro de Usuario]]
 - [[Perfil de Usuario]]
@@ -48,6 +47,7 @@
 - [[Mis Compras]]
 - [[Devoluciones]]
 - [[Puntos Verdes]]
+- [[Huella Verde del Cliente]]
 
 ### Cuenta de Emprendedor
 
