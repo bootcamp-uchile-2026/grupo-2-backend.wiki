@@ -1,8 +1,10 @@
 # Favoritos
 
-La funcionalidad **Favoritos** permitirá que un usuario de **BuenOrigen** guarde productos de su interés para consultarlos posteriormente.
+## Funcionalidad
 
-Podrá utilizarse desde distintas secciones de la aplicación, como:
+Permite al cliente autenticado guardar productos de su interés para consultarlos posteriormente.
+
+Esta funcionalidad se encuentra disponible desde distintas secciones de BuenOrigen:
 
 - Búsqueda de Productos.
 - Página de Inicio.
@@ -10,943 +12,399 @@ Podrá utilizarse desde distintas secciones de la aplicación, como:
 - Listados del catálogo.
 - Página de Favoritos.
 
-Desde la perspectiva Backend, esta funcionalidad consiste en mantener una relación entre un usuario y los productos que dicho usuario ha marcado como favoritos.
+Desde la perspectiva del Backend, corresponde a una relación persistente entre los clientes y los productos del catálogo.
 
 ---
-
-# Objetivo
-
-Permitir que Frontend y Mobile puedan:
-
-- Consultar los productos favoritos del usuario.
-- Agregar productos a favoritos.
-- Eliminar productos de favoritos.
-- Mantener una lista independiente para cada usuario.
-
----
-
-# Estado
-
-**Pendiente de implementación**
-
-Actualmente se encuentran definidos conceptualmente:
-
-```text
-FavoritosModule
-FavoritosService
-Endpoints
-ProductoFavoritoDto
-Reglas iniciales de negocio
-```
-
-Sin embargo, todavía no se encuentran implementados:
-
-```text
-FavoritosController
-FavoritosService
-Almacenamiento de favoritos
-Relación Usuario - Producto
-Identificación del usuario autenticado
-```
-
----
-
-# Dominio
-
-```text
-Favoritos
-```
-
-## Módulo Propuesto
-
-```text
-FavoritosModule
-```
-
-## Service Propuesto
-
-```text
-FavoritosService
-```
-
-Conceptualmente:
-
-```text
-FavoritosModule
-      |
-      v
-FavoritosController
-      |
-      v
-FavoritosService
-      |
-      v
-Favoritos del Usuario
-```
-
----
-
-# Responsabilidad Backend
-
-Cuando la funcionalidad sea implementada, el Backend deberá:
-
-- Identificar al usuario que realiza la solicitud.
-- Consultar los productos favoritos pertenecientes a ese usuario.
-- Verificar que un producto exista antes de agregarlo.
-- Evitar que un mismo producto sea agregado dos veces por el mismo usuario.
-- Permitir eliminar un producto de favoritos.
-- Impedir que un usuario modifique los favoritos de otro usuario.
-- Mantener la relación entre Usuario y Producto.
-- Entregar únicamente la información necesaria para representar los productos favoritos.
-- Evitar modificar o eliminar el producto original del catálogo al eliminarlo de favoritos.
-
----
-
-# Contratos de API
-
-Actualmente se han identificado tres operaciones principales.
-
----
-
-# Consultar Favoritos
-
-## Endpoint
-
-```http
-GET /favoritos
-```
 
 ## Objetivo
 
-Obtener los productos guardados como favoritos por el usuario autenticado.
-
-## DTO de salida
-
-```typescript
-ProductoFavoritoDto[]
-```
-
-Página relacionada:
-
-[[DTOs]]
-
-Conceptualmente:
-
-```text
-GET /favoritos
-      |
-      v
-Identificar usuario
-      |
-      v
-Obtener favoritos
-      |
-      v
-Consultar productos
-      |
-      v
-ProductoFavoritoDto[]
-```
+Permitir que Frontend y Mobile consulten, agreguen y eliminen productos favoritos, manteniendo una lista independiente para cada cliente.
 
 ---
 
-# Agregar Producto a Favoritos
+## Responsabilidad del Backend
 
-## Endpoint
+El Backend se encarga de:
+
+1. Identificar al usuario autenticado mediante JWT.
+2. Validar la autorización sobre el perfil solicitado.
+3. Consultar los productos favoritos del cliente.
+4. Verificar la existencia y disponibilidad pública del producto antes de agregarlo.
+5. Evitar relaciones duplicadas entre clientes y productos.
+6. Registrar las asociaciones en PostgreSQL.
+7. Permitir eliminar productos de favoritos.
+8. Reutilizar la información disponible en el dominio de productos.
+9. Retornar la información necesaria para representar los productos favoritos.
+10. Garantizar que eliminar un favorito no modifique el producto original.
+
+---
+
+## Contrato de API
+
+| Método | Endpoint | Funcionalidad |
+| --- | --- | --- |
+| GET | `/customers/:customerId/favorites` | Consultar los productos favoritos. |
+| POST | `/customers/:customerId/favorites` | Agregar un producto a favoritos. |
+| DELETE | `/customers/:customerId/favorites/:productId` | Eliminar un producto de favoritos. |
+
+### DTOs asociados
+
+| DTO | Responsabilidad |
+| --- | --- |
+| [AddFavoriteDto](DTOs#addfavoritedto) | Validar el identificador del producto que se desea agregar. |
+| [FavoriteProductDto](DTOs#favoriteproductdto) | Representar la información de un producto favorito. |
+
+Todas las operaciones requieren autenticación mediante JWT.
+
+La definición completa de los métodos HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
+
+La estructura completa de los datos de entrada y salida se encuentra centralizada en [[DTOs]].
+
+---
+
+## Gestión de productos favoritos
+
+### Consulta de favoritos
 
 ```http
-POST /favoritos/:productoId
+GET /customers/:customerId/favorites
 ```
 
-Ejemplo:
+Permite obtener los productos favoritos asociados al cliente.
 
-```http
-POST /favoritos/25
-```
+La respuesta corresponde a un arreglo de FavoriteProductDto.
 
-## Parámetro de Ruta
-
-```text
-productoId
-```
-
-Tipo esperado:
-
-```text
-number
-```
-
-## Objetivo
-
-Agregar un producto determinado a la lista de favoritos del usuario autenticado.
-
-Actualmente no se ha definido un DTO de entrada porque el producto puede identificarse directamente mediante:
-
-```text
-productoId
-```
-
-incluido en la URL.
-
-Conceptualmente:
-
-```text
-POST /favoritos/25
-        |
-        v
-Identificar usuario
-        |
-        v
-¿Existe producto 25?
-        |
-    +---+---+
-    |       |
-   Sí       No
-    |       |
-    v       v
-¿Ya está?  Error
-    |
- +--+--+
- |     |
-No     Sí
- |     |
- v     v
-Agregar No duplicar
-```
-
----
-
-# Eliminar Producto de Favoritos
-
-## Endpoint
-
-```http
-DELETE /favoritos/:productoId
-```
-
-Ejemplo:
-
-```http
-DELETE /favoritos/25
-```
-
-## Parámetro de Ruta
-
-```text
-productoId
-```
-
-## Objetivo
-
-Eliminar la relación entre el usuario autenticado y un producto determinado.
-
-Esta operación **no elimina el producto del catálogo**.
-
-Conceptualmente:
-
-```text
-DELETE /favoritos/25
-        |
-        v
-Favorito Usuario - Producto
-        |
-        v
-Eliminar relación
-```
-
-y no:
-
-```text
-DELETE Producto 25
-```
-
----
-
-# Relación entre Usuario y Producto
-
-Favoritos representa una relación entre dos dominios:
-
-```text
-Usuario
-```
-
-y:
-
-```text
-Producto
-```
-
-Conceptualmente:
-
-```text
-Usuario
-   |
-   | guarda
-   v
-Favorito
-   |
-   | referencia
-   v
-Producto
-```
-
-Un usuario puede tener múltiples productos favoritos:
-
-```text
-Usuario
-   |
-   +---- Producto 1
-   |
-   +---- Producto 7
-   |
-   +---- Producto 25
-```
-
-Al mismo tiempo, un producto puede encontrarse en los favoritos de distintos usuarios.
-
-Por lo tanto, conceptualmente existe una relación:
-
-```text
-Usuario N -------- N Producto
-```
-
-gestionada mediante Favoritos.
-
----
-
-# Representación Conceptual de la Relación
-
-Una posible representación interna podría ser:
-
-```typescript
-export class Favorito {
-  usuarioId: number;
-  productoId: number;
-}
-```
-
-Por ejemplo:
-
-```text
-usuarioId = 3
-productoId = 25
-```
-
-significa:
-
-```text
-El usuario 3
-ha agregado
-el producto 25
-a sus favoritos
-```
-
-Esta estructura es conceptual y podrá ajustarse cuando se implemente el dominio Usuarios y la persistencia definitiva.
-
----
-
-# ProductoFavoritoDto
-
-La consulta de favoritos utiliza actualmente el contrato definido:
-
-```text
-ProductoFavoritoDto
-```
-
-con la estructura:
-
-```typescript
-export class ProductoFavoritoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
-```
-
-La respuesta de:
-
-```http
-GET /favoritos
-```
-
-será:
-
-```typescript
-ProductoFavoritoDto[]
-```
-
----
-
-# Ejemplo de Respuesta
-
-```json
-[
-  {
-    "id": 25,
-    "marca": "EcoHome",
-    "nombre": "Bolsa Reutilizable de Algodón",
-    "precio": 5990,
-    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-  },
-  {
-    "id": 31,
-    "marca": "Naturaleza Viva",
-    "nombre": "Shampoo Sólido",
-    "precio": 6990,
-    "imagenUrl": "https://ejemplo.cl/imagenes/shampoo-solido.jpg"
-  }
-]
-```
-
----
-
-# Usuario sin Favoritos
-
-Si el usuario no posee productos favoritos, la operación:
-
-```http
-GET /favoritos
-```
-
-deberá devolver:
+Si el cliente no dispone de productos favoritos visibles en el catálogo, el Backend devuelve un arreglo vacío.
 
 ```json
 []
 ```
 
-con:
+Esta situación corresponde a una respuesta HTTP 200 y no representa un error.
 
-```text
-200 OK
-```
+La consulta no utiliza paginación.
 
-Esto no deberá considerarse un error.
-
-Conceptualmente:
-
-```text
-Usuario existe
-      |
-      v
-Buscar favoritos
-      |
-      v
-0 favoritos
-      |
-      v
-[]
-      |
-      v
-200 OK
-```
-
----
-
-# Reglas de Negocio
-
-La funcionalidad deberá considerar inicialmente las siguientes reglas.
-
-## Producto Existente
-
-Antes de agregar un favorito:
+### Agregar producto a favoritos
 
 ```http
-POST /favoritos/:productoId
+POST /customers/:customerId/favorites
 ```
 
-el Backend deberá verificar que el producto exista.
+El identificador del producto se proporciona mediante AddFavoriteDto.
 
-Conceptualmente:
-
-```text
-productoId
-    |
-    v
-ProductosService
-    |
-    v
-¿Existe producto?
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Continuar Error
+```json
+{
+    "productId": 65
+}
 ```
 
----
+El Backend verifica:
 
-## Evitar Favoritos Duplicados
+- La existencia del cliente.
+- La autorización sobre el perfil solicitado.
+- La existencia del producto en el catálogo público.
+- Que el producto no haya sido agregado previamente a favoritos.
 
-Un usuario no deberá mantener dos relaciones iguales con el mismo producto.
+Cuando las validaciones son exitosas, se registra la asociación y se retorna la información del producto agregado.
 
-Por ejemplo:
-
-```text
-Usuario 3
-+
-Producto 25
-```
-
-deberá existir como máximo una vez.
-
-No debería producirse:
-
-```text
-usuarioId: 3, productoId: 25
-usuarioId: 3, productoId: 25
-usuarioId: 3, productoId: 25
-```
-
----
-
-# Favoritos Independientes por Usuario
-
-Cada usuario deberá administrar únicamente sus propios favoritos.
-
-Por ejemplo:
-
-```text
-Usuario 1
-├── Producto 5
-└── Producto 8
-
-Usuario 2
-├── Producto 5
-└── Producto 20
-```
-
-El hecho de que ambos usuarios tengan:
-
-```text
-Producto 5
-```
-
-como favorito es válido.
-
-Lo que debe evitarse es que:
-
-```text
-Usuario 1
-```
-
-pueda eliminar o modificar directamente los favoritos pertenecientes a:
-
-```text
-Usuario 2
-```
-
----
-
-# Eliminación de un Favorito
-
-Eliminar un favorito deberá eliminar solamente la relación:
-
-```text
-Usuario - Producto
-```
-
-No deberá modificar:
-
-```text
-Producto
-stock
-precio
-catálogo
-información del producto
-```
-
-Conceptualmente:
-
-```text
-ANTES
-
-Usuario
-   |
-   v
-Favorito
-   |
-   v
-Producto 25
-
-
-DELETE /favoritos/25
-
-
-DESPUÉS
-
-Usuario
-
-Producto 25
-continúa existiendo
-```
-
----
-
-# Identificación del Usuario
-
-Esta es actualmente la principal dependencia pendiente para implementar Favoritos.
-
-Los endpoints propuestos son:
+### Eliminar producto de favoritos
 
 ```http
-GET /favoritos
-
-POST /favoritos/:productoId
-
-DELETE /favoritos/:productoId
+DELETE /customers/:customerId/favorites/:productId
 ```
 
-pero ninguno contiene:
+Esta operación elimina exclusivamente la asociación entre el cliente y el producto.
 
-```text
-usuarioId
-```
+No modifica ni elimina:
 
-en la URL.
+- El producto del catálogo.
+- El precio.
+- El stock.
+- Las imágenes.
+- Los atributos especializados.
+- Las valoraciones.
+- Las asociaciones de otros clientes.
 
-Esto es intencional si el usuario es identificado mediante autenticación.
+Cuando la operación es exitosa, el Backend devuelve HTTP 204 sin cuerpo de respuesta.
 
-Conceptualmente:
-
-```text
-Request
-   |
-   +--> Token / Sesión
-   |
-   v
-Usuario autenticado
-   |
-   v
-Favoritos de ese usuario
-```
-
-Por ejemplo:
-
-```text
-GET /favoritos
-```
-
-debería significar:
-
-```text
-Obtener MIS favoritos
-```
-
-y no:
-
-```text
-Obtener los favoritos de todos los usuarios
-```
+Si la asociación no existe, se genera una respuesta HTTP 404.
 
 ---
 
-# Dependencia con Autenticación
+## Información de los productos favoritos
 
-Antes de implementar completamente Favoritos deberá definirse cómo se obtiene el usuario autenticado.
+La información de los productos favoritos se obtiene reutilizando los mecanismos de consulta y transformación del dominio Products.
 
-Conceptualmente:
+FavoriteProductDto representa la información comercial del producto.
 
-```text
-Usuario inicia sesión
-        |
-        v
-Autenticación
-        |
-        v
-Usuario identificado
-        |
-        +-------------------+
-        |                   |
-        v                   v
-   Favoritos             Carrito
-```
+| Atributo | Descripción |
+| --- | --- |
+| `id` | Identificador del producto. |
+| `name` | Nombre del producto. |
+| `producerId` | Identificador del emprendedor. |
+| `producerName` | Nombre comercial del emprendedor. |
+| `categoryId` | Identificador de la categoría. |
+| `price` | Precio normal. |
+| `offerPrice` | Precio de oferta vigente, cuando corresponda. |
+| `finalPrice` | Precio efectivo del producto. |
+| `discountPercentage` | Porcentaje de descuento. |
+| `stock` | Cantidad disponible. |
+| `available` | Disponibilidad del producto. |
+| `co2Avoided` | CO₂ estimado que permite evitar una unidad del producto. |
+| `greenPoints` | Puntos verdes asociados a una unidad del producto. |
+| `rating` | Promedio de valoraciones. |
+| `reviewCount` | Cantidad de valoraciones. |
+| `primaryImageFileId` | Identificador de la imagen principal, cuando corresponda. |
 
-Por esta razón, Favoritos se encuentra relacionado con:
+La información comercial no se duplica en la tabla de favoritos.
 
-[[Autenticación]]
-
-y:
-
-[[Perfil de Usuario]]
-
----
-
-# Posible Flujo Futuro
-
-Una vez implementada la autenticación, una solicitud podría funcionar conceptualmente así:
-
-```text
-GET /favoritos
-      |
-      v
-Request autenticada
-      |
-      v
-Obtener usuarioId
-      |
-      v
-FavoritosService
-      |
-      v
-Buscar relaciones del usuario
-      |
-      v
-Obtener productos
-      |
-      v
-ProductoFavoritoDto[]
-```
+Los precios, ofertas, stock y valoraciones se obtienen a partir de la información vigente del producto.
 
 ---
 
-# Relación con ProductosService
+## Modelo de datos y persistencia
 
-Favoritos necesitará consultar información perteneciente al dominio Productos.
+La funcionalidad se encuentra implementada mediante la entidad FavoriteEntity y la tabla favorites de PostgreSQL.
 
-Por ejemplo:
+| Atributo | Descripción |
+| --- | --- |
+| `customerId` | Identificador del cliente. |
+| `productId` | Identificador del producto. |
+| `createdAt` | Fecha y hora de creación de la asociación. |
 
-```text
-POST /favoritos/25
-        |
-        v
-FavoritosService
-        |
-        | verificar producto
-        v
-ProductosService
-```
+### Clave primaria compuesta
 
-También al consultar favoritos:
+La tabla favorites utiliza una clave primaria compuesta por los siguientes atributos:
 
 ```text
-Favoritos
-    |
-    | productoId
-    v
-Productos
-    |
-    v
-ProductoFavoritoDto
+customer_id + product_id
 ```
 
-Por lo tanto, al implementar esta funcionalidad podrá evaluarse reutilizar:
+Esta restricción impide almacenar más de una asociación entre un mismo cliente y un mismo producto.
 
-```text
-ProductosService
+### Relaciones
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ FAVORITES : registra
+    PRODUCTS ||--o{ FAVORITES : referencia
+
+    CUSTOMERS {
+        int id PK
+    }
+
+    FAVORITES {
+        int customer_id PK, FK
+        int product_id PK, FK
+        timestamp created_at
+    }
+
+    PRODUCTS {
+        int id PK
+    }
 ```
 
-en lugar de duplicar información del catálogo.
+Un cliente puede tener múltiples productos favoritos y un producto puede encontrarse en los favoritos de diferentes clientes.
+
+La entidad FavoriteEntity permite representar esta relación de muchos a muchos.
 
 ---
 
-# Manejo de Errores Propuesto
+## Autenticación y autorización
 
-Los códigos definitivos deberán establecerse durante la implementación.
+Las operaciones de favoritos requieren un token JWT válido.
 
-Como criterio inicial podrán considerarse:
+```http
+Authorization: Bearer <access_token>
+```
+
+El Backend utiliza los siguientes componentes:
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `JwtAuthGuard` | Validar la autenticación. |
+| `RolesGuard` | Verificar los roles autorizados. |
+| `CurrentUser` | Identificar al usuario autenticado. |
+| `CustomersService` | Validar el perfil de cliente y las autorizaciones correspondientes. |
+
+Los clientes únicamente pueden administrar sus propios favoritos.
+
+Las operaciones que contemplan acceso administrativo se encuentran restringidas mediante los roles definidos en el Controller.
+
+El identificador customerId proporcionado en la URL no reemplaza las validaciones de identidad y autorización.
+
+---
+
+## Reutilización del dominio Products
+
+FavoritesService utiliza ProductsService para consultar y validar la información de los productos.
+
+Entre los métodos reutilizados se encuentran:
+
+| Método | Responsabilidad |
+| --- | --- |
+| `findPublicProduct()` | Consultar un producto disponible en el catálogo público. |
+| `findFavoriteProduct()` | Obtener la información de un producto favorito. |
+| `findFavoriteProducts()` | Obtener los productos favoritos de un cliente. |
+
+La transformación de los productos reutiliza ProductMapper y los mecanismos de construcción de respuestas del dominio Products.
+
+Esto permite mantener criterios consistentes para:
+
+- Precios y ofertas vigentes.
+- Disponibilidad de stock.
+- Puntos verdes.
+- CO₂ evitado.
+- Valoraciones.
+- Imágenes principales.
+
+Los productos inactivos o pertenecientes a emprendedores inactivos no se muestran en el listado de favoritos.
+
+Esto no implica necesariamente eliminar la asociación registrada en la base de datos.
+
+---
+
+## Reglas de negocio
+
+- Las operaciones de favoritos requieren autenticación.
+- Cada cliente dispone de una lista independiente de favoritos.
+- Los clientes únicamente pueden administrar sus propios favoritos.
+- El producto debe existir y encontrarse disponible en el catálogo público para agregarlo a favoritos.
+- Un mismo cliente no puede agregar dos veces el mismo producto.
+- Diferentes clientes pueden agregar el mismo producto a sus favoritos.
+- Las asociaciones deben almacenarse en PostgreSQL.
+- La unicidad de la asociación se garantiza mediante validaciones de negocio y una clave primaria compuesta.
+- La eliminación de un favorito no debe eliminar ni modificar el producto original.
+- Los productos que dejan de estar disponibles en el catálogo público no deben mostrarse en el listado de favoritos.
+- Los productos sin stock pueden permanecer en favoritos si continúan activos en el catálogo.
+- La información comercial de los favoritos debe corresponder a los datos vigentes del producto.
+- Una lista sin favoritos debe devolver un arreglo vacío.
+- Agregar un producto a favoritos no modifica el stock ni genera puntos verdes.
+
+---
+
+## Respuestas HTTP
 
 | Código | Situación |
 | --- | --- |
-| `200 OK` | Favoritos obtenidos correctamente |
-| `200 OK` con `[]` | El usuario no posee favoritos |
-| `201 Created` | Producto agregado correctamente a favoritos |
-| `400 Bad Request` | Parámetro incorrecto o intento de duplicar una relación, según la regla definitiva |
-| `401 Unauthorized` | Usuario no autenticado |
-| `404 Not Found` | Producto solicitado no existe |
-| `204 No Content` | Favorito eliminado correctamente, si se adopta este contrato |
+| `200 OK` | Productos favoritos consultados correctamente. |
+| `201 Created` | Producto agregado correctamente a favoritos. |
+| `204 No Content` | Asociación eliminada correctamente. |
+| `400 Bad Request` | Identificadores o datos de entrada inválidos. |
+| `401 Unauthorized` | Autenticación inválida o inexistente. |
+| `403 Forbidden` | Acceso a un perfil no autorizado. |
+| `404 Not Found` | Cliente, producto o asociación no encontrada. |
+| `409 Conflict` | Producto previamente agregado a favoritos. |
+| `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
 
-> Los códigos exactos deberán confirmarse al momento de implementar los endpoints y documentarse posteriormente en Swagger y [[Endpoints]].
+### Excepciones personalizadas
 
----
-
-# Documentación Swagger
-
-Cuando se implemente la funcionalidad deberán documentarse las operaciones mediante decoradores como:
-
-```typescript
-@ApiTags()
-@ApiOperation()
-@ApiParam()
-@ApiOkResponse()
-@ApiCreatedResponse()
-@ApiNotFoundResponse()
-@ApiUnauthorizedResponse()
-```
-
-según corresponda.
-
-El parámetro:
-
-```text
-productoId
-```
-
-deberá documentarse como:
-
-```text
-Number
-```
-
-y la respuesta de:
-
-```http
-GET /favoritos
-```
-
-como:
-
-```typescript
-ProductoFavoritoDto[]
-```
-
----
-
-# Flujo General
-
-Conceptualmente:
-
-```text
-Frontend / Mobile
-        |
-        v
-Usuario autenticado
-        |
-        v
-FavoritosController
-        |
-        v
-FavoritosService
-        |
-        +-------------------------+
-        |                         |
-        v                         v
-Usuario                     ProductosService
-        |                         |
-        v                         v
-Relaciones favoritas        Productos
-        |                         |
-        +------------+------------+
-                     |
-                     v
-            ProductoFavoritoDto[]
-```
-
----
-
-# Relación con el Header
-
-Desde el Header, el usuario podrá acceder a su lista de favoritos.
-
-```text
-Header
-   |
-   v
-Favoritos
-   |
-   v
-GET /favoritos
-   |
-   v
-Productos Favoritos
-```
-
-Desde otras páginas podrá:
-
-```text
-Producto
-   |
-   +--> POST /favoritos/:productoId
-   |
-   └--> DELETE /favoritos/:productoId
-```
-
----
-
-# Estado de los Componentes
-
-| Elemento | Estado |
+| Excepción | Situación |
 | --- | --- |
-| Funcionalidad identificada |  Definida |
-| Dominio Favoritos |  Identificado |
-| `FavoritosModule` |  Pendiente |
-| `FavoritosController` |  Pendiente |
-| `FavoritosService` |  Pendiente |
-| `GET /favoritos` |  Pendiente |
-| `POST /favoritos/:productoId` |  Pendiente |
-| `DELETE /favoritos/:productoId` |  Pendiente |
-| `ProductoFavoritoDto` |  Definido |
-| Relación Usuario - Producto | Diseño conceptual |
-| Identificación del usuario |  Pendiente de Autenticación |
-| Persistencia |  Pendiente |
+| `CustomerNotFoundError` | Cliente no encontrado. |
+| `ProductNotFoundError` | Producto no encontrado. |
+| `FavoriteNotFoundError` | Asociación de favorito no encontrada. |
+| `FavoriteAlreadyExistsError` | Asociación previamente registrada. |
+
+Las excepciones se procesan mediante ResourceNotFoundFilter y ConflictFilter, según corresponda.
 
 ---
 
-# Decisiones Pendientes
+## Relación con el Header
 
-Antes de implementar completamente Favoritos se deberá definir principalmente:
+Desde el Header, el cliente puede acceder a su listado de productos favoritos.
 
-```text
-1. Cómo se autenticará el usuario.
+También puede agregar o eliminar favoritos desde las distintas páginas del catálogo.
 
-2. Cómo obtendrá FavoritosService
-   la identidad del usuario.
+```mermaid
+flowchart TD
+    A[Cliente autenticado] --> B[Header]
+    A --> C[Catalogo de productos]
 
-3. Cómo se almacenará la relación:
-   Usuario - Producto.
+    B --> D[Consultar favoritos]
+    C --> E[Agregar favorito]
+    C --> F[Eliminar favorito]
 
-4. Qué respuesta tendrá POST
-   cuando el producto ya sea favorito.
+    D --> G[GET /customers/:customerId/favorites]
+    E --> H[POST /customers/:customerId/favorites]
+    F --> I[DELETE /customers/:customerId/favorites/:productId]
 
-5. Qué respuesta tendrá DELETE
-   cuando el producto no esté en favoritos.
+    G --> J[Autenticacion y autorizacion]
+    H --> J
+    I --> J
 
-6. Qué mecanismo de persistencia
-   utilizará la aplicación.
+    J --> K[FavoritesController]
+    K --> L[FavoritesService]
+
+    L --> M[Validar cliente y autorizacion]
+    M --> N[Gestionar favoritos]
+
+    N --> O[(PostgreSQL)]
+    N --> P[ProductsService]
+
+    P --> Q[ProductMapper]
+    Q --> R[Respuesta HTTP]
+    O --> R
+
+    R --> S[Actualizar interfaz]
 ```
-
-Estas decisiones deberán resolverse junto con el diseño de Usuarios y Autenticación.
 
 ---
 
-# Relación con la Arquitectura
+## Componentes Backend relacionados
 
-La funcionalidad pertenecerá al dominio:
+| Componente | Responsabilidad |
+| --- | --- |
+| `FavoritesModule` | Organización del dominio de favoritos. |
+| `FavoritesController` | Recepción de solicitudes HTTP. |
+| `FavoritesService` | Lógica de negocio y gestión de asociaciones. |
+| `FavoriteEntity` | Representación persistente de favoritos. |
+| `CustomersService` | Validaciones del cliente y acceso al perfil. |
+| `ProductsService` | Consulta y validación de productos. |
+| `ProductMapper` | Transformación de información comercial. |
+| `AddFavoriteDto` | Validación de datos de entrada. |
+| `FavoriteProductDto` | Contrato de respuesta. |
+| `FavoriteAlreadyExistsError` | Identificación de favoritos duplicados. |
+| `FavoriteNotFoundError` | Identificación de asociaciones inexistentes. |
+| `ResourceNotFoundFilter` | Gestión de recursos no encontrados. |
+| `ConflictFilter` | Gestión de conflictos de negocio. |
 
-```text
-Favoritos
-```
+---
 
-y conceptualmente utilizará:
+## Estado de implementación
 
-```text
-FavoritosModule
-      |
-      v
-FavoritosController
-      |
-      v
-FavoritosService
-      |
-      +--> Usuario autenticado
-      |
-      +--> ProductosService
-      |
-      v
-ProductoFavoritoDto[]
-```
+| Funcionalidad | Estado |
+| --- | --- |
+| FavoritesModule | Implementado |
+| FavoritesController | Implementado |
+| FavoritesService | Implementado |
+| Consulta de favoritos | Implementado |
+| Creación de favoritos | Implementado |
+| Eliminación de favoritos | Implementado |
+| Persistencia en PostgreSQL | Implementado |
+| Relación Customer - Product | Implementado |
+| Prevención de duplicados | Implementado |
+| Clave primaria compuesta | Implementado |
+| Autenticación mediante JWT | Implementado |
+| Autorización por roles | Implementado |
+| Validación de propiedad | Implementado |
+| Reutilización de ProductsService | Implementado |
+| Gestión de excepciones personalizadas | Implementado |
+| Documentación en Swagger | Implementado |
 
-Páginas relacionadas:
+---
+
+## Referencias
 
 - [[Autenticación]]
 - [[Perfil de Usuario]]
 - [[Búsqueda de Productos]]
 - [[Detalle de Producto]]
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
 - [[Endpoints]]
 - [[DTOs]]
-- [[Servicios de la API]]
 - [[OpenAPI y Swagger]]
-- [[Módulos y Dominios]]
+- [[Componentes Transversales]]
