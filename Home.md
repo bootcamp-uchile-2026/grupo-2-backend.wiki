@@ -1,4 +1,3 @@
-
 # BuenOrigen Backend
 
 Bienvenido a la Wiki de **BuenOrigen Backend**, desarrollada en el marco del Bootcamp de Desarrollo Backend de la Universidad de Chile.
@@ -6,6 +5,8 @@ Bienvenido a la Wiki de **BuenOrigen Backend**, desarrollada en el marco del Boo
 BuenOrigen es una plataforma de comercio electrónico orientada a conectar emprendimientos y consumidores, promoviendo la adquisición de productos sustentables e incorporando información sobre el impacto ambiental de las compras.
 
 El Backend está desarrollado mediante **NestJS, TypeScript, TypeORM y PostgreSQL**, utilizando una arquitectura modular y una API REST para proporcionar los servicios requeridos por las aplicaciones Frontend y Mobile.
+
+Durante el Hito 3 se consolidaron los mecanismos de persistencia, autenticación(aún no se implementa autenticación con google), autorización, gestión de compras(aún no se implementa pasarela de pago), Puntos Verdes, devoluciones y administración de imágenes.
 
 Esta Wiki centraliza la documentación funcional y técnica del proyecto.
 
@@ -20,9 +21,10 @@ Esta Wiki centraliza la documentación funcional y técnica del proyecto.
 - Proporcionar contratos de comunicación consistentes para Frontend y Mobile.
 - Validar los datos recibidos y gestionar adecuadamente las respuestas HTTP.
 - Incorporar mecanismos de trazabilidad, autenticación y autorización.
+- Administrar el almacenamiento y acceso a las imágenes de la plataforma.
 - Documentar los servicios mediante OpenAPI y Swagger.
 - Mantener un flujo colaborativo de desarrollo mediante Git y GitHub.
-- Facilitar la configuración, ejecución y despliegue de la aplicación.
+- Facilitar la configuración, ejecución, versionamiento y despliegue de la aplicación.
 
 ---
 
@@ -34,12 +36,17 @@ Esta Wiki centraliza la documentación funcional y técnica del proyecto.
 | TypeScript | Lenguaje de desarrollo. |
 | NestJS | Framework Backend y arquitectura modular. |
 | PostgreSQL | Sistema gestor de base de datos relacional. |
-| TypeORM | Persistencia, entidades, consultas y migraciones. |
+| TypeORM | Persistencia, entidades, consultas, transacciones y migraciones. |
 | Class Validator | Validación de datos mediante DTOs. |
 | Class Transformer | Transformación de datos. |
 | Argon2 | Hashing de contraseñas. |
+| JWT | Generación de tokens de autenticación. |
+| Passport | Implementación de estrategias de autenticación. |
+| Multer | Recepción de archivos mediante multipart/form-data. |
+| ServeStaticModule | Configuración del acceso HTTP a archivos estáticos públicos. |
 | OpenAPI y Swagger | Documentación y pruebas de la API REST. |
-| Docker | Contenedores y ejecución de componentes. |
+| Docker | Construcción de imágenes y ejecución de contenedores. |
+| Docker Compose | Configuración y ejecución coordinada de Backend y PostgreSQL. |
 | Git y GitHub | Control de versiones y desarrollo colaborativo. |
 | DBeaver | Administración y verificación de PostgreSQL. |
 | Mermaid | Documentación mediante diagramas. |
@@ -51,8 +58,6 @@ Esta Wiki centraliza la documentación funcional y técnica del proyecto.
 Las funcionalidades se organizan de acuerdo con las principales áreas definidas para la plataforma.
 
 Las páginas funcionales describen los requerimientos del negocio y su relación con la implementación Backend.
-
-La existencia de una funcionalidad documentada no implica necesariamente que todos sus servicios se encuentren implementados.
 
 ## Header
 
@@ -81,7 +86,7 @@ La existencia de una funcionalidad documentada no implica necesariamente que tod
 - [[Productos por Categoría]]
 - [[Productos más Populares por Categoría]]
 
-Durante el Hito 3 se simplificó la clasificación del catálogo, eliminando las subcategorías y estableciendo una relación directa entre productos y categorías.
+Durante el Hito 3 se simplificó la clasificación del catálogo, se eliminaron las subcategorías(su controller y su service) y estableciendo una relación directa entre productos y categorías.
 
 ## Detalle de Producto
 
@@ -99,6 +104,7 @@ Durante el Hito 3 se simplificó la clasificación del catálogo, eliminando las
 - [[Mis Compras]]
 - [[Devoluciones]]
 - [[Puntos Verdes]]
+- [[Huella Verde del Cliente]]
 
 ## Cuenta de Emprendedor
 
@@ -111,7 +117,7 @@ Durante el Hito 3 se simplificó la clasificación del catálogo, eliminando las
 
 # Arquitectura Backend
 
-BuenOrigen Backend utiliza una arquitectura modular basada en NestJS, separando las responsabilidades de recepción de solicitudes, validación, lógica de negocio, persistencia y transformación de datos.
+BuenOrigen Backend utiliza una arquitectura modular basada en NestJS, separando las responsabilidades de recepción de solicitudes, validación, autenticación, autorización, lógica de negocio, persistencia y transformación de datos.
 
 ## Componentes principales
 
@@ -122,27 +128,31 @@ BuenOrigen Backend utiliza una arquitectura modular basada en NestJS, separando 
 | Service | Implementa las operaciones y reglas de negocio. |
 | Entity | Representa las tablas y relaciones de PostgreSQL mediante TypeORM. |
 | Repository | Permite consultar y persistir entidades. |
+| QueryBuilder | Permite construir consultas a la base de datos. |
 | DTO | Define los contratos de entrada y salida de la API. |
 | Mapper | Transforma entidades y datos en DTOs de respuesta. |
 | Pipe | Valida o transforma los datos recibidos. |
 | Middleware | Ejecuta operaciones transversales sobre solicitudes HTTP. |
 | Guard | Controla el acceso a las operaciones protegidas. |
+| Strategy | Define los mecanismos utilizados para autenticar solicitudes. |
+| Decorator | Permite declarar metadatos u obtener información del contexto de una solicitud. |
+| Interceptor | Interviene en el procesamiento de solicitudes y respuestas. |
 | Exception Filter | Gestiona excepciones y respuestas de error. |
 | Migration | Administra los cambios en la estructura y los datos iniciales de PostgreSQL. |
 
 ## Procesamiento de solicitudes HTTP
 
-El siguiente diagrama representa de manera simplificada el procesamiento de una solicitud.
+El siguiente diagrama representa de manera simplificada el procesamiento de una solicitud a un endpoint de la API.
 
 ```mermaid
 flowchart TD
-    A["Frontend / Mobile"] --> B["Solicitud HTTP"]
+    A["Frontend / Mobile / Swagger"] --> B["Solicitud HTTP"]
     B --> C["Middleware"]
-    C --> D["Guard, cuando corresponde"]
+    C --> D["Guards, cuando corresponde"]
     D --> E["Pipes"]
     E --> F["Controller"]
     F --> G["Service"]
-    G --> H["Repository / QueryBuilder"]
+    G --> H["Repository / QueryBuilder / EntityManager"]
     H --> I[("PostgreSQL")]
     I --> H
     H --> G
@@ -159,22 +169,52 @@ flowchart TD
     M --> L
 ```
 
-El diagrama representa el flujo conceptual de la aplicación. No todos los endpoints utilizan necesariamente todos los componentes.
+El diagrama representa el flujo conceptual de la aplicación. No todos los endpoints utilizan necesariamente todos los componentes representados.
+
+El acceso directo a archivos estáticos públicos se realiza mediante la configuración de archivos estáticos de NestJS.
 
 ## Módulos y servicios
 
-Los principales módulos funcionales incorporados en el Backend incluyen:
+La aplicación cuenta con un módulo raíz (`AppModule`) y 13 módulos funcionales propios.
 
 | Módulo | Responsabilidad |
 |---|---|
-| CategoriesModule | Consulta de categorías del catálogo. |
-| ProductsModule | Consulta de productos, ofertas, novedades, popularidad, valoraciones y Huella Verde. |
-| ProducersModule | Consulta pública de productores y sus productos. |
-| ArticlesModule | Consulta de artículos del blog. |
-| CustomersModule | Registro, consulta y actualización de clientes. |
+| AppModule | Configuración general e integración de los módulos de la aplicación. |
+| AuthModule | Autenticación de usuarios y generación y validación de tokens JWT. |
+| AddressesModule | Administración de direcciones de los clientes. |
+| ArticlesModule | Consulta y administración de artículos del blog. |
+| CartsModule | Administración de carritos de compras, productos y cantidades. |
+| CategoriesModule | Consulta de categorías y gestión de sus imágenes. |
+| CustomersModule | Registro, consulta y administración de clientes y sus datos. |
 | FavoritesModule | Consulta, incorporación y eliminación de productos favoritos. |
+| FilesModule | Almacenamiento, consulta y acceso a imágenes públicas y privadas. |
+| OrdersModule | Vista previa de compra, confirmación de pedidos y gestión de órdenes de compra. |
+| ProducersModule | Consulta y administración de productores, productos, perfiles y ventas. |
+| ProductsModule | Consulta del catálogo, ofertas, novedades, popularidad y atributos de sustentabilidad. |
+| ReturnsModule | Registro, consulta y gestión de solicitudes de devolución. |
+| ReviewsModule | Gestión de valoraciones de productos realizadas por clientes. |
 
-La arquitectura evoluciona mediante la incorporación de nuevos módulos y servicios para completar las funcionalidades del Hito 3.
+Las funcionalidades relacionadas con Puntos Verdes y Huella Verde se integran con los módulos responsables de las operaciones correspondientes.
+
+## Autenticación y autorización
+
+La autenticación se implementa mediante JWT y Passport.
+
+Los servicios protegidos reciben el token de acceso mediante el encabezado HTTP `Authorization`, utilizando el esquema Bearer.
+
+```http
+Authorization: Bearer <access_token>
+```
+
+Las contraseñas se almacenan mediante hashing con Argon2.
+
+La autorización considera los siguientes perfiles de usuario:
+
+- CUSTOMER.
+- PRODUCER.
+- ADMIN.
+
+Los mecanismos de seguridad contemplan la validación de la firma y expiración del JWT, la verificación de usuarios activos, las restricciones por rol y la validación de propiedad de los recursos cuando corresponde.
 
 ## Documentación de arquitectura
 
@@ -189,7 +229,7 @@ La arquitectura evoluciona mediante la incorporación de nuevos módulos y servi
 
 Durante el Hito 3 se incorporó PostgreSQL como sistema gestor de base de datos relacional y TypeORM como mecanismo de integración con NestJS.
 
-Esta implementación reemplaza las estructuras en memoria utilizadas durante el Hito 2.
+Con esta implementación se reemplazan las estructuras en memoria utilizadas durante el Hito 2.
 
 ## Características del modelo
 
@@ -197,13 +237,16 @@ Esta implementación reemplaza las estructuras en memoria utilizadas durante el 
 |---|---:|
 | Tablas del negocio | 28 |
 | Entidades TypeORM | 28 |
-| Migraciones de estructura | 6 |
+| Migraciones de estructura | 7 |
 | Migraciones de datos de prueba | 4 |
-| Categorías de productos | 8 |
+| Total de migraciones | 11 |
+| Categorías de productos iniciales | 8 |
 | Productos iniciales de prueba | 64 |
 | Atributos de sustentabilidad | 7 |
 
-El modelo contempla usuarios, productores, productos, archivos, categorías, carritos, direcciones, pedidos, devoluciones, favoritos, valoraciones, puntos verdes y artículos.
+Las cantidades correspondientes a los datos iniciales representan los registros definidos previamente para la inicialización del proyecto y no necesariamente la cantidad de registros existentes después de utilizar la aplicación.
+
+El modelo contempla usuarios, productores, productos, archivos, categorías, carritos, direcciones, pedidos, devoluciones, favoritos, valoraciones, Puntos Verdes y artículos.
 
 La persistencia incorpora claves primarias, claves foráneas, restricciones de unicidad, restricciones CHECK, índices y tipos ENUM.
 
@@ -211,7 +254,37 @@ La persistencia incorpora claves primarias, claves foráneas, restricciones de u
 
 La estructura de la base de datos y la carga inicial de registros se administran mediante migraciones de TypeORM.
 
+Las migraciones se encuentran en el directorio:
+
+```text
+src/database/migrations/
+```
+
 La sincronización automática del esquema se encuentra desactivada mediante `synchronize: false`.
+
+Las modificaciones de la estructura de la base de datos deben administrarse mediante las migraciones correspondientes.
+
+## Transacciones e integridad de datos
+
+Las operaciones que requieren modificar de manera coordinada distintos registros utilizan transacciones de TypeORM cuando corresponde.
+
+La confirmación de compras incorpora mecanismos de bloqueo y validaciones orientados a mantener la consistencia del stock y los saldos de Puntos Verdes ante solicitudes concurrentes.
+
+Durante las pruebas funcionales se verificaron escenarios de compras concurrentes, solicitudes duplicadas de confirmación y restitución de stock y Puntos Verdes.
+
+## Gestión de imágenes y archivos
+
+Las imágenes se almacenan en el sistema de archivos, mientras que sus metadatos y asociaciones con las entidades correspondientes se registran en PostgreSQL.
+
+El directorio base de almacenamiento se configura mediante la variable de entorno `BASE_ARCHIVOS`.
+
+La aplicación contempla mecanismos diferenciados para el acceso a imágenes:
+
+- Acceso directo a archivos estáticos públicos.
+- Acceso mediante endpoints de consulta de archivos.
+- Acceso a imágenes privadas mediante autenticación y validaciones de autorización.
+
+El servidor de archivos estáticos se configura mediante `ServeStaticModule` dentro de `FilesModule`.
 
 ## Documentación
 
@@ -229,11 +302,15 @@ Los contratos permiten establecer una comunicación consistente entre el Backend
 
 Los controllers definen los métodos HTTP, rutas y operaciones disponibles.
 
+Los servicios contemplan operaciones públicas y protegidas de acuerdo con las reglas de autenticación y autorización de la plataforma.
+
 Consultar: [[Endpoints]].
 
 ## DTOs
 
 Los Data Transfer Objects definen las estructuras de datos utilizadas en las solicitudes y respuestas de la API.
+
+Los DTOs de entrada incorporan mecanismos de validación y transformación de datos cuando corresponde.
 
 Consultar: [[DTOs]].
 
@@ -244,9 +321,13 @@ La documentación Swagger permite consultar y probar los servicios implementados
 - Métodos HTTP y rutas.
 - Parámetros de ruta y consulta.
 - Cuerpos de solicitudes.
-- Estructuras de respuesta.
+- Estructuras y ejemplos de respuesta.
 - Códigos de estado HTTP.
 - Descripciones de operaciones.
+- Endpoints que requieren autenticación JWT.
+- Solicitudes de carga de imágenes mediante multipart/form-data.
+
+La documentación OpenAPI se encuentra disponible en formato JSON mediante la ruta `/api-json`.
 
 Consultar: [[OpenAPI y Swagger]].
 
@@ -254,7 +335,9 @@ Consultar: [[OpenAPI y Swagger]].
 
 # Desarrollo y Ejecución
 
-El entorno local requiere Node.js, npm, Git, Docker, PostgreSQL y las variables de entorno correspondientes.
+El entorno de desarrollo requiere Node.js, npm, Git, PostgreSQL y las variables de entorno correspondientes.
+
+Docker Compose permite ejecutar de manera coordinada la aplicación Backend y PostgreSQL mediante contenedores.
 
 ## Instalación de dependencias
 
@@ -273,7 +356,7 @@ npx typeorm-ts-node-commonjs migration:show -d src/typeorm.config.ts
 Con PostgreSQL en ejecución y las variables de entorno configuradas:
 
 ```bash
-npx typeorm-ts-node-commonjs migration:run -d src/typeorm.config.ts
+npm run migration:run
 ```
 
 ## Ejecución en desarrollo
@@ -288,11 +371,30 @@ npm run start:dev
 npm run build
 ```
 
+## Ejecución mediante Docker Compose
+
+```bash
+docker compose up -d --build
+```
+
+## Consultar contenedores
+
+```bash
+docker compose ps
+```
+
+## Consultar registros del Backend
+
+```bash
+docker compose logs backend
+```
+
 ## Documentación Swagger local
 
-http://localhost:3000/api
+- Swagger UI: http://localhost:3000/api
+- OpenAPI JSON: http://localhost:3000/api-json
 
-Las instrucciones completas de preparación de PostgreSQL, variables de entorno y ejecución del proyecto se encuentran en [[Instalación y Configuración Local]].
+Las instrucciones completas de preparación de PostgreSQL, variables de entorno, migraciones y ejecución del proyecto se encuentran en [[Instalación y Configuración Local]] y [[Docker]].
 
 ---
 
@@ -304,6 +406,8 @@ Las funcionalidades se desarrollan en ramas específicas, utilizando `develop` c
 
 Los cambios se verifican mediante compilación y pruebas manuales antes de solicitar su revisión mediante un Pull Request.
 
+Las versiones estables correspondientes a los hitos del proyecto se identifican mediante tags de Git.
+
 Consultar: [[Flujo de Git]].
 
 ---
@@ -312,11 +416,33 @@ Consultar: [[Flujo de Git]].
 
 BuenOrigen Backend utiliza Docker para facilitar la ejecución y distribución de sus componentes.
 
-La infraestructura del proyecto contempla la ejecución de la aplicación Backend y PostgreSQL mediante contenedores.
+El Dockerfile utiliza una construcción de múltiples etapas, separando la compilación del proyecto del entorno de ejecución de la aplicación.
 
-Durante el Hito 2 se verificó la ejecución de un contenedor de QA en Oracle Cloud.
+La configuración de Docker Compose contempla los siguientes servicios:
 
-La configuración y el procedimiento definitivo de despliegue del Hito 3 serán actualizados conforme a la implementación de la infraestructura correspondiente.
+| Servicio | Responsabilidad |
+|---|---|
+| backend | Ejecución de la aplicación NestJS. |
+| db-postgres | Ejecución del sistema gestor de base de datos PostgreSQL. |
+
+## Persistencia en Docker
+
+La configuración contempla dos mecanismos de persistencia.
+
+| Recurso | Mecanismo | Destino en el contenedor |
+|---|---|---|
+| Datos de PostgreSQL | Volumen nombrado `db-postgres-data` | `/var/lib/postgresql` |
+| Imágenes y archivos | Bind mount del directorio `ARCHIVOS` | `/app/ARCHIVOS` |
+
+El Backend utiliza el nombre del servicio `db-postgres` para establecer la conexión con PostgreSQL dentro de la red de Docker Compose.
+
+Se verificó localmente la persistencia de los registros de PostgreSQL después de eliminar y recrear los contenedores, conservando el volumen correspondiente.
+
+## Despliegue
+
+Para el Hito 3 se contempla la distribución de la aplicación mediante imágenes Docker versionadas y publicadas en Docker Hub, permitiendo actualizar el Backend en el servidor mediante el cambio de la versión de la imagen utilizada.
+
+El procedimiento definitivo, las versiones publicadas y el estado del despliegue deberán reflejarse en la documentación correspondiente una vez verificados.
 
 Consultar:
 
@@ -325,14 +451,29 @@ Consultar:
 
 ---
 
-# Mantenimiento de la Documentación
+# Validaciones y Pruebas
 
-La documentación debe mantenerse coherente con el código fuente y las funcionalidades efectivamente implementadas.
+Durante el desarrollo del Hito 3 se realizaron pruebas manuales utilizando Swagger, PostgreSQL, DBeaver, Docker y solicitudes HTTP desde la terminal.
 
-Los cambios que afecten entidades, migraciones, servicios, endpoints, DTOs, reglas de negocio o infraestructura deberán reflejarse en las páginas correspondientes.
+Las verificaciones realizadas incluyen:
 
-Swagger constituye la referencia técnica para consultar los contratos de los endpoints disponibles.
+- Conexión y persistencia de PostgreSQL.
+- Ejecución de migraciones y carga inicial de datos.
+- Validación de solicitudes mediante DTOs.
+- Autenticación mediante JWT.
+- Rechazo de tokens inválidos, modificados y expirados.
+- Autorización según perfil y propiedad de los recursos.
+- Aplicación de las principales reglas de negocio.
+- Confirmación y cancelación de pedidos.
+- Solicitudes concurrentes relacionadas con stock y Puntos Verdes.
+- Restitución de stock y Puntos Verdes.
+- Gestión y consulta de imágenes.
+- Persistencia de PostgreSQL al recrear los contenedores.
+- Disponibilidad local de Swagger y OpenAPI.
+
+Los resultados, observaciones y actividades pendientes se registran en la documentación y en el Backlog del Proyecto.
 
 ---
+
 
 **Repositorio:** [BuenOrigen Backend — GitHub](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
