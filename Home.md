@@ -6,9 +6,9 @@ BuenOrigen es una plataforma de comercio electrónico orientada a conectar empre
 
 El Backend está desarrollado mediante **NestJS, TypeScript, TypeORM y PostgreSQL**, utilizando una arquitectura modular y una API REST para proporcionar los servicios requeridos por las aplicaciones Frontend y Mobile.
 
-Durante el Hito 3 se consolidaron los mecanismos de persistencia, autenticación(aún no se implementa autenticación con google), autorización, gestión de compras(aún no se implementa pasarela de pago), Puntos Verdes, devoluciones y administración de imágenes.
+Durante el Hito 3 se consolidaron los mecanismos de persistencia, autenticación, autorización, gestión de compras, Puntos Verdes, devoluciones y administración de imágenes.
 
-Esta Wiki centraliza la documentación funcional y técnica del proyecto.
+La autenticación mediante Google y la integración con una pasarela de pago no se encuentran implementadas y no constituyen requisitos obligatorios del Hito 3.
 
 ---
 
@@ -86,7 +86,7 @@ Las páginas funcionales describen los requerimientos del negocio y su relación
 - [[Productos por Categoría]]
 - [[Productos más Populares por Categoría]]
 
-Durante el Hito 3 se simplificó la clasificación del catálogo, se eliminaron las subcategorías(su controller y su service) y estableciendo una relación directa entre productos y categorías.
+Durante el Hito 3 se simplificó la clasificación del catálogo mediante la eliminación de las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
 
 ## Detalle de Producto
 
