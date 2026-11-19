@@ -4,17 +4,24 @@ Esta página documenta la organización de BuenOrigen Backend mediante dominios 
 
 La arquitectura incorpora TypeORM y PostgreSQL como mecanismos de persistencia, reemplazando las estructuras de datos en memoria utilizadas durante el Hito 2.
 
-Se distinguen los módulos integrados en develop, los módulos desarrollados pendientes de integración y los dominios pendientes de implementación.
+La aplicación cuenta con un módulo raíz y 13 módulos funcionales integrados en develop.
 
 ---
 
 # Arquitectura Modular
 
-BuenOrigen Backend organiza sus funcionalidades mediante módulos de NestJS, permitiendo encapsular responsabilidades y reutilizar servicios entre diferentes dominios.
+BuenOrigen Backend organiza sus funcionalidades mediante módulos de NestJS, permitiendo encapsular responsabilidades, administrar dependencias y reutilizar servicios entre diferentes dominios.
 
-Cada módulo puede incorporar controllers, services, repositories, mappers y dependencias de otros módulos.
+Cada módulo registra los componentes necesarios para ejecutar sus operaciones mediante el decorador `@Module()`.
 
-Las entidades y DTOs se encuentran organizados en directorios compartidos.
+## Configuración de módulos
+
+| Propiedad | Responsabilidad |
+|---|---|
+| imports | Incorporar módulos y dependencias requeridas. |
+| controllers | Registrar los controladores responsables de recibir solicitudes HTTP. |
+| providers | Registrar servicios y otros proveedores administrados mediante inyección de dependencias. |
+| exports | Exponer proveedores para su utilización desde otros módulos. |
 
 ## Componentes de la arquitectura
 
@@ -27,114 +34,165 @@ Las entidades y DTOs se encuentran organizados en directorios compartidos.
 | Entity | Representar tablas y relaciones de PostgreSQL. |
 | DTO | Definir contratos de entrada y salida. |
 | Mapper | Transformar entidades y datos en DTOs de respuesta. |
-| DataSource | Administrar operaciones de acceso a datos y transacciones. |
+| QueryBuilder | Construir consultas a la base de datos. |
+| DataSource | Administrar la conexión y las operaciones transaccionales. |
+| EntityManager | Ejecutar operaciones sobre entidades, incluyendo operaciones dentro de transacciones. |
 | Migration | Administrar la evolución del esquema y los datos iniciales. |
 
-Los componentes transversales, como middleware, guards, pipes y exception filters, se documentan en [[Componentes Transversales]].
+Las entidades y DTOs se encuentran organizados en directorios compartidos.
+
+Los componentes transversales, como middleware, guards, pipes, strategies y exception filters, se documentan en [[Componentes Transversales]].
 
 ---
 
 # Dominios y Módulos
 
-| Dominio | Módulo | Responsabilidad | Estado |
-|---|---|---|---|
-| Categorías | `CategoriesModule` | Clasificación del catálogo. | Integrado |
-| Productos | `ProductsModule` | Consulta y representación de productos. | Integrado |
-| Emprendedores | `ProducersModule` | Información pública de productores y sus productos. | Integrado |
-| Clientes | `CustomersModule` | Registro, consulta y actualización de clientes. | Integrado |
-| Favoritos | `FavoritesModule` | Administración de productos favoritos. | Integrado |
-| Artículos | `ArticlesModule` | Consulta pública de artículos. | Integrado |
-| Carrito | `CartsModule` | Administración del carrito de compras. | Desarrollado; PR pendiente de integración |
+| Dominio | Módulo | Responsabilidad |
+|---|---|---|
+| Configuración general | `AppModule` | Integrar los módulos y configurar la aplicación. |
+| Autenticación | `AuthModule` | Autenticar usuarios y administrar tokens JWT. |
+| Categorías | `CategoriesModule` | Consultar categorías y administrar sus imágenes. |
+| Productos | `ProductsModule` | Administrar las consultas y operaciones relacionadas con el catálogo. |
+| Emprendedores | `ProducersModule` | Gestionar productores, perfiles, productos e indicadores comerciales. |
+| Clientes | `CustomersModule` | Gestionar clientes, perfiles, estados de cuenta, Puntos Verdes y Huella Verde. |
+| Favoritos | `FavoritesModule` | Administrar productos favoritos. |
+| Artículos | `ArticlesModule` | Consultar y administrar artículos del blog. |
+| Carrito | `CartsModule` | Administrar productos y cantidades del carrito de compras. |
+| Direcciones | `AddressesModule` | Administrar direcciones de despacho. |
+| Pedidos | `OrdersModule` | Gestionar checkout, pedidos, pagos simulados, preparación, despacho y cancelaciones. |
+| Devoluciones | `ReturnsModule` | Registrar, consultar y gestionar devoluciones. |
+| Valoraciones | `ReviewsModule` | Administrar las valoraciones realizadas por clientes. |
+| Archivos | `FilesModule` | Gestionar el almacenamiento y acceso a imágenes y archivos. |
 
-El módulo raíz de la aplicación corresponde a `AppModule`.
+Todos los módulos señalados se encuentran integrados en develop.
 
 ---
 
 # AppModule
 
-`AppModule` constituye el módulo principal de BuenOrigen Backend.
+`AppModule` constituye el módulo raíz de BuenOrigen Backend.
 
 Entre sus responsabilidades se encuentran:
 
-- Integrar los módulos funcionales.
-- Configurar las variables de entorno mediante ConfigModule.
-- Configurar la conexión con PostgreSQL mediante TypeOrmModule.
-- Registrar entidades requeridas por la aplicación.
+- Integrar los 13 módulos funcionales.
+- Configurar las variables de entorno mediante `ConfigModule`.
+- Configurar la conexión con PostgreSQL mediante `TypeOrmModule`.
+- Habilitar la carga automática de entidades registradas en los módulos.
+- Registrar entidades adicionales requeridas por la aplicación.
 - Configurar el middleware de trazabilidad HTTP.
 
-La conexión a PostgreSQL utiliza variables de entorno para definir el servidor, puerto, usuario, contraseña y nombre de la base de datos.
+## Configuración general
 
-La sincronización automática del esquema se encuentra desactivada mediante `synchronize: false`.
+| Configuración | Propósito |
+|---|---|
+| `ConfigModule.forRoot()` | Cargar las variables de entorno. |
+| `isGlobal: true` | Permitir el acceso a la configuración desde los módulos de la aplicación. |
+| `TypeOrmModule.forRoot()` | Configurar la conexión general con PostgreSQL. |
+| `autoLoadEntities: true` | Incorporar automáticamente las entidades registradas mediante TypeORM. |
+| `synchronize: false` | Desactivar la sincronización automática del esquema. |
+| `TypeOrmModule.forFeature()` | Registrar entidades adicionales en el módulo raíz. |
 
-La estructura de la base de datos se administra mediante migraciones.
+La conexión a PostgreSQL utiliza las siguientes variables de entorno:
+
+- `DB_HOST`
+- `DB_PORT`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `DB_DATABASE`
+
+El módulo raíz registra directamente `SustainabilityAttributeEntity` y `ReturnEntity` mediante `TypeOrmModule.forFeature()`.
+
+`AppModule` no declara controllers ni providers propios.
+
+## Middleware
+
+El middleware `RequestTracingMiddleware` se configura mediante `MiddlewareConsumer` y se aplica a todas las rutas de la aplicación.
 
 Archivo: [`src/app.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/app.module.ts).
 
 ---
 
-# Categorías
+# Componentes Registrados
 
-## CategoriesModule
+La siguiente tabla identifica los controllers y providers declarados en los módulos funcionales.
 
-Responsable de consultar las categorías existentes en el catálogo.
+| Módulo | Controllers | Providers |
+|---|---|---|
+| `AuthModule` | AuthController | AuthService, JwtStrategy |
+| `CategoriesModule` | CategoriesController | CategoriesService |
+| `ProductsModule` | ProductsController | ProductsService |
+| `ProducersModule` | ProducersController | ProducersService, CategoryExistsPipe |
+| `CustomersModule` | CustomersController | CustomersService |
+| `FavoritesModule` | FavoritesController | FavoritesService |
+| `ArticlesModule` | ArticlesController | ArticlesService |
+| `CartsModule` | CartsController | CartsService |
+| `AddressesModule` | AddressesController | AddressesService |
+| `OrdersModule` | CheckoutController, CustomerOrdersController, ProducerOrdersController, AdminOrdersController | OrdersService |
+| `ReturnsModule` | CustomerReturnsController, AdminReturnsController | ReturnsService |
+| `ReviewsModule` | ReviewsController | ReviewsService |
+| `FilesModule` | FilesController | FilesService, ImagesStorage |
 
-### Componentes
+Los módulos funcionales registran un total de 17 controllers y 13 services.
 
-| Componente | Clase |
+Adicionalmente, se registran `JwtStrategy`, `CategoryExistsPipe` e `ImagesStorage` como providers especializados.
+
+## Separación de controllers por responsabilidad
+
+Los dominios de pedidos y devoluciones incorporan múltiples controllers para separar las operaciones según su contexto funcional y los perfiles de usuario correspondientes.
+
+### Pedidos
+
+| Controller | Responsabilidad |
 |---|---|
-| Module | CategoriesModule |
-| Controller | CategoriesController |
-| Service | CategoriesService |
-| Entity | CategoryEntity |
+| CheckoutController | Vista previa y confirmación de compras. |
+| CustomerOrdersController | Consulta y cancelación de pedidos del cliente. |
+| ProducerOrdersController | Consulta de ventas y preparación de productos del emprendedor. |
+| AdminOrdersController | Consulta administrativa, estadísticas y gestión de estados de pedidos. |
 
-### Entidades registradas
+Los cuatro controllers se encuentran registrados en `OrdersModule` y utilizan `OrdersService` como servicio del dominio.
 
-- CategoryEntity
+### Devoluciones
 
-### Servicios exportados
+| Controller | Responsabilidad |
+|---|---|
+| CustomerReturnsController | Registro y consulta de devoluciones del cliente. |
+| AdminReturnsController | Consulta y gestión administrativa de devoluciones. |
 
-- CategoriesService
+Ambos controllers se encuentran registrados en `ReturnsModule` y utilizan `ReturnsService`.
 
-### Responsabilidades
-
-- Consultar categorías paginadas.
-- Consultar el detalle de una categoría.
-- Validar parámetros de consulta.
-- Proporcionar información para organizar el catálogo.
-
-Durante el Hito 3 se eliminó el dominio de subcategorías, estableciendo una relación directa entre productos y categorías.
-
-Directorio: [`src/categories/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/categories).
-
-Funcionalidad relacionada: [[Categorías Existentes]].
+Consultar [[Servicios de la API]] y [[Endpoints]].
 
 ---
 
-# Productos
+# Entidades Registradas por Módulo
 
-## ProductsModule
+Los módulos utilizan `TypeOrmModule.forFeature()` para registrar las entidades y disponer de los repositorios correspondientes.
 
-Responsable de las consultas y operaciones relacionadas con el catálogo de productos.
+Una entidad puede registrarse en más de un módulo cuando es requerida por distintos dominios.
 
-### Componentes
-
-| Componente | Clase |
+| Módulo | Entidades registradas |
 |---|---|
-| Module | ProductsModule |
-| Controller | ProductsController |
-| Service | ProductsService |
-| Mapper | ProductMapper |
+| AppModule | SustainabilityAttributeEntity, ReturnEntity |
+| AuthModule | UserEntity, CustomerEntity, ProducerEntity |
+| CategoriesModule | CategoryEntity |
+| ProductsModule | ProductEntity, ProductImageEntity, ReviewEntity, OrderItemEntity, ReturnItemEntity, ProductSustainabilityAttributeEntity y las ocho entidades de características especializadas. |
+| ProducersModule | ProducerEntity |
+| CustomersModule | UserEntity, CustomerEntity, CartEntity, GreenPointMovementEntity |
+| FavoritesModule | FavoriteEntity |
+| ArticlesModule | ArticleEntity |
+| CartsModule | CartEntity, CartItemEntity, ProductImageEntity |
+| AddressesModule | AddressEntity |
+| OrdersModule | OrderEntity, OrderItemEntity |
+| ReturnsModule | ReturnEntity, ReturnItemEntity |
+| ReviewsModule | ReviewEntity |
+| FilesModule | FileEntity, UserEntity, ArticleEntity |
 
-### Entidades registradas
+## Entidades especializadas de ProductsModule
 
-| Agrupación | Entidades |
+El dominio de productos registra entidades adicionales para representar las características específicas de cada categoría.
+
+| Categoría | Entidad |
 |---|---|
-| Catálogo | ProductEntity |
-| Imágenes | ProductImageEntity |
-| Valoraciones | ReviewEntity |
-| Ventas | OrderItemEntity |
-| Devoluciones | ReturnItemEntity |
-| Sustentabilidad | ProductSustainabilityAttributeEntity |
 | Alimentos | FoodDetailEntity |
 | Cuidado personal | PersonalCareDetailEntity |
 | Huerto y jardín | GardenDetailEntity |
@@ -144,286 +202,165 @@ Responsable de las consultas y operaciones relacionadas con el catálogo de prod
 | Mascotas | PetDetailEntity |
 | Decoración y artesanía | CraftDetailEntity |
 
-### Servicios exportados
+Durante el Hito 3 se simplificó la clasificación del catálogo mediante la eliminación de las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
 
-- ProductsService
+La aplicación dispone de 28 entidades TypeORM, las cuales se encuentran organizadas en el directorio `src/models/`.
 
-### Responsabilidades
+El registro de una entidad en un módulo permite disponer de su repositorio. No implica que la entidad sea exclusiva de dicho módulo ni que se genere una tabla adicional por cada registro.
 
-- Consultar el catálogo de productos.
-- Aplicar filtros, paginación y ordenamiento.
-- Consultar ofertas vigentes.
-- Consultar productos más vendidos.
-- Consultar productos nuevos.
-- Obtener información detallada de productos.
-- Consultar Huella Verde y atributos de sustentabilidad.
-- Consultar valoraciones.
-- Consultar productos relacionados.
-- Proporcionar consultas reutilizables para otros módulos.
-
-ProductsService centraliza las consultas del catálogo y utiliza ProductMapper para construir los DTOs de respuesta.
-
-Directorio: [`src/products/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/products).
-
----
-
-# Emprendedores
-
-## ProducersModule
-
-Responsable de proporcionar información pública de los emprendimientos registrados en BuenOrigen.
-
-### Componentes
-
-| Componente | Clase |
-|---|---|
-| Module | ProducersModule |
-| Controller | ProducersController |
-| Service | ProducersService |
-| Mapper | ProducerMapper |
-| Entity | ProducerEntity |
-
-### Entidades registradas
-
-- ProducerEntity
-
-### Módulos importados
-
-- ProductsModule
-
-### Servicios exportados
-
-- ProducersService
-
-### Responsabilidades
-
-- Consultar el listado público de productores.
-- Consultar el perfil público de un productor.
-- Consultar los productos asociados a un productor.
-- Aplicar las condiciones de visibilidad correspondientes.
-
-ProducersService reutiliza ProductsService para consultar los productos del emprendimiento.
-
-La gestión privada del catálogo y las operaciones administrativas del productor se incorporarán conforme al desarrollo de las funcionalidades pendientes.
-
-Directorio: [`src/producers/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/producers).
-
----
-
-# Clientes
-
-## CustomersModule
-
-Responsable del registro y administración de información asociada a los clientes de BuenOrigen.
-
-### Componentes
-
-| Componente | Clase |
-|---|---|
-| Module | CustomersModule |
-| Controller | CustomersController |
-| Service | CustomersService |
-| Mapper | CustomerMapper |
-
-### Entidades registradas
-
-- UserEntity
-- CustomerEntity
-- CartEntity
-- GreenPointMovementEntity
-
-### Servicios exportados
-
-- CustomersService
-
-### Responsabilidades
-
-- Registrar clientes.
-- Consultar clientes.
-- Consultar información individual de un cliente.
-- Actualizar información de clientes.
-- Validar la existencia de clientes.
-- Registrar las contraseñas mediante hashing.
-- Crear automáticamente el carrito del cliente.
-- Registrar los puntos verdes de bienvenida.
-- Consultar el saldo de puntos verdes asociado al cliente.
-
-La creación del usuario, cliente, carrito y movimiento de bienvenida se realiza mediante una transacción de base de datos.
-
-La autenticación JWT y la autorización por propietario constituyen funcionalidades adicionales que deben integrarse con este dominio.
-
-Directorio: [`src/customers/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/customers).
-
----
-
-# Favoritos
-
-## FavoritesModule
-
-Responsable de administrar la relación entre los clientes y sus productos favoritos.
-
-### Componentes
-
-| Componente | Clase |
-|---|---|
-| Module | FavoritesModule |
-| Controller | FavoritesController |
-| Service | FavoritesService |
-| Entity | FavoriteEntity |
-
-### Entidades registradas
-
-- FavoriteEntity
-
-### Módulos importados
-
-- CustomersModule
-- ProductsModule
-
-### Responsabilidades
-
-- Consultar los productos favoritos de un cliente.
-- Incorporar productos a favoritos.
-- Eliminar productos de favoritos.
-- Validar la existencia del cliente y del producto.
-- Evitar registros duplicados.
-
-FavoritesService reutiliza CustomersService y ProductsService para validar los recursos y consultar la información del catálogo.
-
-Directorio: [`src/favorites/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/favorites).
-
-Funcionalidad relacionada: [[Favoritos]].
-
----
-
-# Artículos
-
-## ArticlesModule
-
-Responsable de proporcionar acceso público a los artículos del blog de BuenOrigen.
-
-### Componentes
-
-| Componente | Clase |
-|---|---|
-| Module | ArticlesModule |
-| Controller | ArticlesController |
-| Service | ArticlesService |
-| Mapper | ArticleMapper |
-| Entity | ArticleEntity |
-
-### Entidades registradas
-
-- ArticleEntity
-
-### Responsabilidades
-
-- Consultar artículos publicados.
-- Consultar el detalle de un artículo.
-- Aplicar las condiciones de publicación y visibilidad.
-- Transformar los datos mediante DTOs de respuesta.
-
-Las operaciones administrativas de creación, actualización y publicación de artículos se encuentran pendientes de implementación.
-
-Directorio: [`src/articles/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/articles).
-
----
-
-# Carrito de Compras
-
-## CartsModule
-
-Responsable de administrar el carrito de compras de los clientes.
-
-**Estado:** desarrollado en feature/cart, pendiente de integración mediante Pull Request.
-
-### Componentes
-
-| Componente | Clase |
-|---|---|
-| Module | CartsModule |
-| Controller | CartsController |
-| Service | CartsService |
-| Mapper | CartMapper |
-
-### Entidades registradas
-
-- CartEntity
-- CartItemEntity
-- ProductImageEntity
-
-### Módulos importados
-
-- CustomersModule
-- ProductsModule
-
-### Servicios exportados
-
-- CartsService
-
-### Responsabilidades
-
-- Consultar el carrito.
-- Incorporar productos.
-- Actualizar cantidades.
-- Eliminar productos.
-- Vaciar el carrito.
-- Validar disponibilidad, cantidades y stock.
-- Calcular precios efectivos y descuentos.
-- Calcular puntos verdes y CO2 evitado asociados a los productos incorporados.
-
-Las operaciones de modificación utilizan transacciones de TypeORM.
-
-Los beneficios ambientales calculados en el carrito no se acreditan al cliente hasta que se cumplan las condiciones definidas para la compra.
-
-El carrito no descuenta stock ni crea pedidos.
-
-Funcionalidad relacionada: [[Carrito de Compras]].
+Consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
 
 ---
 
 # Dependencias entre Módulos
 
-Los módulos de NestJS permiten reutilizar servicios mediante las propiedades imports y exports.
+Los módulos reutilizan componentes de otros dominios mediante las propiedades `imports` y `exports` de NestJS.
 
-## Dependencias implementadas
+## Dependencias internas
 
-| Módulo consumidor | Módulo importado | Servicio reutilizado |
-|---|---|---|
-| ProducersModule | ProductsModule | ProductsService |
-| FavoritesModule | ProductsModule | ProductsService |
-| FavoritesModule | CustomersModule | CustomersService |
-| CartsModule | ProductsModule | ProductsService |
-| CartsModule | CustomersModule | CustomersService |
+La siguiente tabla representa las dependencias directas declaradas entre los módulos propios de la aplicación, sin considerar las dependencias externas de NestJS y TypeORM.
 
-Las dependencias correspondientes a CartsModule permanecen pendientes de integración en develop.
+| Módulo consumidor | Módulos importados |
+|---|---|
+| AppModule | Los 13 módulos funcionales. |
+| AuthModule | Sin dependencias directas de otros módulos propios. |
+| CategoriesModule | FilesModule |
+| ProductsModule | FilesModule |
+| ProducersModule | ProductsModule, CategoriesModule, FilesModule |
+| CustomersModule | FilesModule |
+| FavoritesModule | CustomersModule, ProductsModule |
+| ArticlesModule | FilesModule |
+| CartsModule | CustomersModule, ProductsModule |
+| AddressesModule | CustomersModule |
+| OrdersModule | CustomersModule, ProductsModule, CartsModule, ProducersModule |
+| ReturnsModule | CustomersModule |
+| ReviewsModule | CustomersModule |
+| FilesModule | Sin dependencias directas de otros módulos propios. |
 
-## Diagrama de módulos
+## Servicios exportados
+
+| Módulo | Servicio exportado |
+|---|---|
+| AuthModule | AuthService |
+| CategoriesModule | CategoriesService |
+| ProductsModule | ProductsService |
+| ProducersModule | ProducersService |
+| CustomersModule | CustomersService |
+| CartsModule | CartsService |
+| AddressesModule | AddressesService |
+| OrdersModule | OrdersService |
+| FilesModule | FilesService |
+
+Los módulos `FavoritesModule`, `ArticlesModule`, `ReturnsModule` y `ReviewsModule` no declaran proveedores exportados.
+
+La exportación de un servicio permite su utilización desde otros módulos que importen el módulo correspondiente.
+
+## Ejemplo de reutilización
+
+`AddressesModule` importa `CustomersModule`, permitiendo disponer de `CustomersService` para las operaciones relacionadas con los clientes.
+
+```typescript
+@Module({
+    imports: [
+        TypeOrmModule.forFeature([
+            AddressEntity,
+        ]),
+        CustomersModule,
+    ],
+    controllers: [AddressesController],
+    providers: [AddressesService],
+    exports: [AddressesService],
+})
+export class AddressesModule {}
+```
+
+Archivo: [`src/addresses/addresses.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/addresses/addresses.module.ts).
+
+---
+
+# Diagramas de Arquitectura Modular
+
+## Integración de módulos en AppModule
 
 ```mermaid
 flowchart TD
     APP["AppModule"]
 
+    APP --> AU["AuthModule"]
     APP --> CA["CategoriesModule"]
     APP --> PR["ProductsModule"]
     APP --> PE["ProducersModule"]
     APP --> CU["CustomersModule"]
     APP --> FA["FavoritesModule"]
     APP --> AR["ArticlesModule"]
-
-    APP -. "PR pendiente" .-> CT["CartsModule"]
-
-    PE -->|imports| PR
-    FA -->|imports| PR
-    FA -->|imports| CU
-
-    CT -->|imports| PR
-    CT -->|imports| CU
+    APP --> CT["CartsModule"]
+    APP --> AD["AddressesModule"]
+    APP --> OR["OrdersModule"]
+    APP --> RE["ReturnsModule"]
+    APP --> RV["ReviewsModule"]
+    APP --> FI["FilesModule"]
 ```
 
-Las conexiones entre módulos representan dependencias definidas mediante imports.
+El diagrama representa los 13 módulos funcionales importados directamente por el módulo raíz.
 
-## Integración con PostgreSQL
+## Dependencias entre módulos funcionales
+
+```mermaid
+flowchart TD
+    CA["CategoriesModule"]
+    PR["ProductsModule"]
+    PE["ProducersModule"]
+    CU["CustomersModule"]
+    FA["FavoritesModule"]
+    AR["ArticlesModule"]
+    CT["CartsModule"]
+    AD["AddressesModule"]
+    OR["OrdersModule"]
+    RE["ReturnsModule"]
+    RV["ReviewsModule"]
+    FI["FilesModule"]
+
+    CA --> FI
+    PR --> FI
+
+    PE --> PR
+    PE --> CA
+    PE --> FI
+
+    CU --> FI
+
+    FA --> CU
+    FA --> PR
+
+    AR --> FI
+
+    CT --> CU
+    CT --> PR
+
+    AD --> CU
+
+    OR --> CU
+    OR --> PR
+    OR --> CT
+    OR --> PE
+
+    RE --> CU
+    RV --> CU
+```
+
+Las flechas representan dependencias directas declaradas mediante `imports`.
+
+`AuthModule` no se incluye en este diagrama debido a que no declara dependencias directas de otros módulos propios y tampoco figura como importación directa de los demás módulos funcionales.
+
+Su integración se realiza mediante `AppModule` y los mecanismos de autenticación correspondientes.
+
+---
+
+# Integración con PostgreSQL
+
+La conexión general con PostgreSQL se configura en `AppModule` mediante `TypeOrmModule.forRoot()`.
+
+Los módulos registran las entidades requeridas mediante `TypeOrmModule.forFeature()`, permitiendo disponer de los repositorios correspondientes mediante inyección de dependencias.
 
 ```mermaid
 flowchart TD
@@ -432,37 +369,91 @@ flowchart TD
 
     C["Módulo funcional"] --> D["TypeOrmModule.forFeature"]
     D --> E["Repository"]
+
     C --> F["Service"]
     F --> E
-    E --> DB
+
     E --> G["Entity"]
+    E --> DB
+
     F --> H["Mapper"]
     H --> I["DTO de respuesta"]
 ```
 
-TypeOrmModule.forRoot configura la conexión general a la base de datos.
+El diagrama representa el mecanismo general de integración entre los módulos funcionales, TypeORM y PostgreSQL.
 
-TypeOrmModule.forFeature registra las entidades para proporcionar los repositorios correspondientes dentro de cada módulo.
+Las operaciones pueden utilizar repositorios, QueryBuilder y mecanismos transaccionales según las necesidades de cada dominio.
+
+No todos los servicios utilizan necesariamente todos los componentes representados.
+
+---
+
+# Configuraciones Especializadas
+
+## AuthModule
+
+El módulo de autenticación incorpora:
+
+- `PassportModule.register()`, configurando JWT como estrategia predeterminada.
+- `JwtModule.registerAsync()`, configurando la generación de tokens mediante ConfigService.
+- `JwtStrategy`, responsable de la validación de tokens y usuarios.
+- `AuthService`, responsable de las operaciones de autenticación.
+
+La configuración utiliza las variables de entorno `JWT_SECRET` y `JWT_EXPIRES_IN`.
+
+Cuando no se especifica `JWT_EXPIRES_IN`, se utiliza una duración predeterminada de una hora.
+
+La autenticación mediante Google no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+
+Consultar [[Autenticación]] y [[Componentes Transversales]].
+
+## FilesModule
+
+El módulo de archivos incorpora los siguientes componentes:
+
+| Componente | Responsabilidad |
+|---|---|
+| FilesController | Exponer las operaciones de consulta de archivos. |
+| FilesService | Gestionar archivos, metadatos y mecanismos de acceso. |
+| ImagesStorage | Administrar el almacenamiento de imágenes en el sistema de archivos. |
+| ServeStaticModule | Proporcionar acceso HTTP directo a imágenes públicas. |
+
+El directorio base de almacenamiento se configura mediante la variable de entorno `BASE_ARCHIVOS`.
+
+`ServeStaticModule.forRootAsync()` configura los siguientes directorios y rutas públicas:
+
+| Directorio | Ruta HTTP |
+|---|---|
+| productos | `/public/productos/` |
+| logos | `/public/logos/` |
+| banners | `/public/banners/` |
+| categorias | `/public/categorias/` |
+
+`FilesService` se exporta para su utilización desde los módulos que requieren funcionalidades de gestión de imágenes.
 
 ---
 
 # Organización del Código Fuente
 
-La siguiente estructura representa los principales directorios de BuenOrigen Backend.
+La siguiente estructura representa los principales directorios y archivos de BuenOrigen Backend.
 
 ```text
 src/
+├── addresses/
 ├── articles/
+├── auth/
+│   └── strategies/
+├── carts/
 ├── categories/
 ├── customers/
 ├── favorites/
+├── files/
+├── orders/
 ├── producers/
 ├── products/
+├── returns/
+├── reviews/
 ├── common/
-│   ├── errors/
-│   ├── filters/
-│   ├── guards/
-│   └── middleware/
 ├── database/
 │   └── migrations/
 ├── dto/
@@ -472,83 +463,47 @@ src/
 └── typeorm.config.ts
 ```
 
-El directorio carts/ se incorporará a develop cuando se complete la integración del Pull Request correspondiente.
+## Directorios compartidos
 
-## Entidades
-
-Las entidades TypeORM se encuentran en src/models/ y utilizan el sufijo .entity.ts.
-
-Ejemplos:
-
-- product.entity.ts
-- category.entity.ts
-- producer.entity.ts
-- customer.entity.ts
-- user.entity.ts
-- cart.entity.ts
-- order.entity.ts
-
-Consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
-
-## DTOs
-
-Los DTOs se encuentran en src/dto/ y utilizan el sufijo .dto.ts.
-
-Ejemplos:
-
-- pagination.dto.ts
-- product-query.dto.ts
-- product-summary.dto.ts
-- product-detail.dto.ts
-- category.dto.ts
-
-Consultar [[DTOs]].
-
-## Migraciones
-
-Las migraciones se encuentran en src/database/migrations/.
-
-La configuración de TypeORM para ejecutar migraciones se encuentra en src/typeorm.config.ts.
-
-Consultar [[Migraciones y Datos de Prueba]].
-
----
-
-# Dominios Pendientes de Implementación
-
-| Dominio | Responsabilidades previstas |
+| Directorio | Contenido |
 |---|---|
-| Autenticación y autorización | Inicio de sesión, JWT, roles y protección de recursos. |
-| Direcciones | Administración de direcciones de despacho. |
-| Pedidos | Checkout, creación, consulta y administración de pedidos. |
-| Pagos | Registro y simulación de pagos conforme a las reglas de negocio. |
-| Envíos | Información de despacho y estados de entrega. |
-| Devoluciones | Solicitud, evaluación y procesamiento de devoluciones. |
-| Puntos Verdes | Movimientos, beneficios, canje y ajustes derivados de compras y devoluciones. |
-| Valoraciones | Registro de valoraciones de clientes que hayan realizado compras. |
-| Gestión de productores | Administración de productos, perfil y ventas. |
-| Administración | Gestión de usuarios, productores, pedidos y artículos. |
-| Archivos | Carga, almacenamiento y consulta de archivos e imágenes. |
-| Dashboards | Indicadores asociados a clientes y productores. |
+| `src/common/` | Componentes transversales reutilizados por distintos dominios. |
+| `src/database/migrations/` | Migraciones de estructura y datos iniciales. |
+| `src/dto/` | Contratos de entrada y salida de la API. |
+| `src/models/` | Entidades TypeORM. |
 
-La existencia de entidades para estos dominios no significa que sus servicios o endpoints se encuentren implementados.
+## Archivos principales
 
-La incorporación de módulos independientes dependerá de las responsabilidades y reglas de negocio correspondientes.
+| Archivo | Responsabilidad |
+|---|---|
+| `src/main.ts` | Inicialización y configuración de la aplicación NestJS. |
+| `src/app.module.ts` | Configuración e integración de los módulos. |
+| `src/typeorm.config.ts` | Configuración de TypeORM para la ejecución de migraciones. |
 
 ---
 
-# Criterios para Crear Módulos
+# Dominios Integrados
 
-La creación de nuevos módulos debe considerar:
+No todas las funcionalidades de BuenOrigen requieren un módulo independiente.
 
-- Responsabilidad de negocio propia.
-- Entidades y datos administrados.
-- Reglas de negocio específicas.
-- Operaciones expuestas mediante la API.
-- Reutilización de servicios existentes.
-- Separación de responsabilidades.
+Determinadas responsabilidades se integran dentro de los módulos existentes debido a su relación con las reglas de negocio correspondientes.
 
-Una pantalla o componente visual de Frontend no requiere necesariamente un módulo Backend independiente.
+| Funcionalidad | Módulos asociados |
+|---|---|
+| Puntos Verdes | CustomersModule, OrdersModule, ReviewsModule, ReturnsModule |
+| Huella Verde | ProductsModule, CustomersModule, OrdersModule, ReturnsModule |
+| Pago simulado | OrdersModule |
+| Preparación y despacho | OrdersModule |
+| Dashboard del cliente | CustomersModule, OrdersModule |
+| Dashboard del emprendedor | ProducersModule, OrdersModule |
+| Administración de la plataforma | CustomersModule, ProducersModule, OrdersModule, ReturnsModule, ArticlesModule, CategoriesModule |
+| Gestión de imágenes | FilesModule y los módulos responsables de los recursos correspondientes. |
+
+Esta organización permite mantener las operaciones dentro de los dominios responsables de administrar sus datos y reglas de negocio.
+
+La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+
+Consultar [[Funcionalidades Backend]].
 
 ---
 
@@ -563,4 +518,3 @@ Una pantalla o componente visual de Frontend no requiere necesariamente un módu
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
-
