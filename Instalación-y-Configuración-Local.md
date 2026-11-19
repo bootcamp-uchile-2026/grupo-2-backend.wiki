@@ -1,115 +1,478 @@
 # Instalación y Configuración Local
 
-Esta página presenta una guía reproducible para preparar un entorno de desarrollo de **BuenOrigen Backend**, basado en NestJS y TypeScript. Los comandos genéricos aquí incluidos deben contrastarse con `package.json`, la configuración y el README de la versión actual de `develop` antes de tratarlos como requisitos definitivos.
+## Introducción
 
-## Requisitos
+Esta página describe el procedimiento para preparar un entorno de desarrollo local de BuenOrigen Backend, utilizando NestJS, TypeScript, TypeORM y PostgreSQL.
+
+La configuración permite ejecutar la aplicación Backend localmente y utilizar Docker Compose para administrar el servicio de base de datos.
+
+---
+
+## 1. Requisitos
+
+Para preparar el entorno de desarrollo se requiere:
 
 - Git.
-- Node.js y npm compatibles con el proyecto.
-- Acceso autorizado al repositorio privado `bootcamp-uchile-2026/grupo-2-backend`.
+- Node.js y npm.
+- Docker.
+- Docker Compose.
+- Acceso autorizado al repositorio Backend.
 - Editor de código y terminal.
 
-**Versión de Node.js:** pendiente de verificar en `.nvmrc`, `package.json` (`engines`) o la configuración del equipo. No se fija arbitrariamente una versión en esta guía.
+Se utiliza adicionalmente DBeaver para consultar y administrar PostgreSQL.
 
-## Obtener el repositorio
+### Versiones utilizadas durante el desarrollo
+
+| Herramienta | Versión |
+|---|---|
+| Node.js | 24.15.0 |
+| npm | 11.12.1 |
+| Git | 2.54.0 |
+| Docker | 29.8.0 |
+| Docker Compose | 5.5.1 |
+| PostgreSQL | 18.6 |
+
+Las versiones indicadas corresponden al entorno utilizado durante el desarrollo y no representan requisitos mínimos definidos por el proyecto.
+
+La imagen Docker del Backend utiliza Node.js 22-alpine.
+
+---
+
+## 2. Obtener el repositorio
+
+Clonar el repositorio Backend:
 
 ```bash
 git clone https://github.com/bootcamp-uchile-2026/grupo-2-backend.git
+```
+
+Ingresar al directorio del proyecto:
+
+```bash
 cd grupo-2-backend
+```
+
+Cambiar a la rama de desarrollo:
+
+```bash
 git switch develop
+```
+
+Actualizar la rama:
+
+```bash
 git pull --ff-only origin develop
 ```
 
-El repositorio es privado: la clonación requiere permisos y autenticación. Si ya existe una copia local, no volver a clonar: actualizar `develop`.
+El repositorio es privado, por lo que se requiere disponer de los permisos correspondientes.
 
-## Instalar dependencias
+Si ya existe una copia local del repositorio, no es necesario volver a clonarlo.
 
-En el directorio raíz:
+Consultar [[Flujo de Git]].
+
+---
+
+## 3. Instalar dependencias
+
+Desde el directorio raíz del proyecto, ejecutar:
 
 ```bash
 npm ci
 ```
 
-`npm ci` requiere un `package-lock.json` compatible. Si el equipo ha acordado otro mecanismo de instalación, respetar el README y los archivos de bloqueo vigentes.
+Este comando instala las dependencias utilizando las versiones registradas en `package-lock.json`.
 
-## Variables de entorno
+### Principales dependencias
 
-Comprobar si el proyecto contiene `.env.example` u otro archivo de ejemplo y seguir sus instrucciones. **No copiar credenciales reales a la Wiki ni subir `.env` al repositorio.**
+| Dependencia | Propósito |
+|---|---|
+| `@nestjs/core` | Arquitectura principal de NestJS. |
+| `@nestjs/config` | Administración de variables de entorno. |
+| `@nestjs/typeorm` | Integración de TypeORM con NestJS. |
+| `typeorm` | Persistencia y administración del modelo relacional. |
+| `pg` | Conexión con PostgreSQL. |
+| `@nestjs/swagger` | Documentación OpenAPI y Swagger. |
+| `@nestjs/jwt` | Generación y validación de JWT. |
+| `@nestjs/passport` | Integración de estrategias de autenticación. |
+| `passport-jwt` | Estrategia de autenticación JWT. |
+| `argon2` | Generación y verificación de hashes de contraseñas. |
+| `class-validator` | Validación de DTOs. |
+| `class-transformer` | Transformación de datos. |
+| `multer` | Procesamiento de archivos recibidos mediante solicitudes HTTP. |
+| `@nestjs/serve-static` | Publicación de archivos estáticos. |
 
-No se confirman aquí nombres de variables, credenciales, puertos personalizados ni cadenas de conexión, porque no se verificaron contra la configuración final de `develop`.
+Las dependencias completas se encuentran definidas en `package.json`.
 
-En particular, cualquier configuración de base de datos, contenedores o servicios externos debe derivarse del código efectivamente integrado y de la documentación del equipo responsable.
+---
 
-## Ejecutar el proyecto
+## 4. Configurar variables de entorno
 
-Para un proyecto NestJS estándar, el script de desarrollo suele ser:
+El proyecto dispone de un archivo `.env.example` que contiene las variables necesarias para configurar la aplicación.
+
+Crear una copia del archivo de ejemplo:
+
+```bash
+cp .env.example .env
+```
+
+### Configuración de ejemplo
+
+```dotenv
+# Application
+PORT=3000
+
+# Database
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=your_password
+DB_DATABASE=buenorigen
+
+# JWT - Autenticación
+JWT_SECRET=una_clave_secreta_larga_y_aleatoria
+JWT_EXPIRES_IN=1h
+
+# File storage
+BASE_ARCHIVOS=ARCHIVOS
+```
+
+Los valores de `DB_PASSWORD` y `JWT_SECRET` deben reemplazarse por valores propios del entorno.
+
+### Descripción de variables
+
+| Variable | Propósito |
+|---|---|
+| `PORT` | Puerto HTTP de la aplicación Backend. |
+| `DB_HOST` | Servidor de PostgreSQL. |
+| `DB_PORT` | Puerto de conexión con PostgreSQL. |
+| `DB_USERNAME` | Usuario de la base de datos. |
+| `DB_PASSWORD` | Contraseña de la base de datos. |
+| `DB_DATABASE` | Nombre de la base de datos. |
+| `JWT_SECRET` | Clave utilizada para firmar y validar tokens JWT. |
+| `JWT_EXPIRES_IN` | Período de vigencia de los tokens JWT. |
+| `BASE_ARCHIVOS` | Directorio base de almacenamiento de archivos. |
+
+### Protección de credenciales
+
+El archivo `.env` se encuentra excluido del control de versiones mediante `.gitignore`.
+
+El archivo `.env.example` se mantiene en el repositorio como referencia de configuración y no contiene las credenciales reales del entorno.
+
+---
+
+## 5. Iniciar PostgreSQL
+
+El proyecto utiliza PostgreSQL mediante Docker Compose.
+
+Para iniciar únicamente el servicio de base de datos, ejecutar:
+
+```bash
+docker compose up -d db-postgres
+```
+
+Este comando descarga la imagen de PostgreSQL cuando corresponde, crea el contenedor e inicia el servicio.
+
+### Verificar el estado del contenedor
+
+```bash
+docker compose ps
+```
+
+Para consultar los registros de ejecución de PostgreSQL:
+
+```bash
+docker compose logs db-postgres
+```
+
+La configuración de Docker Compose utiliza las variables de entorno definidas en `.env` para establecer el nombre de la base de datos, usuario, contraseña y puerto publicado.
+
+PostgreSQL utiliza un volumen nombrado que permite conservar la información almacenada fuera del ciclo de vida del contenedor.
+
+Consultar [[Docker]].
+
+---
+
+## 6. Ejecutar las migraciones
+
+Una vez que PostgreSQL se encuentre disponible, ejecutar las migraciones desde el directorio raíz del proyecto.
+
+```bash
+npm run migration:run
+```
+
+Este comando utiliza la configuración definida en `src/typeorm.config.ts`.
+
+Las migraciones permiten:
+
+- Crear las tablas del modelo relacional.
+- Incorporar claves primarias y foráneas.
+- Crear restricciones e índices.
+- Definir los tipos ENUM.
+- Incorporar los datos iniciales de prueba.
+- Aplicar las modificaciones posteriores del esquema.
+
+### Consultar el estado de las migraciones
+
+```bash
+npm run typeorm -- migration:show
+```
+
+Las migraciones ejecutadas se identifican mediante la tabla `migrations` administrada por TypeORM.
+
+Para realizar la carga inicial de datos de prueba, la variable `NODE_ENV` no debe tener el valor `production`, debido a las restricciones incorporadas en las migraciones de datos.
+
+Consultar [[Migraciones y Datos de Prueba]] y [[Modelo de Datos]].
+
+---
+
+## 7. Configurar el almacenamiento de archivos
+
+La aplicación utiliza un directorio del sistema de archivos para almacenar las imágenes recibidas mediante los servicios Backend.
+
+En el entorno local, la configuración de ejemplo establece:
+
+```dotenv
+BASE_ARCHIVOS=ARCHIVOS
+```
+
+El directorio puede prepararse desde la raíz del proyecto mediante:
+
+```bash
+mkdir -p ARCHIVOS
+```
+
+La aplicación utiliza este almacenamiento para administrar:
+
+- Imágenes de productos.
+- Imágenes de perfil.
+- Logos de emprendimientos.
+- Banners de emprendimientos.
+- Imágenes de categorías.
+- Portadas de artículos.
+
+PostgreSQL almacena los metadatos y relaciones de los archivos, mientras que su contenido físico se conserva en el directorio correspondiente.
+
+El directorio `ARCHIVOS` se encuentra excluido del control de versiones mediante `.gitignore`.
+
+Por lo tanto, las imágenes cargadas durante las pruebas no forman parte del código fuente del repositorio.
+
+Consultar [[Servicios de la API]] y [[Docker]].
+
+---
+
+## 8. Iniciar BuenOrigen Backend
+
+Para ejecutar la aplicación en modo desarrollo:
 
 ```bash
 npm run start:dev
 ```
 
-Verificar su existencia en `package.json`. Una vez iniciado, consultar los mensajes de la terminal para confirmar puerto y dirección reales.
+Este comando inicia NestJS y permite detectar modificaciones en el código fuente mediante el modo watch.
 
-### Swagger / OpenAPI
+La aplicación utiliza el puerto definido en la variable `PORT`, con el valor 3000 como predeterminado.
 
-Según los antecedentes del proyecto, la interfaz de Swagger se ha documentado en la ruta:
+### Arquitectura del entorno local
 
-```text
-/api
+```mermaid
+flowchart LR
+    A["Frontend / Mobile / Swagger"] -->|HTTP puerto 3000| B["NestJS local"]
+    B -->|TypeORM| C["PostgreSQL en Docker"]
+    C --> D[("Volumen PostgreSQL")]
+    B --> E["Directorio ARCHIVOS"]
+    F["DBeaver"] -->|Puerto publicado 5432| C
 ```
 
-Con el puerto local **3000 como ejemplo**:
+En esta modalidad, NestJS se ejecuta directamente desde el entorno local de Node.js, mientras que PostgreSQL se ejecuta dentro de un contenedor Docker.
 
-```text
-http://localhost:3000/api
-```
+La ejecución completa del Backend y PostgreSQL mediante Docker Compose se documenta en [[Docker]].
 
-Esta URL es referencial hasta verificar la configuración efectiva de `main.ts`, el puerto y las variables de entorno.
+---
 
-## Validaciones de desarrollo
+## 9. Swagger y OpenAPI
 
-Ejecutar los scripts definidos por el proyecto. En un entorno NestJS habitual:
+Una vez iniciada la aplicación, la documentación se encuentra disponible en:
+
+| Recurso | URL local |
+|---|---|
+| Swagger UI | http://localhost:3000/api |
+| OpenAPI JSON | http://localhost:3000/api-json |
+
+Swagger permite consultar los contratos de la API y ejecutar manualmente las operaciones implementadas.
+
+Las operaciones protegidas requieren autenticación mediante JWT.
+
+Consultar [[OpenAPI y Swagger]].
+
+---
+
+## 10. Conexión a PostgreSQL mediante DBeaver
+
+Para administrar y consultar PostgreSQL desde DBeaver, utilizar los valores correspondientes al archivo `.env`.
+
+Con la configuración de ejemplo:
+
+| Parámetro | Valor |
+|---|---|
+| Motor | PostgreSQL |
+| Host | localhost |
+| Puerto | 5432 |
+| Base de datos | buenorigen |
+| Usuario | postgres |
+| Contraseña | Valor definido en `DB_PASSWORD` |
+| Esquema | public |
+
+DBeaver permite consultar las tablas, relaciones, restricciones, índices y registros almacenados en PostgreSQL.
+
+También permite complementar las pruebas funcionales realizadas mediante Swagger y curl.
+
+---
+
+## 11. Scripts disponibles
+
+El archivo `package.json` incorpora los siguientes scripts de desarrollo y administración.
+
+| Comando | Propósito |
+|---|---|
+| `npm run start` | Iniciar la aplicación NestJS. |
+| `npm run start:dev` | Iniciar la aplicación en modo desarrollo. |
+| `npm run start:debug` | Iniciar la aplicación en modo depuración. |
+| `npm run build` | Compilar el proyecto. |
+| `npm run start:prod` | Ejecutar el código compilado. |
+| `npm run migration:generate` | Generar una migración a partir de cambios del modelo. |
+| `npm run migration:run` | Ejecutar las migraciones pendientes. |
+| `npm run migration:revert` | Revertir la última migración ejecutada. |
+| `npm run typeorm -- migration:show` | Consultar el estado de las migraciones. |
+| `npm run lint` | Ejecutar ESLint y aplicar correcciones automáticas. |
+| `npm run format` | Aplicar el formato definido mediante Prettier. |
+
+El proyecto también dispone de scripts de pruebas mediante Jest, definidos en `package.json`.
+
+### Compilar la aplicación
 
 ```bash
 npm run build
-npm test
 ```
 
-No se presupone que el repositorio tenga todos los scripts de lint, tests e2e o cobertura: consultar `package.json`. Registrar la salida de los comandos ante errores.
+### Ejecutar la aplicación compilada
 
-## Prueba funcional mínima
+```bash
+npm run start:prod
+```
 
-1. Confirmar que la aplicación inicia sin errores.
-2. Abrir Swagger si está habilitado.
-3. Comprobar las rutas públicas documentadas en [[Endpoints]].
-4. Verificar parámetros, códigos de respuesta y DTO conforme a [[DTOs]].
-5. No asumir la existencia de rutas de escritura, autenticación o persistencia que no figuren en el código vigente.
+El código compilado se genera en el directorio `dist`.
 
-## Diagnóstico habitual
+La compilación y la ejecución requieren mantener correctamente configuradas las variables de entorno y los servicios utilizados por la aplicación.
 
-| Situación | Comprobación sugerida |
-| --- | --- |
-| Fallo al instalar dependencias | Revisar versión de Node/npm, lockfile y conectividad al registro npm |
-| `npm run ...` falla por script inexistente | Consultar `scripts` en `package.json` |
-| Puerto ocupado | Revisar proceso que usa el puerto definido por la aplicación |
-| Swagger no abre | Verificar `main.ts`, montaje de Swagger y ruta configurada |
-| Error de variable de entorno | Comparar configuración real con ejemplo seguro, sin exponer secretos |
-| Respuesta inesperada de un endpoint | Revisar [[Endpoints]], [[DTOs]] y la versión de rama ejecutada |
+---
 
-## Información aún por verificar para convertir esta guía en definitiva
+## 12. Verificación funcional
 
-- Versión mínima u oficial de Node.js/npm.
-- Scripts exactos de `package.json`.
-- Variables de entorno requeridas y archivo de ejemplo.
-- Puerto y prefijos globales en `main.ts`.
-- Necesidad o no de servicios externos para levantar el backend.
+Una vez preparado el entorno, se pueden realizar las siguientes comprobaciones.
 
-Esta página describe una **instalación local orientativa** con pasos estándar. No afirma que exista una base de datos, un proveedor de despliegue o una configuración Docker ya implementados.
+### Consultar categorías
 
-## Referencias
+```bash
+curl -i http://localhost:3000/categories
+```
+
+Resultado esperado: HTTP 200.
+
+### Consultar productos
+
+```bash
+curl -i "http://localhost:3000/products?page=0&size=5"
+```
+
+Resultado esperado: HTTP 200.
+
+### Consultar la especificación OpenAPI
+
+```bash
+curl -i http://localhost:3000/api-json
+```
+
+Resultado esperado: HTTP 200.
+
+### Verificar autenticación
+
+Mediante Swagger, ejecutar:
+
+```http
+POST /auth/login
+```
+
+Ejemplo de estructura del cuerpo de la solicitud:
+
+```json
+{
+    "email": "usuario@correo.com",
+    "password": "MiPassword123!"
+}
+```
+
+Los valores deben reemplazarse por las credenciales de un usuario registrado en la base de datos.
+
+El token JWT obtenido permite ejecutar las operaciones protegidas de acuerdo con el rol del usuario.
+
+Consultar [[Autenticación]] y [[Endpoints]].
+
+---
+
+## 13. Detener el entorno local
+
+Para detener NestJS, utilizar `Ctrl + C` en la terminal correspondiente.
+
+Para detener el servicio de PostgreSQL:
+
+```bash
+docker compose stop db-postgres
+```
+
+El contenedor puede iniciarse nuevamente mediante:
+
+```bash
+docker compose up -d db-postgres
+```
+
+La información almacenada en PostgreSQL se conserva mientras se mantenga el volumen correspondiente.
+
+Consultar [[Docker]].
+
+---
+
+## 14. Diagnóstico habitual
+
+| Situación | Comprobación |
+|---|---|
+| Error al instalar dependencias | Revisar Node.js, npm y package-lock.json. |
+| PostgreSQL no se encuentra disponible | Consultar el estado y los logs del servicio db-postgres. |
+| Error de conexión con PostgreSQL | Revisar host, puerto, usuario, contraseña y base de datos. |
+| Las tablas no existen | Consultar el estado de las migraciones. |
+| Las migraciones de datos no se ejecutan | Revisar la variable NODE_ENV y los errores informados. |
+| Puerto HTTP ocupado | Revisar el valor de PORT y los procesos en ejecución. |
+| Swagger no se encuentra disponible | Verificar el inicio de NestJS y el puerto utilizado. |
+| Error HTTP 401 | Revisar credenciales, token JWT y expiración. |
+| Error HTTP 403 | Revisar el rol y los permisos sobre el recurso. |
+| Error HTTP 400 | Revisar los DTOs y parámetros de la solicitud. |
+| Error al cargar imágenes | Revisar BASE_ARCHIVOS, permisos de escritura y validaciones del archivo. |
+
+---
+
+## Documentación relacionada
 
 - [[Flujo de Git]]
+- [[Modelo de Datos]]
+- [[Migraciones y Datos de Prueba]]
 - [[OpenAPI y Swagger]]
 - [[Endpoints]]
 - [[Docker]]
 - [[Despliegue]]
+
+## Código fuente
+
+- [BuenOrigen Backend](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
+- [package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/package.json)
+- [.env.example](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/.env.example)
+- [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/typeorm.config.ts)
+- [Configuración de NestJS](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/main.ts)
