@@ -1,49 +1,266 @@
 # OpenAPI y Swagger
 
-BuenOrigen Backend utiliza **OpenAPI/Swagger** para publicar la descripción de las operaciones REST disponibles. Es una referencia para los equipos Frontend y Mobile, que consumen los contratos de la API.
+## Introducción
 
+BuenOrigen Backend utiliza OpenAPI y Swagger para documentar los contratos de los servicios REST disponibles.
 
-## Generación de documentación
+La documentación permite a los equipos Backend, Frontend y Mobile consultar las operaciones implementadas, conocer sus estructuras de entrada y salida, identificar los requisitos de autenticación y realizar pruebas de integración.
 
-NestJS integra Swagger con `@nestjs/swagger`. La descripción puede utilizar decoradores como:
+---
 
-| Decorador | Finalidad |
+## 1. Configuración de Swagger
+
+La integración con Swagger se realiza mediante la dependencia `@nestjs/swagger`.
+
+Su configuración se encuentra en el archivo `src/main.ts`.
+
+```typescript
+const config = new DocumentBuilder()
+    .setTitle('BuenOrigen API')
+    .setDescription('Backend API for BuenOrigen')
+    .setVersion('3.0')
+    .addBearerAuth()
+    .build();
+
+const document = SwaggerModule.createDocument(app, config);
+SwaggerModule.setup('api', app, document);
+```
+
+### Configuración del documento
+
+| Elemento | Configuración |
 |---|---|
-| `@ApiTags()` | Agrupar operaciones por dominio |
-| `@ApiOperation()` | Explicar el propósito del endpoint |
-| `@ApiParam()` | Describir parámetros de ruta |
-| `@ApiQuery()` | Describir parámetros de consulta |
-| `@ApiOkResponse()` | Documentar respuestas satisfactorias |
-| `@ApiNotFoundResponse()` | Describir recursos inexistentes |
-| `@ApiProperty()` | Exponer propiedades de DTOs |
-| `@ApiPropertyOptional()` | Documentar propiedades opcionales |
+| Título | BuenOrigen API |
+| Descripción | Backend API for BuenOrigen |
+| Versión de la API | 3.0 |
+| Autenticación | Bearer Token |
+| Ruta de documentación | `/api` |
+| Formato de especificación | OpenAPI |
 
-> La lista explica el rol de los decoradores: no afirma que cada decorador se utilice en todos los controllers.
+La documentación se genera a partir de los controllers, DTOs y decoradores incorporados en la aplicación NestJS.
 
-## Validación frente a documentación
+---
 
-Los decoradores OpenAPI **no sustituyen** los pipes, `class-validator` ni el tratamiento de excepciones. Las correcciones de contratos y validaciones REST integradas hasta el PR #59 deben quedar reflejadas en la documentación generada.
+## 2. Acceso a la documentación
 
-Para parámetros numéricos, la documentación debe expresar la obligatoriedad, el tipo y las restricciones definidas en los controllers. Por ejemplo, un parámetro `cantidad` no válido puede generar `400 Bad Request` cuando esa validación forma parte del endpoint.
+En el entorno local, utilizando el puerto predeterminado 3000, la documentación se encuentra disponible en las siguientes rutas:
 
-## Ruta local
+| Recurso | URL |
+|---|---|
+| Swagger UI | http://localhost:3000/api |
+| OpenAPI JSON | http://localhost:3000/api-json |
 
-El material previo del proyecto sitúa Swagger en `/api`, habitualmente `http://localhost:3000/api` cuando se utiliza el puerto 3000. La URL real depende de la configuración de ejecución y de las variables del entorno.
+Swagger UI proporciona una interfaz gráfica para consultar y ejecutar las operaciones de la API.
 
-## Familias de operaciones
+La especificación OpenAPI JSON proporciona una representación estructurada de los contratos, que puede utilizarse mediante herramientas compatibles con OpenAPI.
 
-- Productos: búsqueda, ofertas, ventas, nuevos productos, detalle, Huella Verde, valoraciones y relacionados.
-- Subcategorías: navegación por categoría, listado y populares de una subcategoría.
-- Emprendedores: directorio, perfil público y productos asociados.
-- Clientes: consultar los controllers y documentación generada actuales; no inferir autenticación ni rutas `/me` retiradas.
+Las URLs dependen del servidor y puerto utilizados para ejecutar la aplicación.
 
-## Relación con la Wiki
+---
 
-- [[Endpoints]] documenta rutas y funcionalidades.
-- [[DTOs]] describe las estructuras de transferencia.
-- [[Funcionalidades Backend]] diferencia requerimientos de UX/UI e implementaciones.
-- [[Componentes Transversales]] explica validaciones, middleware y filtros de excepciones.
+## 3. Decoradores de documentación
 
-## Mantenimiento del contrato
+La aplicación utiliza decoradores de `@nestjs/swagger` en los controllers y DTOs para documentar sus contratos.
 
-Al cambiar una operación, mantener sincronizados controller, DTO, respuestas HTTP, Swagger y las páginas de Wiki correspondientes. Las rutas propuestas por UX/UI no deben exponerse como operaciones reales hasta implementarse.
+### Decoradores de controllers
+
+| Decorador | Propósito |
+|---|---|
+| `@ApiTags()` | Agrupar operaciones por dominio. |
+| `@ApiOperation()` | Describir el propósito de una operación. |
+| `@ApiParam()` | Documentar parámetros de ruta. |
+| `@ApiQuery()` | Documentar parámetros de consulta. |
+| `@ApiBody()` | Documentar el cuerpo de una solicitud. |
+| `@ApiOkResponse()` | Documentar respuestas HTTP 200. |
+| `@ApiCreatedResponse()` | Documentar respuestas HTTP 201. |
+| `@ApiBadRequestResponse()` | Documentar respuestas HTTP 400. |
+| `@ApiUnauthorizedResponse()` | Documentar respuestas HTTP 401. |
+| `@ApiForbiddenResponse()` | Documentar respuestas HTTP 403. |
+| `@ApiNotFoundResponse()` | Documentar respuestas HTTP 404. |
+| `@ApiConflictResponse()` | Documentar respuestas HTTP 409. |
+| `@ApiBearerAuth()` | Documentar el requisito de autenticación mediante Bearer Token. |
+| `@ApiConsumes()` | Documentar el tipo de contenido recibido por una operación. |
+
+Los decoradores se utilizan según las características y necesidades de cada operación.
+
+### Decoradores de DTOs
+
+| Decorador | Propósito |
+|---|---|
+| `@ApiProperty()` | Documentar una propiedad del contrato. |
+| `@ApiPropertyOptional()` | Documentar una propiedad opcional. |
+
+Estos decoradores permiten incorporar tipos de datos, descripciones, ejemplos, valores predeterminados y restricciones documentales.
+
+### Ejemplo: LoginDto
+
+```typescript
+export class LoginDto {
+  @ApiProperty({
+    example: 'usuario@correo.com',
+    description: 'Correo electrónico registrado',
+  })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({
+    example: 'MiPassword123!',
+    description: 'Contraseña de la cuenta',
+  })
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
+}
+```
+
+Este DTO permite documentar los atributos requeridos por el endpoint de autenticación y establecer sus validaciones de entrada.
+
+Consultar [[DTOs]].
+
+---
+
+## 4. Operaciones documentadas
+
+Swagger permite consultar las operaciones correspondientes a los distintos dominios de BuenOrigen.
+
+| Dominio | Operaciones principales |
+|---|---|
+| Autenticación | Inicio de sesión mediante JWT. |
+| Categorías | Consultas y administración de imágenes. |
+| Productos | Catálogo, filtros, ofertas, novedades, productos más vendidos, detalles y valoraciones. |
+| Productores | Consultas públicas, administración de perfiles, productos, imágenes y estadísticas. |
+| Clientes | Registro, actualización, administración de cuentas, Huella Verde y Puntos Verdes. |
+| Direcciones | Registro y administración de direcciones de despacho. |
+| Favoritos | Consulta, incorporación y eliminación de favoritos. |
+| Carrito | Administración de productos y cantidades. |
+| Checkout | Vista previa y confirmación de compras. |
+| Pedidos | Consultas, cancelaciones, preparación de productos, administración de estados y estadísticas. |
+| Devoluciones | Solicitud, consulta y procesamiento de devoluciones. |
+| Valoraciones | Registro, actualización y consulta de valoraciones. |
+| Artículos | Consulta pública y administración de contenido editorial. |
+| Archivos | Consulta de metadatos y acceso a contenidos públicos y privados. |
+
+El inventario completo de operaciones, rutas y permisos se encuentra disponible en [[Endpoints]].
+
+---
+
+## 5. Autenticación mediante JWT
+
+La configuración de Swagger incorpora el mecanismo Bearer Token mediante:
+
+```typescript
+.addBearerAuth()
+```
+
+Esto permite utilizar la opción `Authorize` de Swagger UI para realizar solicitudes a los endpoints protegidos.
+
+### Procedimiento de autenticación
+
+1. Ejecutar el endpoint `POST /auth/login` utilizando las credenciales de un usuario registrado.
+2. Obtener el token JWT de la respuesta.
+3. Seleccionar la opción `Authorize` en Swagger UI.
+4. Incorporar el token obtenido.
+5. Ejecutar las operaciones correspondientes al rol del usuario autenticado.
+
+Swagger incorpora el token en el encabezado de las solicitudes protegidas:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+Los permisos correspondientes a los roles CUSTOMER, PRODUCER y ADMIN se controlan mediante los guards y las reglas de negocio de la aplicación.
+
+La autenticación en Swagger no permite omitir las restricciones de autorización ni las validaciones de propiedad de los recursos.
+
+Consultar [[Autenticación]] y [[Componentes Transversales]].
+
+---
+
+## 6. Carga de imágenes mediante Swagger
+
+Swagger permite ejecutar las operaciones de carga de imágenes implementadas en los distintos dominios.
+
+Estas operaciones utilizan el tipo de contenido:
+
+```text
+multipart/form-data
+```
+
+El archivo se proporciona mediante el campo `file`.
+
+Los servicios disponibles permiten incorporar:
+
+- Imágenes de productos.
+- Imágenes de perfil de clientes.
+- Imágenes de perfil de productores.
+- Logos de emprendimientos.
+- Banners de emprendimientos.
+- Imágenes de categorías.
+- Portadas de artículos.
+
+Las operaciones requieren autenticación y autorización según el rol correspondiente.
+
+Los archivos recibidos se procesan y validan mediante los mecanismos definidos en los controllers y en `FilesService`.
+
+El acceso directo a imágenes mediante archivos estáticos se configura de manera independiente a los controllers REST.
+
+Consultar [[Endpoints]] y [[Servicios de la API]].
+
+---
+
+## 7. Documentación y validación
+
+Los mecanismos de documentación OpenAPI y los mecanismos de validación de NestJS cumplen responsabilidades diferentes.
+
+| Componente | Responsabilidad |
+|---|---|
+| OpenAPI | Representar formalmente los contratos de la API. |
+| Swagger UI | Consultar y ejecutar las operaciones documentadas. |
+| DTOs | Definir las estructuras de entrada, salida y consulta. |
+| class-validator | Validar las restricciones declaradas en los DTOs. |
+| class-transformer | Transformar determinados datos recibidos. |
+| Pipes | Validar y transformar los datos de entrada. |
+| Guards | Controlar la autenticación y autorización. |
+| Services | Ejecutar las reglas de negocio. |
+| Exception Filters | Gestionar determinadas excepciones y respuestas HTTP. |
+
+Los decoradores de Swagger no sustituyen los mecanismos de validación, seguridad ni tratamiento de excepciones implementados en la aplicación.
+
+Por ejemplo, el decorador `@ApiProperty()` documenta un atributo, mientras que `@IsEmail()` establece una validación sobre su contenido.
+
+---
+
+## 8. Pruebas mediante Swagger
+
+Swagger UI se utiliza durante el desarrollo para realizar pruebas manuales de los servicios Backend.
+
+Permite verificar:
+
+- Solicitudes con datos válidos e inválidos.
+- Respuestas HTTP.
+- Estructuras de entrada y salida.
+- Parámetros de ruta y consulta.
+- Autenticación mediante JWT.
+- Acceso a operaciones según el rol del usuario.
+- Validaciones de negocio.
+- Carga de archivos e imágenes.
+- Integración de los servicios con PostgreSQL.
+
+Las pruebas se complementan mediante solicitudes HTTP ejecutadas con curl y consultas directas a PostgreSQL mediante DBeaver.
+
+---
+
+## Documentación relacionada
+
+- [[Endpoints]]
+- [[DTOs]]
+- [[Funcionalidades Backend]]
+- [[Componentes Transversales]]
+- [[Servicios de la API]]
+- [[Autenticación]]
+- [[Instalación y Configuración Local]]
+
+## Código fuente
+
+- [Configuración de Swagger en main.ts](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/main.ts)
+- [DTOs](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/dto)
