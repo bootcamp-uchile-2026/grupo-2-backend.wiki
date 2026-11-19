@@ -2,24 +2,55 @@
 
 ## 1. Propósito
 
-Esta página documenta la configuración y el uso de Docker en **BuenOrigen Backend**, incluyendo la construcción de imágenes, la ejecución de contenedores y las comprobaciones realizadas para verificar que la aplicación se inicia correctamente.
+Esta página documenta la configuración y el uso de Docker en **BuenOrigen Backend**, incluyendo la construcción de imágenes, la ejecución de contenedores, la configuración de PostgreSQL y los mecanismos de almacenamiento persistente.
 
 Docker permite empaquetar la aplicación y sus dependencias de ejecución en una imagen, facilitando su ejecución en diferentes entornos.
+
+Durante el Hito 3 se incorporó Docker Compose para administrar conjuntamente el Backend y PostgreSQL, manteniendo configuraciones diferenciadas para el ambiente local y el ambiente de producción.
 
 La configuración de la infraestructura y el procedimiento completo de publicación en Oracle Cloud se documentan en [[Despliegue]].
 
 ## 2. Archivos de configuración
 
-La configuración Docker incorpora los siguientes archivos en la raíz del repositorio:
-
-| Archivo | Propósito |
-| --- | --- |
-| `Dockerfile` | Define la construcción de la imagen y la configuración de ejecución de la aplicación. |
-| `.dockerignore` | Excluye archivos y directorios innecesarios o sensibles del contexto de construcción. |
+| Archivo | Propósito | Ubicación |
+| --- | --- | --- |
+| `Dockerfile` | Define la construcción de la imagen y la configuración de ejecución de la aplicación. | Repositorio |
+| `.dockerignore` | Excluye archivos y directorios innecesarios o sensibles del contexto de construcción. | Repositorio |
+| `docker-compose.yml` | Define los servicios necesarios para la ejecución local. | Repositorio |
+| `docker-compose.oracle.yml` | Define la configuración de los servicios en Oracle Cloud. | Servidor |
+| `.env.example` | Proporciona una plantilla de las variables de entorno. | Repositorio |
+| `.env` | Contiene la configuración específica de cada ambiente. | Ambiente correspondiente |
 
 ### 2.1. Dockerfile
 
 El `Dockerfile` utiliza una construcción multietapa (*multi-stage build*) basada en `node:22-alpine`.
+
+```dockerfile
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine AS production
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY --from=builder /app/dist ./dist
+
+EXPOSE 3000
+
+CMD ["node", "dist/main.js"]
+```
 
 La etapa de construcción:
 
@@ -34,143 +65,401 @@ La etapa de producción:
 1. Utiliza una nueva imagen `node:22-alpine`.
 2. Define `NODE_ENV=production`.
 3. Instala únicamente las dependencias de producción mediante `npm ci --omit=dev`.
-4. Copia el directorio compilado `dist` desde la etapa de construcción.
-5. Expone el puerto `3000`.
-6. Inicia la aplicación con `node dist/main.js`.
+4. Limpia la caché de npm.
+5. Copia el directorio compilado `dist` desde la etapa de construcción.
+6. Declara el puerto `3000`.
+7. Inicia la aplicación con `node dist/main.js`.
 
-Esta separación evita incluir el código fuente completo y las dependencias de desarrollo en la etapa final de producción.
+Esta separación evita incluir el código fuente completo del proyecto y las dependencias de desarrollo en la imagen final.
 
 ### 2.2. .dockerignore
 
-El archivo `.dockerignore` excluye del contexto de construcción, entre otros elementos:
+El archivo `.dockerignore` excluye del contexto de construcción los siguientes elementos:
 
 - `node_modules`
 - `dist`
 - `.git`
 - `.env`
 - Archivos `.env.*`
-- Directorios `coverage`
+- Directorio `coverage`
 - Archivos de registro `*.log`
+- Directorio `ARCHIVOS`
 
 También permite explícitamente `.env.example`.
 
-La exclusión de archivos de entorno reduce el riesgo de incorporar configuraciones locales o secretos a la imagen. No sustituye la revisión del código ni garantiza por sí sola que no existan credenciales en otros archivos.
+La exclusión de archivos de entorno reduce el riesgo de incorporar configuraciones locales o secretos a la imagen.
+
+La exclusión del directorio `ARCHIVOS` permite mantener las imágenes administradas por la aplicación fuera de la imagen Docker.
+
+### 2.3. Docker Compose local
+
+El archivo `docker-compose.yml` define la ejecución conjunta del Backend y PostgreSQL en el ambiente local.
+
+```yaml
+services:
+  db-postgres:
+    image: postgres:18.6
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-postgres-data:/var/lib/postgresql
+
+  backend:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db-postgres
+      DB_PORT: 5432
+      BASE_ARCHIVOS: /app/ARCHIVOS
+    volumes:
+      - ./ARCHIVOS:/app/ARCHIVOS
+    depends_on:
+      - db-postgres
+
+volumes:
+  db-postgres-data:
+```
+
+| Servicio | Responsabilidad |
+| --- | --- |
+| `db-postgres` | Ejecuta PostgreSQL 18.6 y proporciona persistencia a la aplicación. |
+| `backend` | Construye y ejecuta la API REST desarrollada mediante NestJS. |
+
+El Backend se comunica con PostgreSQL mediante el nombre del servicio `db-postgres`, utilizando la red interna creada por Docker Compose.
+
+El puerto de PostgreSQL publicado en el equipo anfitrión se encuentra restringido a localhost.
+
+### 2.4. Docker Compose de producción
+
+El archivo `docker-compose.oracle.yml` define la configuración utilizada en la máquina virtual de Oracle Cloud.
+
+| Elemento | Configuración |
+| --- | --- |
+| Servicio Backend | `backend` |
+| Servicio PostgreSQL | `db-postgres` |
+| Contenedor Backend | `ecotienda-api` |
+| Contenedor PostgreSQL | `ecotienda-db` |
+| Imagen PostgreSQL | `postgres:18.6` |
+| Puerto público Backend | `3004` |
+| Puerto interno Backend | `3000` |
+| Puerto interno PostgreSQL | `5432` |
+| Red Docker | `ecotienda-net` |
+| Volumen PostgreSQL | `ecotienda-postgres-data` |
+| Ambiente de ejecución | `production` |
+| Política de reinicio | `unless-stopped` |
+
+A diferencia de la configuración local, el ambiente de producción utiliza una imagen previamente construida mediante la propiedad `image`, en lugar de construir la aplicación mediante `build`.
+
+PostgreSQL se comunica con el Backend a través de la red interna y no publica directamente su puerto hacia el exterior.
+
+La configuración de producción también incorpora un healthcheck para comprobar la disponibilidad de PostgreSQL:
+
+```yaml
+healthcheck:
+  test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+```
+
+El Backend espera que PostgreSQL se encuentre disponible antes de iniciar:
+
+```yaml
+depends_on:
+  db-postgres:
+    condition: service_healthy
+```
 
 ## 3. Construcción de la imagen
 
-La imagen de QA se construyó correctamente desde la rama `qa`.
+La imagen del Backend se construye utilizando el `Dockerfile` ubicado en la raíz del repositorio.
 
-Desde la raíz del repositorio, ejecutar:
+Para construir la imagen localmente mediante Docker Compose:
 
 ```bash
-docker build -t buenorigen-backend:qa .
+docker compose build backend
 ```
 
-El comando utiliza el `Dockerfile` del directorio actual y genera la imagen `buenorigen-backend:qa`.
+También es posible construir una imagen directamente mediante Docker:
 
-**Resultado verificado:** la construcción finalizó correctamente tanto en el equipo local como en la VM de Oracle Cloud.
+```bash
+docker build -t buenorigen-backend:local .
+```
 
-Para comprobar las imágenes disponibles localmente:
+Para comprobar las imágenes disponibles:
 
 ```bash
 docker images
 ```
 
-## 4. Ejecución del contenedor
+La aplicación utiliza versionado semántico, cuya versión se define en `package.json`.
 
-La imagen de QA se ejecutó en un contenedor independiente, publicando el puerto `3000` del contenedor en el puerto `3003` del host.
+La versión estable del Hito 3, sus tags de Git y la publicación de imágenes versionadas en Docker Hub se documentan en [[Despliegue]] y [[Flujo de Git]].
+
+## 4. Ejecución de los contenedores
+
+### 4.1. Ambiente local
+
+Para iniciar PostgreSQL:
 
 ```bash
-docker run -d --name buenorigen-qa -p 3003:3000 buenorigen-backend:qa
+docker compose up -d db-postgres
+```
+
+Una vez disponible PostgreSQL, se debe verificar que las migraciones correspondientes hayan sido ejecutadas.
+
+El procedimiento de inicialización de la base de datos se documenta en [[Instalación y Configuración Local]] y [[Migraciones y Datos de Prueba]].
+
+Para construir e iniciar el Backend y PostgreSQL:
+
+```bash
+docker compose up -d --build
 ```
 
 Significado de los parámetros:
 
 | Parámetro | Descripción |
 | --- | --- |
-| `-d` | Ejecuta el contenedor en segundo plano. |
-| `--name buenorigen-qa` | Asigna un nombre al contenedor. |
-| `-p 3003:3000` | Publica el puerto `3000` del contenedor en el puerto `3003` del host. |
-| `buenorigen-backend:qa` | Identifica la imagen utilizada. |
+| `up` | Crea e inicia los servicios definidos en Docker Compose. |
+| `-d` | Ejecuta los contenedores en segundo plano. |
+| `--build` | Construye las imágenes antes de iniciar los servicios que lo requieren. |
 
-El puerto del host puede variar según el entorno y los puertos disponibles. En la VM utilizada para las pruebas, `3003` se reservó para el contenedor de QA.
+### 4.2. Ambiente de producción
 
-## 5. Verificación del contenedor
-
-Para comprobar que el contenedor está en ejecución:
+El ambiente de producción utiliza la configuración específica de Oracle Cloud.
 
 ```bash
-docker ps --filter "name=buenorigen-qa"
+docker compose -f docker-compose.oracle.yml up -d
 ```
 
-Para consultar también los contenedores detenidos:
+El parámetro `-f` permite seleccionar el archivo de configuración utilizado por Docker Compose.
+
+La ejecución de estos comandos en producción requiere un usuario autorizado para administrar Docker.
+
+El procedimiento de publicación y actualización de versiones se documenta en [[Despliegue]].
+
+## 5. Verificación de los contenedores
+
+### 5.1. Ambiente local
+
+Para comprobar el estado de los servicios:
+
+```bash
+docker compose ps
+```
+
+Para consultar los registros de ejecución del Backend:
+
+```bash
+docker compose logs backend
+```
+
+Para consultar los registros de PostgreSQL:
+
+```bash
+docker compose logs db-postgres
+```
+
+Para consultar todos los contenedores disponibles en el equipo:
 
 ```bash
 docker ps -a
 ```
 
-Para revisar los registros de ejecución:
+### 5.2. Ambiente de producción
+
+Para comprobar el estado de los servicios:
 
 ```bash
-docker logs buenorigen-qa
+docker compose -f docker-compose.oracle.yml ps
 ```
 
-**Resultado verificado:** el contenedor `buenorigen-qa` apareció en estado `Up` y mostró el mapeo de puertos `3003:3000`.
+Para consultar los registros del Backend:
+
+```bash
+docker compose -f docker-compose.oracle.yml logs backend
+```
+
+Para consultar los registros de PostgreSQL:
+
+```bash
+docker compose -f docker-compose.oracle.yml logs db-postgres
+```
 
 ## 6. Verificación de Swagger
 
-Se verificó que la aplicación servía la página de Swagger desde el contenedor.
+Una vez iniciada la aplicación, Swagger permite comprobar la disponibilidad del Backend y consultar las operaciones documentadas.
 
-Desde la propia VM se ejecutó:
+### Ambiente local
+
+- Swagger: http://localhost:3000/api
+- OpenAPI JSON: http://localhost:3000/api-json
+
+Para comprobar la respuesta HTTP:
 
 ```bash
-curl -i http://localhost:3003/api
+curl -i http://localhost:3000/api
 ```
 
-La respuesta obtenida fue:
+### Ambiente de producción
 
-```text
-HTTP/1.1 200 OK
-Content-Type: text/html; charset=utf-8
+- Swagger: http://159.112.150.143:3004/api
+- OpenAPI JSON: http://159.112.150.143:3004/api-json
+
+Para comprobar la respuesta HTTP de Swagger desde la máquina virtual:
+
+```bash
+curl -i http://localhost:3004/api
 ```
 
-También se comprobó el acceso a Swagger desde un navegador mediante el puerto publicado de la VM. La configuración de acceso externo se describe en [[Despliegue]].
+Durante las pruebas del Hito 3 se verificó el acceso externo a Swagger y se realizaron operaciones de registro, autenticación, consulta de clientes y recuperación de imágenes privadas.
 
-**Alcance de la prueba:** esta verificación confirma que la página de Swagger responde. No demuestra por sí sola que todos los endpoints, validaciones y operaciones de negocio funcionen correctamente.
+La disponibilidad de Swagger no demuestra por sí sola el correcto funcionamiento de todos los endpoints y reglas de negocio.
+
+Consultar: [[OpenAPI y Swagger]].
 
 ## 7. Variables de entorno
 
-El archivo `.dockerignore` excluye los archivos `.env` y `.env.*`, y permite `.env.example`.
+La configuración de los contenedores utiliza variables de entorno para administrar la ejecución de la aplicación, la conexión con PostgreSQL, la autenticación JWT y el almacenamiento de archivos.
 
-Antes de considerar completa la configuración, se debe verificar cuáles son las variables realmente requeridas por BuenOrigen Backend y cómo se proporcionan al contenedor.
-
-Las variables documentadas deben incluir su nombre, propósito y si son obligatorias, sin publicar valores secretos.
-
-No se enumeran variables específicas en esta página porque deben confirmarse contra la configuración efectiva de la aplicación.
-
-## 8. Buenas prácticas de seguridad
-
-- No incorporar credenciales, claves privadas ni secretos a la imagen.
-- Mantener excluidos del contexto de construcción los archivos locales que no sean necesarios.
-- Evitar publicar puertos innecesarios.
-- Verificar los controles de autenticación y autorización antes de exponer la API públicamente.
-- Revisar los logs cuando el contenedor no inicia o la aplicación presenta errores.
-- Mantener separadas las imágenes y los contenedores de prueba del servicio estable.
-
-## 9. Estado de las pruebas
-
-| Comprobación | Resultado |
+| Variable | Propósito |
 | --- | --- |
-| Construcción de la imagen `buenorigen-backend:qa` | Correcta |
-| Inicio del contenedor `buenorigen-qa` | Correcto |
-| Publicación del puerto `3003:3000` | Verificada |
-| Respuesta HTTP de Swagger desde la VM | `200 OK` |
-| Acceso externo a Swagger | Verificado tras configurar el acceso de red |
-| Pruebas completas de endpoints y reglas de negocio | Pendientes de completar |
+| `PORT` | Puerto de ejecución del Backend. |
+| `DB_HOST` | Host de PostgreSQL. |
+| `DB_PORT` | Puerto de PostgreSQL. |
+| `DB_USERNAME` | Usuario de conexión a PostgreSQL. |
+| `DB_PASSWORD` | Contraseña de conexión a PostgreSQL. |
+| `DB_DATABASE` | Nombre de la base de datos. |
+| `JWT_SECRET` | Secreto utilizado para la firma y validación de JWT. |
+| `JWT_EXPIRES_IN` | Tiempo de expiración de los JWT. |
+| `BASE_ARCHIVOS` | Directorio base de almacenamiento de archivos. |
+| `NODE_ENV` | Ambiente de ejecución de la aplicación. |
 
-## 10. Referencias
+El archivo `.env.example` documenta las principales variables requeridas por la aplicación.
+
+Docker Compose permite proporcionar estas variables mediante `env_file` y establecer configuraciones específicas mediante `environment`.
+
+En los ambientes ejecutados mediante Docker Compose, el Backend utiliza:
+
+```text
+DB_HOST=db-postgres
+DB_PORT=5432
+BASE_ARCHIVOS=/app/ARCHIVOS
+```
+
+Las credenciales y secretos utilizados en cada ambiente no deben incorporarse al repositorio ni a las imágenes Docker.
+
+## 8. Persistencia
+
+### 8.1. Base de datos PostgreSQL
+
+PostgreSQL utiliza volúmenes Docker para conservar los datos independientemente del ciclo de vida de los contenedores.
+
+| Ambiente | Volumen definido en Docker Compose |
+| --- | --- |
+| Local | `db-postgres-data` |
+| Producción | `ecotienda-postgres-data` |
+
+En ambos ambientes, el volumen se monta en:
+
+```text
+/var/lib/postgresql
+```
+
+Esta configuración permite conservar la información al detener o recrear los contenedores, siempre que se mantenga el volumen correspondiente.
+
+La estructura de la base de datos se administra mediante migraciones de TypeORM.
+
+Consultar: [[Migraciones y Datos de Prueba]].
+
+### 8.2. Almacenamiento de imágenes
+
+Las imágenes administradas por BuenOrigen se almacenan físicamente en el sistema de archivos, mientras que sus metadatos y relaciones se registran en PostgreSQL.
+
+Para conservar las imágenes independientemente del contenedor, se utiliza un bind mount.
+
+**Ambiente local:**
+
+```yaml
+volumes:
+  - ./ARCHIVOS:/app/ARCHIVOS
+```
+
+**Ambiente de producción:**
+
+```yaml
+volumes:
+  - /home/bootcamp/storage/ecotienda:/app/ARCHIVOS
+```
+
+En ambos ambientes, la aplicación accede a los archivos mediante el directorio `/app/ARCHIVOS`.
+
+Durante las pruebas realizadas en producción se comprobó la existencia de archivos físicos en el directorio de almacenamiento de la máquina virtual y la recuperación de imágenes privadas mediante la API.
+
+### 8.3. Arquitectura de contenedores
+
+```mermaid
+flowchart TD
+    CLIENTE["Frontend / Mobile / Swagger"]
+
+    subgraph VM["Oracle Cloud - Máquina Virtual"]
+        subgraph RED["Red Docker: ecotienda-net"]
+            API["ecotienda-api<br/>NestJS + TypeORM<br/>Puerto 3000"]
+            DB["ecotienda-db<br/>PostgreSQL 18.6<br/>Puerto 5432"]
+
+            API --> DB
+        end
+
+        ARCHIVOS["Almacenamiento de imágenes<br/>Bind mount"]
+        VOLUMEN["Volumen persistente<br/>PostgreSQL"]
+
+        API --> ARCHIVOS
+        DB --> VOLUMEN
+    end
+
+    CLIENTE -->|"HTTP - Puerto 3004"| API
+```
+
+## 9. Buenas prácticas de seguridad
+
+- No incorporar credenciales, claves privadas ni secretos a las imágenes Docker.
+- Mantener excluidos del contexto de construcción los archivos locales que no sean necesarios.
+- Configurar credenciales y secretos diferentes para cada ambiente.
+- Evitar publicar puertos innecesarios.
+- Mantener PostgreSQL disponible mediante la red interna de Docker en producción.
+- Verificar los controles de autenticación y autorización de la API.
+- Restringir los permisos de administración de Docker.
+- Revisar los logs cuando un contenedor no inicia o presenta errores.
+- Mantener los datos y archivos fuera del ciclo de vida de los contenedores.
+- Evitar eliminar los volúmenes que contienen los datos de PostgreSQL.
+
+## 10. Estado de las pruebas
+
+| Comprobación | Ambiente local | Producción |
+| --- | --- | --- |
+| Construcción de la imagen Backend | Verificada | Pendiente de confirmar para la versión definitiva |
+| Ejecución del Backend mediante Docker Compose | Verificada | API operativa |
+| Conexión del Backend con PostgreSQL | Verificada | Verificada funcionalmente mediante la API |
+| Configuración de volumen PostgreSQL | Verificada | Revisada |
+| Persistencia de datos tras recrear contenedores | Verificada | Pendiente de comprobar |
+| Disponibilidad de Swagger | Verificada | Verificada |
+| Autenticación JWT | Verificada | Verificada |
+| Registro y consulta de clientes | Verificada | Verificada |
+| Almacenamiento de imágenes | Verificado | Verificado |
+| Recuperación de imágenes privadas | Verificada | Verificada |
+| Actualización mediante imágenes versionadas | No aplica | Pendiente de confirmar |
+
+## 11. Referencias
 
 - [[Instalación y Configuración Local]]
+- [[Migraciones y Datos de Prueba]]
 - [[Despliegue]]
 - [[Flujo de Git]]
 - [[OpenAPI y Swagger]]
