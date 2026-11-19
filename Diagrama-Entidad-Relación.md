@@ -29,7 +29,7 @@ El esquema está compuesto por 28 tablas del negocio, 204 columnas, 28 claves pr
 
 El siguiente diagrama representa las 28 tablas del modelo de datos y sus relaciones.
 
-Para facilitar su lectura, se muestran las relaciones y los nombres de las tablas. El detalle de los atributos se presenta en los diagramas específicos y en el Diccionario de Datos.
+Para facilitar su lectura, se muestran las relaciones y los nombres de las tablas. El detalle de los atributos se presenta en los diagramas específicos por dominio.
 
 ```mermaid
 erDiagram
@@ -731,7 +731,7 @@ Los diagramas presentan las relaciones del modelo implementado en PostgreSQL.
 
 Las tablas compartidas entre dominios se representan nuevamente en los diagramas específicos utilizando únicamente los atributos necesarios para comprender sus relaciones.
 
-Las restricciones CHECK, los índices únicos parciales, las longitudes de campos y las reglas de nulabilidad se documentan en el Diccionario de Datos.
+Las restricciones de integridad se encuentran definidas en las entidades TypeORM y en las migraciones correspondientes.
 
 La implementación de determinados flujos de negocio requiere validaciones adicionales en los services de NestJS. Por lo tanto, las relaciones físicas del modelo no sustituyen las reglas de negocio de la aplicación.
 
@@ -742,7 +742,6 @@ La consistencia entre las entidades TypeORM y el esquema local de PostgreSQL fue
 ## Documentación relacionada
 
 - [[Modelo de Datos]]
-- [[Diccionario de Datos]]
 - [[Migraciones y Datos de Prueba]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
