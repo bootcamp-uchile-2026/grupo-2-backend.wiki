@@ -1,4 +1,3 @@
-
 # Migraciones y Datos de Prueba
 
 ## Introducción
@@ -30,7 +29,7 @@ export default new DataSource({
 });
 ```
 
-Las entidades se encuentran en el directorio `src/models`, mientras que las migraciones se almacenan en `src/database/migrations`.
+Las entidades se encuentran en el directorio `src/models/`, mientras que las migraciones se almacenan en `src/database/migrations/`.
 
 La configuración utiliza variables de entorno para establecer la conexión con PostgreSQL, evitando incorporar las credenciales directamente en el código fuente.
 
@@ -38,31 +37,52 @@ La configuración utiliza variables de entorno para establecer la conexión con 
 
 | Variable | Descripción |
 |---|---|
-| DB_HOST | Servidor de base de datos. |
-| DB_PORT | Puerto de conexión. |
-| DB_USERNAME | Usuario de PostgreSQL. |
-| DB_PASSWORD | Contraseña de PostgreSQL. |
-| DB_DATABASE | Nombre de la base de datos. |
+| `DB_HOST` | Servidor de base de datos. |
+| `DB_PORT` | Puerto de conexión. |
+| `DB_USERNAME` | Usuario de PostgreSQL. |
+| `DB_PASSWORD` | Contraseña de PostgreSQL. |
+| `DB_DATABASE` | Nombre de la base de datos. |
+| `NODE_ENV` | Entorno de ejecución de la aplicación. |
 
 ### Sincronización automática
 
 La propiedad `synchronize` se encuentra desactivada mediante `synchronize: false`.
 
-De esta manera, las modificaciones del esquema se realizan mediante migraciones explícitas, permitiendo controlar y mantener un historial de los cambios.
+La estructura de PostgreSQL se administra mediante migraciones explícitas de TypeORM.
 
 ---
 
 ## 2. Organización de las migraciones
 
-El proyecto cuenta con diez migraciones, distribuidas en dos grupos:
+El proyecto cuenta con 11 migraciones, distribuidas en dos grupos:
 
 | Grupo | Cantidad | Propósito |
 |---|---:|---|
-| Migraciones de estructura | 6 | Creación de tablas, relaciones, tipos ENUM, restricciones e índices. |
+| Migraciones de estructura | 7 | Creación y modificación de tablas, relaciones, tipos ENUM, restricciones e índices. |
 | Migraciones de datos | 4 | Incorporación de registros iniciales para pruebas de la aplicación. |
-| Total | 10 | Inicialización del modelo de datos. |
+| Total | 11 | Inicialización y evolución del modelo de datos. |
 
-Las migraciones se ejecutan en orden cronológico, respetando las dependencias entre las tablas.
+Las migraciones se ejecutan en orden cronológico, de acuerdo con sus identificadores temporales.
+
+Las seis primeras migraciones crean la estructura inicial del modelo. Posteriormente se incorporan los datos de prueba y se ejecuta la migración correspondiente a las imágenes de categorías.
+
+```mermaid
+flowchart TD
+    A["Base de datos PostgreSQL"] --> B["CreateUsersAndFiles"]
+    B --> C["CreateProductCatalog"]
+    C --> D["CreateCartsAndAddresses"]
+    D --> E["CreateOrdersAndReturns"]
+    E --> F["CreateCustomerInteractions"]
+    F --> G["CreateArticles"]
+    G --> H["InsertUsersAndMasterData"]
+    H --> I["InsertProductCatalog"]
+    I --> J["InsertCartsOrdersAndReturns"]
+    J --> K["InsertCustomerInteractionsAndArticles"]
+    K --> L["AddCategoryImage"]
+    L --> M["Esquema actualizado"]
+```
+
+El diagrama representa el orden de ejecución de las migraciones disponibles en el repositorio.
 
 ---
 
@@ -101,7 +121,7 @@ Tablas:
 
 ### 3.3. CreateCartsAndAddresses
 
-Crea las estructuras relacionadas con los carritos de compra y las direcciones de despacho.
+Crea las estructuras relacionadas con los carritos de compras y las direcciones de despacho.
 
 Tablas:
 
@@ -122,7 +142,7 @@ Tablas:
 
 ### 3.5. CreateCustomerInteractions
 
-Crea las estructuras relacionadas con las interacciones de los clientes y los movimientos de puntos verdes.
+Crea las estructuras relacionadas con las interacciones de los clientes y los movimientos de Puntos Verdes.
 
 Tablas:
 
@@ -138,23 +158,49 @@ Tabla:
 
 - `articles`
 
+### 3.7. AddCategoryImage
+
+Modifica la tabla `categories` para incorporar una imagen representativa de cada categoría.
+
+La migración agrega los siguientes elementos:
+
+| Elemento | Configuración |
+|---|---|
+| Tabla modificada | `categories` |
+| Columna | `image_file_id` |
+| Tipo de dato | UUID |
+| Nulabilidad | Admite NULL |
+| Clave foránea | `fk_categories_image_file` |
+| Tabla referenciada | `files` |
+| Columna referenciada | `id` |
+| ON DELETE | RESTRICT |
+| ON UPDATE | NO ACTION |
+
+Esta migración permite asociar imágenes a las categorías existentes sin requerir la creación de una tabla adicional.
+
+La incorporación de la columna no exige que las categorías dispongan inicialmente de una imagen.
+
 ### Resultado de las migraciones de estructura
 
 | Elemento | Cantidad |
 |---|---:|
 | Tablas del negocio | 28 |
-| Columnas | 203 |
-| Restricciones PK, FK, UNIQUE y CHECK | 117 |
+| Columnas | 204 |
+| Claves primarias | 28 |
+| Claves foráneas | 42 |
+| Restricciones UNIQUE | 14 |
 | Índices | 45 |
 | Tipos ENUM | 7 |
 
 La tabla de control de migraciones administrada por TypeORM no se incluye en las 28 tablas del negocio.
 
+Las características y restricciones del esquema se documentan en [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
+
 ---
 
 ## 4. Migraciones de datos de prueba
 
-Las migraciones de datos permiten disponer de información inicial para verificar los servicios de BuenOrigen y facilitar la integración con las aplicaciones Web y Mobile.
+Las migraciones de datos permiten disponer de información inicial para verificar los servicios de BuenOrigen y facilitar la integración con las aplicaciones Frontend y Mobile.
 
 ### 4.1. InsertUsersAndMasterData
 
@@ -175,7 +221,7 @@ Incorpora:
 - Productos asociados a las ocho categorías.
 - Detalles especializados según la categoría.
 - Asociaciones entre productos y atributos de sustentabilidad.
-- Productos con ofertas vigentes y vencidas al momento de preparar los datos.
+- Productos con diferentes condiciones de oferta.
 - Productos con diferentes cantidades de stock.
 - Productos sin stock.
 
@@ -196,51 +242,61 @@ Incorpora:
 
 - Valoraciones de productos.
 - Productos favoritos.
-- Movimientos de puntos verdes.
+- Movimientos de Puntos Verdes.
 - Artículos del blog en distintos estados de publicación.
 
-Los datos representan escenarios de prueba del modelo relacional. Su existencia no implica que todos los servicios asociados se encuentren implementados.
+Los datos representan escenarios de prueba que permiten verificar las consultas, validaciones y reglas de negocio de los servicios implementados.
 
 ---
 
 ## 5. Datos iniciales
 
-La carga inicial contempla los siguientes registros principales:
+La carga inicial contempla los siguientes registros:
 
 | Tabla | Cantidad de registros |
 |---|---:|
-| users | 14 |
-| customers | 5 |
-| producers | 8 |
-| categories | 8 |
-| products | 64 |
-| sustainability_attributes | 7 |
-| product_sustainability_attributes | 42 |
+| `users` | 14 |
+| `customers` | 5 |
+| `producers` | 8 |
+| `categories` | 8 |
+| `products` | 64 |
+| `sustainability_attributes` | 7 |
+| `product_sustainability_attributes` | 42 |
 | Detalles especializados de productos | 64 |
-| carts | 5 |
-| cart_items | 10 |
-| addresses | 10 |
-| orders | 10 |
-| order_items | 20 |
-| returns | 3 |
-| return_items | 4 |
-| reviews | 10 |
-| favorites | 15 |
-| green_point_movements | 22 |
-| articles | 5 |
-| files | 0 |
-| product_images | 0 |
+| `carts` | 5 |
+| `cart_items` | 10 |
+| `addresses` | 10 |
+| `orders` | 10 |
+| `order_items` | 20 |
+| `returns` | 3 |
+| `return_items` | 4 |
+| `reviews` | 10 |
+| `favorites` | 15 |
+| `green_point_movements` | 22 |
+| `articles` | 5 |
+| `files` | 0 |
+| `product_images` | 0 |
 | Total | 326 |
 
 Los 64 registros de detalles especializados se distribuyen entre las ocho tablas correspondientes a las categorías de productos.
 
-Las tablas de archivos e imágenes se mantienen inicialmente sin registros, debido a que su integración depende de la implementación de los servicios de gestión de archivos.
+Las cantidades representan los datos iniciales incorporados mediante las migraciones y no necesariamente los registros existentes después de realizar pruebas funcionales o utilizar la aplicación.
+
+### Imágenes y archivos
+
+Las migraciones de datos no incorporan registros iniciales en las tablas `files` y `product_images`.
+
+Las imágenes de productos, perfiles, logos, banners, categorías y portadas de artículos se incorporan posteriormente mediante los endpoints de carga de imágenes implementados en el Backend.
+
+Los archivos se almacenan físicamente en el directorio definido mediante `BASE_ARCHIVOS`, mientras que sus metadatos y asociaciones se registran en PostgreSQL.
+
+Consultar [[Servicios de la API]] y [[Componentes Transversales]].
 
 ---
 
 ## 6. Categorías disponibles
 
-| Categoría | Productos |
+| Categoría | Productos iniciales |
 |---|---:|
 | Alimentos | 8 |
 | Cuidado personal | 8 |
@@ -266,20 +322,43 @@ Los productos disponen de información general y atributos específicos según s
 - Variables de entorno configuradas.
 - Conexión a PostgreSQL disponible.
 
-Los siguientes comandos deben ejecutarse desde el directorio raíz del repositorio Backend.
+Los siguientes comandos corresponden al entorno de desarrollo y deben ejecutarse desde el directorio raíz del repositorio Backend.
+
+### Scripts disponibles
+
+El archivo `package.json` incorpora los siguientes scripts:
+
+```json
+{
+    "typeorm": "typeorm-ts-node-commonjs -d src/typeorm.config.ts",
+    "migration:generate": "npm run typeorm -- migration:generate",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:revert": "npm run typeorm -- migration:revert"
+}
+```
+
+Estos scripts permiten ejecutar las operaciones de TypeORM utilizando la configuración definida en `src/typeorm.config.ts`.
 
 ### Consultar el estado de las migraciones
 
 ```bash
-npx typeorm-ts-node-commonjs migration:show -d src/typeorm.config.ts
+npm run typeorm -- migration:show
 ```
 
 Permite identificar las migraciones ejecutadas y aquellas que se encuentran pendientes.
 
+### Generar una migración
+
+```bash
+npm run migration:generate -- src/database/migrations/NombreMigracion
+```
+
+Permite generar una migración a partir de las diferencias detectadas entre las entidades TypeORM y el esquema existente en PostgreSQL.
+
 ### Ejecutar migraciones
 
 ```bash
-npx typeorm-ts-node-commonjs migration:run -d src/typeorm.config.ts
+npm run migration:run
 ```
 
 Ejecuta las migraciones pendientes respetando su orden cronológico.
@@ -289,7 +368,7 @@ En un entorno de desarrollo preparado para los datos de prueba, este procedimien
 ### Revertir una migración
 
 ```bash
-npx typeorm-ts-node-commonjs migration:revert -d src/typeorm.config.ts
+npm run migration:revert
 ```
 
 Revierte la última migración ejecutada mediante su método `down`.
@@ -304,7 +383,7 @@ npx typeorm-ts-node-commonjs schema:log -d src/typeorm.config.ts
 
 Permite identificar diferencias entre las entidades TypeORM y el esquema existente en PostgreSQL, sin ejecutar las modificaciones propuestas.
 
-El resultado esperado cuando ambos se encuentran sincronizados es:
+El resultado esperado cuando ambos se encuentran actualizados es:
 
 ```text
 Your schema is up to date - there are no queries to be executed by schema synchronization.
@@ -318,48 +397,92 @@ Las migraciones de TypeORM implementan los métodos `up` y `down`.
 
 | Método | Propósito |
 |---|---|
-| up | Ejecutar los cambios correspondientes a la migración. |
-| down | Revertir los cambios realizados por la migración. |
+| `up()` | Ejecutar los cambios correspondientes a la migración. |
+| `down()` | Revertir los cambios realizados por la migración. |
 
-Las migraciones de estructura incorporan las instrucciones SQL necesarias para crear las tablas y sus restricciones.
+Las migraciones de estructura incorporan las instrucciones SQL necesarias para crear o modificar las tablas y sus restricciones.
 
 Las migraciones de datos incorporan las instrucciones necesarias para registrar los datos iniciales.
 
-El código completo de las migraciones se encuentra disponible en el repositorio, evitando duplicar su contenido en esta documentación.
+### Ejemplo: AddCategoryImage
+
+La migración `1794891399593-AddCategoryImage.ts` incorpora la siguiente implementación:
+
+```typescript
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class AddCategoryImage1794891399593 implements MigrationInterface {
+    name = 'AddCategoryImage1794891399593'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "categories" ADD "image_file_id" uuid`);
+        await queryRunner.query(`ALTER TABLE "categories" ADD CONSTRAINT "fk_categories_image_file" FOREIGN KEY ("image_file_id") REFERENCES "files"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "categories" DROP CONSTRAINT "fk_categories_image_file"`);
+        await queryRunner.query(`ALTER TABLE "categories" DROP COLUMN "image_file_id"`);
+    }
+}
+```
+
+El método `up()` agrega la columna y su restricción de clave foránea.
+
+El método `down()` elimina primero la restricción y posteriormente la columna, respetando las dependencias existentes.
+
+El código completo de las migraciones se encuentra disponible en el repositorio Backend.
 
 ---
 
 ## 9. Verificación de las migraciones
 
-Se verificó el funcionamiento de las diez migraciones mediante la aplicación Backend y consultas directas a PostgreSQL.
+Se verificó la ejecución de las 11 migraciones mediante consultas directas a PostgreSQL desde DBeaver.
 
 ### Estado de ejecución
 
-| Migración | Estado |
-|---|---|
-| CreateUsersAndFiles1794676587318 | Ejecutada |
-| CreateProductCatalog1794677059315 | Ejecutada |
-| CreateCartsAndAddresses1794677394300 | Ejecutada |
-| CreateOrdersAndReturns1794677761696 | Ejecutada |
-| CreateCustomerInteractions1794678129022 | Ejecutada |
-| CreateArticles1794678425165 | Ejecutada |
-| InsertUsersAndMasterData1794690677838 | Ejecutada |
-| InsertProductCatalog1794691492041 | Ejecutada |
-| InsertCartsOrdersAndReturns1794692131915 | Ejecutada |
-| InsertCustomerInteractionsAndArticles1794692618752 | Ejecutada |
+| Migración | Tipo | Estado local |
+|---|---|---|
+| CreateUsersAndFiles1794676587318 | Estructura | Ejecutada |
+| CreateProductCatalog1794677059315 | Estructura | Ejecutada |
+| CreateCartsAndAddresses1794677394300 | Estructura | Ejecutada |
+| CreateOrdersAndReturns1794677761696 | Estructura | Ejecutada |
+| CreateCustomerInteractions1794678129022 | Estructura | Ejecutada |
+| CreateArticles1794678425165 | Estructura | Ejecutada |
+| InsertUsersAndMasterData1794690677838 | Datos | Ejecutada |
+| InsertProductCatalog1794691492041 | Datos | Ejecutada |
+| InsertCartsOrdersAndReturns1794692131915 | Datos | Ejecutada |
+| InsertCustomerInteractionsAndArticles1794692618752 | Datos | Ejecutada |
+| AddCategoryImage1794891399593 | Estructura | Ejecutada |
+
+### Tabla de control de migraciones
+
+TypeORM mantiene un registro de las migraciones ejecutadas mediante la tabla `migrations`.
+
+Su contenido puede consultarse utilizando:
+
+```sql
+SELECT *
+FROM migrations
+ORDER BY id;
+```
+
+La consulta realizada en el entorno local confirmó la existencia de los 11 registros correspondientes a las migraciones del proyecto.
 
 ### Validaciones realizadas
 
+Durante el desarrollo se realizaron las siguientes verificaciones:
+
 - Ejecución de migraciones de estructura.
 - Carga de datos de prueba.
-- Reversión y nueva ejecución de migraciones.
+- Reversión y nueva ejecución de migraciones durante la preparación inicial del modelo.
 - Verificación de las tablas creadas.
 - Verificación de claves primarias y foráneas.
 - Verificación de restricciones de unicidad y CHECK.
-- Comprobación de los índices y tipos ENUM.
-- Validación de cantidades de registros.
-- Verificación de consistencia entre entidades y PostgreSQL.
+- Comprobación de índices y tipos ENUM.
+- Validación de cantidades de registros iniciales.
 - Compilación de la aplicación NestJS.
+- Verificación de consistencia entre entidades y PostgreSQL.
+
 
 ---
 
@@ -367,35 +490,63 @@ Se verificó el funcionamiento de las diez migraciones mediante la aplicación B
 
 La integración entre los servicios Backend y la base de datos fue comprobada mediante Swagger, curl y consultas SQL en DBeaver.
 
-| Módulo | Operaciones verificadas |
+Las pruebas realizadas consideran distintos ámbitos de la aplicación:
+
+| Ámbito | Operaciones verificadas |
 |---|---|
-| Categories | Consulta, paginación y ordenamiento de categorías. |
-| Producers | Consulta de productores activos y sus productos. |
-| Products | Catálogo, filtros, ofertas, ranking, detalles, huella verde y valoraciones. |
-| Articles | Consulta de artículos publicados. |
-| Customers | Registro, consulta y actualización de clientes. |
-| Favorites | Consulta, incorporación y eliminación de favoritos. |
+| Catálogo | Consultas, filtros, categorías, ofertas y detalles de productos. |
+| Clientes | Registro, consulta y actualización de información. |
+| Autenticación | Inicio de sesión y validación de tokens JWT. |
+| Interacciones | Operaciones de favoritos y valoraciones. |
+| Carrito | Administración de productos y cantidades. |
+| Compras | Confirmación y cancelación de pedidos. |
+| Puntos Verdes | Consulta de saldo, canje y restitución. |
+| Archivos | Carga y consulta de imágenes mediante los servicios correspondientes. |
+| Concurrencia | Compras sobre productos con stock limitado y solicitudes duplicadas de checkout. |
+| Persistencia | Conservación de registros al recrear los contenedores de Docker. |
 
-También se verificaron:
+Estas verificaciones permiten comprobar el funcionamiento de los servicios sobre el modelo relacional implementado.
 
-- Persistencia de información después de reiniciar el servidor.
-- Restricciones de unicidad.
-- Manejo de registros inexistentes.
-- Validaciones de entrada.
-- Generación y verificación de hashes Argon2id.
-- Reversión de operaciones mediante transacciones ante errores.
-- Creación automática del carrito y movimiento de bienvenida durante el registro de clientes.
+Consultar [[Funcionalidades Backend]] y [[Servicios de la API]].
 
 ---
 
 ## 11. Consideraciones sobre los datos de prueba
 
-- Los datos iniciales están destinados a entornos de desarrollo y demostración.
-- Las credenciales y variables de entorno sensibles no deben publicarse en la Wiki.
-- Las fechas de ofertas y pedidos pueden afectar los resultados de consultas que dependen de la fecha de ejecución.
-- Las migraciones de datos incorporan controles para impedir la carga de registros de prueba en un entorno configurado como producción.
-- El procedimiento definitivo de inicialización en el servidor deberá considerar esta separación entre estructura y datos de prueba.
-- Las modificaciones futuras del modelo deben incorporarse mediante nuevas migraciones.
+Los datos iniciales están destinados a entornos de desarrollo y demostración.
+
+Las cuatro migraciones de datos incorporan una validación de la variable de entorno `NODE_ENV` para impedir su ejecución cuando esta tiene el valor `production`.
+
+Cuando se cumple dicha condición, las migraciones generan una excepción en lugar de continuar con la carga de registros.
+
+| Migración | Validación de entorno |
+|---|---|
+| InsertUsersAndMasterData | Restringe la ejecución en production. |
+| InsertProductCatalog | Restringe la ejecución en production. |
+| InsertCartsOrdersAndReturns | Restringe la ejecución en production. |
+| InsertCustomerInteractionsAndArticles | Restringe la ejecución en production. |
+
+Las fechas de ofertas y pedidos pueden afectar los resultados de las consultas que dependen de la fecha de ejecución.
+
+Las credenciales y variables de entorno sensibles no se publican en esta documentación.
+
+### Inicialización en el servidor
+
+El Dockerfile configura `NODE_ENV=production` en la imagen final del Backend.
+
+La configuración actual de las migraciones utiliza los archivos TypeScript del directorio `src/`, mientras que la imagen final del Backend contiene el código compilado en `dist/`.
+
+Por lo tanto, el procedimiento de inicialización de PostgreSQL en el servidor debe considerar:
+
+- El entorno utilizado para ejecutar las migraciones.
+- La disponibilidad de las dependencias y archivos correspondientes.
+- Las restricciones de ejecución de las migraciones de datos de prueba.
+- La preparación inicial de la base de datos.
+- La incorporación posterior de imágenes mediante los servicios disponibles.
+
+El procedimiento definitivo de inicialización en el servidor se encuentra pendiente de verificación.
+
+Consultar [[Docker]] y [[Despliegue]].
 
 ---
 
@@ -413,3 +564,4 @@ También se verificaron:
 - [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models)
 - [Migraciones](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/database/migrations)
 - [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/typeorm.config.ts)
+- [Configuración de package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/package.json)
