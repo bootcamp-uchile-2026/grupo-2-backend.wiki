@@ -1,4 +1,3 @@
-
 # Diagrama Entidad Relación
 
 ## Introducción
@@ -7,7 +6,7 @@ El modelo entidad-relación de BuenOrigen Backend representa la estructura relac
 
 A diferencia del modelo conceptual desarrollado durante el Hito 2, el presente diagrama representa tablas, claves primarias, claves foráneas y cardinalidades correspondientes al esquema físico de la base de datos.
 
-El modelo fue construido a partir de las entidades TypeORM, las migraciones y las restricciones verificadas directamente en PostgreSQL.
+El esquema está compuesto por 28 tablas del negocio, 204 columnas, 28 claves primarias y 42 claves foráneas.
 
 ---
 
@@ -41,6 +40,7 @@ erDiagram
     FILES o|--o{ USERS : "fotografia"
     FILES o|--o{ PRODUCERS : "logotipo"
     FILES o|--o{ PRODUCERS : "banner"
+    FILES o|--o{ CATEGORIES : "imagen"
 
     PRODUCERS ||--o{ PRODUCTS : "ofrece"
     CATEGORIES ||--o{ PRODUCTS : "clasifica"
@@ -93,7 +93,7 @@ erDiagram
 
 Las cardinalidades representan las posibilidades permitidas por las claves y restricciones del esquema físico.
 
-Las reglas de negocio pueden establecer condiciones adicionales que deben ser controladas por los services de la aplicación.
+Las reglas de negocio pueden establecer condiciones adicionales controladas por los services de la aplicación.
 
 ---
 
@@ -158,12 +158,14 @@ erDiagram
 ### Consideraciones
 
 - Cada usuario dispone de un correo electrónico único.
-- Las credenciales se centralizan en la tabla users.
+- Las credenciales se centralizan en la tabla `users`.
 - Las contraseñas se almacenan mediante hashes Argon2id.
-- Los perfiles de clientes y productores se relacionan con users mediante una clave foránea única.
+- Los perfiles de clientes y productores se relacionan con `users` mediante una clave foránea única.
 - Los administradores se identifican mediante el rol ADMIN.
-- La asociación entre los roles y sus perfiles correspondientes debe controlarse desde la aplicación.
-- Las fotografías, logotipos y banners utilizan referencias a la tabla files.
+- El atributo `is_active` permite gestionar el estado activo o inactivo de los usuarios.
+- La asociación entre los roles y sus perfiles correspondientes se controla desde la aplicación.
+- Las fotografías, logotipos y banners utilizan referencias a la tabla `files`.
+- La tabla `files` almacena los metadatos de los archivos. Su contenido físico se almacena en el sistema de archivos.
 
 ---
 
@@ -176,6 +178,8 @@ erDiagram
 
     PRODUCERS ||--o{ PRODUCTS : "ofrece"
     CATEGORIES ||--o{ PRODUCTS : "clasifica"
+
+    FILES o|--o{ CATEGORIES : "imagen"
 
     PRODUCTS ||--o{ PRODUCT_IMAGES : "contiene"
     FILES ||--o| PRODUCT_IMAGES : "representa"
@@ -192,6 +196,7 @@ erDiagram
         integer id PK
         varchar name UK
         text description
+        uuid image_file_id FK
     }
 
     PRODUCTS {
@@ -240,18 +245,39 @@ erDiagram
 
 - Cada producto pertenece a una categoría y está asociado a un productor.
 - Los precios se almacenan como números enteros en pesos chilenos.
-- El CO2 evitado se almacena mediante numeric(10,4).
+- El CO₂ evitado se almacena mediante `numeric(10,4)`.
 - Un producto puede tener múltiples imágenes.
 - Cada producto puede tener como máximo una imagen principal.
 - La posición de una imagen no puede repetirse dentro de un mismo producto.
+- Cada categoría puede disponer de una imagen representativa mediante `image_file_id`.
 - Los atributos de sustentabilidad utilizan una relación muchos a muchos mediante una tabla intermedia.
 - El catálogo no utiliza subcategorías.
+
+Durante el Hito 3 se simplificó la clasificación del catálogo mediante la eliminación de las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
+
+### Imágenes de categorías
+
+La relación entre `categories` y `files` se incorporó mediante la migración `1794891399593-AddCategoryImage.ts`.
+
+| Elemento | Configuración |
+|---|---|
+| Tabla | `categories` |
+| Columna | `image_file_id` |
+| Tipo | UUID |
+| Nulabilidad | Admite NULL |
+| Tabla referenciada | `files` |
+| Columna referenciada | `id` |
+| Restricción | `fk_categories_image_file` |
+| ON DELETE | RESTRICT |
+| ON UPDATE | NO ACTION |
+
+La asociación es opcional, permitiendo registrar categorías que todavía no disponen de una imagen.
 
 ---
 
 ## 4. Detalles especializados de productos
 
-Los atributos particulares de cada categoría se almacenan mediante ocho tablas especializadas relacionadas con products.
+Los atributos particulares de cada categoría se almacenan mediante ocho tablas especializadas relacionadas con `products`.
 
 ```mermaid
 erDiagram
@@ -339,13 +365,15 @@ erDiagram
 
 ### Consideraciones
 
-Cada tabla especializada utiliza product_id como clave primaria y clave foránea.
+Cada tabla especializada utiliza `product_id` como clave primaria y clave foránea.
 
 Esto permite que un producto tenga como máximo un registro dentro de cada tabla especializada.
 
-La correspondencia entre la categoría del producto y la tabla especializada correspondiente debe ser controlada por la aplicación.
+La correspondencia entre la categoría del producto y la tabla especializada correspondiente se controla mediante las reglas de negocio de la aplicación.
 
 El esquema físico no garantiza por sí solo que un producto tenga un único tipo de detalle entre las ocho tablas.
+
+Consultar [[Servicios de la API]].
 
 ---
 
@@ -415,13 +443,16 @@ erDiagram
 - La cantidad por producto debe estar comprendida entre una y tres unidades.
 - Cada cliente puede registrar múltiples direcciones.
 - Un cliente puede tener como máximo una dirección activa predeterminada.
-- La existencia de estas tablas no implica que todos los endpoints de carrito y direcciones estén implementados.
+- La incorporación de productos al carrito no representa una compra confirmada ni descuenta stock.
+- Las operaciones de carrito y direcciones consideran validaciones de propiedad de los recursos.
+
+Consultar [[Carrito de Compras]] y [[Direcciones]].
 
 ---
 
 ## 6. Pedidos y devoluciones
 
-El modelo permite conservar la información histórica de las compras y representar devoluciones totales o parciales.
+El modelo permite conservar la información histórica de las compras, gestionar los estados de pedidos y representar devoluciones totales o parciales.
 
 ```mermaid
 erDiagram
@@ -523,19 +554,28 @@ erDiagram
 
 - Cada pedido pertenece a un cliente.
 - Un pedido puede contener productos de distintos productores.
+- Se utiliza una estructura general de pedido, sin generar pedidos independientes por productor.
 - Los detalles del pedido conservan los precios y atributos de los productos al momento de la compra.
-- El pedido conserva los antecedentes de despacho.
+- El pedido conserva los antecedentes históricos de despacho.
+- Los productores pueden gestionar la preparación de los productos que les corresponden.
 - Un pedido puede registrar múltiples solicitudes de devolución.
 - Las devoluciones identifican los detalles de pedido y cantidades correspondientes.
 - El modelo permite representar devoluciones parciales y totales.
-- La aplicación debe controlar la pertenencia de la dirección al cliente, la pertenencia de los productos devueltos al pedido y las cantidades máximas que pueden devolverse.
-- Las transiciones de estado, operaciones de pago y modificaciones de stock deben controlarse mediante las reglas de negocio de los services.
+- La aplicación controla la pertenencia de la dirección al cliente, la pertenencia de los productos devueltos al pedido y las cantidades máximas que pueden devolverse.
+- Las transiciones de estado y modificaciones de stock se controlan mediante las reglas de negocio de los services.
+- Las operaciones de compra, cancelación y procesamiento de devoluciones incorporan mecanismos transaccionales.
+
+Los atributos relacionados con métodos de pago, estados de pago y reembolsos representan operaciones simuladas por el Backend.
+
+La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+
+Consultar [[Mis Compras]], [[Mis Ventas]] y [[Devoluciones]].
 
 ---
 
-## 7. Interacciones, puntos verdes y contenido editorial
+## 7. Interacciones, Puntos Verdes y contenido editorial
 
-Este dominio representa los favoritos, valoraciones, movimientos de puntos verdes y artículos del blog.
+Este dominio representa los favoritos, valoraciones, movimientos de Puntos Verdes y artículos del blog.
 
 ```mermaid
 erDiagram
@@ -631,12 +671,17 @@ erDiagram
 - Los favoritos utilizan una clave primaria compuesta para evitar duplicidades.
 - Un cliente puede registrar como máximo una valoración por producto.
 - Las valoraciones admiten números enteros entre una y cinco estrellas.
-- Los puntos verdes se administran mediante movimientos individuales.
+- El registro de valoraciones requiere una compra previa entregada.
+- Los Puntos Verdes se administran mediante movimientos individuales.
 - Los movimientos pueden asociarse a compras, devoluciones y valoraciones, según su tipo.
 - Cada cliente puede recibir como máximo un movimiento de bienvenida.
+- La valorización del saldo considera los movimientos que incrementan o disminuyen los Puntos Verdes.
 - Los artículos pertenecen a un autor y pueden disponer de una imagen de portada.
 - Los artículos pueden encontrarse en estado DRAFT, PUBLISHED o ARCHIVED.
-- La publicación de valoraciones, la asignación de puntos y la administración de artículos deben respetar las reglas de negocio de la aplicación.
+
+La publicación de valoraciones, la asignación y canje de Puntos Verdes y la administración de artículos se controlan mediante las reglas de negocio de la aplicación.
+
+Consultar [[Favoritos]], [[Valoraciones de Producto]], [[Puntos Verdes]] y [[Artículos de nuestro Blog]].
 
 ---
 
@@ -655,6 +700,8 @@ El modelo utiliza tablas intermedias o entidades asociativas para representar re
 
 Estas tablas permiten incorporar atributos adicionales cuando la relación lo requiere, como cantidades, fechas, valoraciones o información histórica.
 
+La representación de estas relaciones mediante entidades asociativas permite administrar sus atributos y restricciones de manera independiente.
+
 ---
 
 ## 9. Integridad referencial
@@ -670,17 +717,25 @@ Entre los registros que utilizan mecanismos de eliminación en cascada se encuen
 
 Las relaciones correspondientes a pedidos y devoluciones utilizan restricciones orientadas a preservar la información histórica.
 
+La relación entre `categories.image_file_id` y `files.id` utiliza `ON DELETE RESTRICT`, impidiendo eliminar un registro de archivo mientras se encuentre referenciado por una categoría.
+
+Las claves foráneas se complementan con restricciones de unicidad, restricciones CHECK, índices y tipos ENUM.
+
+Las principales restricciones y decisiones de diseño se documentan en [[Modelo de Datos]].
+
 ---
 
 ## 10. Alcance de los diagramas
 
-Los diagramas presentan las relaciones implementadas en PostgreSQL.
+Los diagramas presentan las relaciones del modelo implementado en PostgreSQL.
 
 Las tablas compartidas entre dominios se representan nuevamente en los diagramas específicos utilizando únicamente los atributos necesarios para comprender sus relaciones.
 
 Las restricciones CHECK, los índices únicos parciales, las longitudes de campos y las reglas de nulabilidad se documentan en el Diccionario de Datos.
 
 La implementación de determinados flujos de negocio requiere validaciones adicionales en los services de NestJS. Por lo tanto, las relaciones físicas del modelo no sustituyen las reglas de negocio de la aplicación.
+
+La consistencia entre las entidades TypeORM y el esquema local de PostgreSQL fue verificada mediante el comando `schema:log`, sin identificarse consultas pendientes de sincronización.
 
 ---
 
@@ -690,6 +745,7 @@ La implementación de determinados flujos de negocio requiere validaciones adici
 - [[Diccionario de Datos]]
 - [[Migraciones y Datos de Prueba]]
 - [[Módulos y Dominios]]
+- [[Servicios de la API]]
 
 ---
 
