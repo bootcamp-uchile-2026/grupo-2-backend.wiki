@@ -1,47 +1,419 @@
 # DTOs
 
-Los **Data Transfer Objects (DTOs)** definen los contratos de datos utilizados para las solicitudes y respuestas de BuenOrigen. Los DTOs vigentes siguen nombres y propiedades en **inglés**, conforme a la normalización integrada en el PR #50.
+## Introducción
 
-> **Alcance documental:** contratos descritos en la Wiki previamente compartida y cambios aprobados hasta el 13 de octubre de 2026 (incluido PR #59). Esta página no reemplaza la especificación OpenAPI generada desde la rama `develop`. Los nombres internos de código siguen la convención en inglés; las rutas HTTP conservan el contrato publicado.
+Los Data Transfer Objects (DTOs) definen los contratos de datos utilizados en las solicitudes y respuestas de BuenOrigen Backend.
 
-## Organización
+Permiten establecer qué información recibe y entrega la API, incorporar validaciones de entrada y mantener una separación entre los contratos de comunicación y las entidades TypeORM utilizadas para la persistencia en PostgreSQL.
 
-Los DTOs se encuentran organizados en `src/dto/`; los modelos de dominio en `src/models/`. No utilizar las rutas heredadas `src/model/` ni `src/model/dtos/` como referencias actuales.
+Los DTOs utilizan nombres de clases y propiedades en inglés.
 
-## DTOs identificados en antecedentes del código
+---
 
-| DTO | Uso principal |
+## 1. Organización
+
+| Directorio | Responsabilidad |
 |---|---|
-| `ProductSearchDto` | Resumen de resultados de búsqueda |
-| `ProductOfferDto` | Productos en oferta |
-| `BestSellingProductDto` | Productos más vendidos |
-| `NewProductSummaryDto` | Novedades del catálogo |
-| `ProductDetailDto` | Detalle del producto |
-| `ProductGreenFootprintDto` | Huella Verde del producto |
-| `ProductReviewDto` | Valoraciones públicas |
-| `RelatedProductDto` | Productos relacionados |
-| `ProductSummaryDto` | Resumen reutilizable de productos |
+| `src/dto/` | Contratos de entrada, salida y parámetros de consulta de la API. |
+| `src/models/` | Entidades TypeORM asociadas al modelo de datos relacional. |
+| `src/common/pipes/` | Validaciones personalizadas de entrada. |
 
-Los nombres anteriores aparecen en los imports de `ProductsService` compartidos durante la revisión del backend. Para describir **propiedades, tipos, `nullable` y obligatoriedad exactos**, el contenido de las clases DTO en `develop` es la fuente determinante. Evitamos copiar atributos obsoletos de los DTOs antiguos en español.
+Los controllers utilizan los DTOs para definir los contratos de las operaciones HTTP, mientras que los services utilizan sus atributos para ejecutar las reglas de negocio correspondientes.
 
-## Contratos de emprendedores y subcategorías
+---
 
-Los servicios y controllers de estos dominios proporcionan consultas públicas y DTOs de respuesta. Los **nombres precisos de todas sus clases DTO actuales** no se encuentran completamente confirmados en los antecedentes recuperados; deben documentarse desde `src/dto/` sin traducir denominaciones del Hito 1.
+## 2. Tipos de DTOs
 
-## Conceptos importantes
+### DTOs de entrada
 
-- Un DTO representa el contrato de transferencia, no necesariamente todas las propiedades de su modelo interno.
-- `@ApiProperty()` documenta propiedades en OpenAPI.
-- `class-validator` y los pipes aplicables realizan validaciones; Swagger no las ejecuta por sí mismo.
-- Una propiedad opcional y una propiedad que admite `null` no son equivalentes.
-- Un DTO de salida no implica automáticamente que exista un endpoint de escritura o autenticación.
+Definen la información requerida para crear recursos, actualizar registros o ejecutar operaciones de negocio.
 
-## DTOs pendientes definidos a nivel funcional
+| DTO | Propósito |
+|---|---|
+| `LoginDto` | Credenciales de autenticación. |
+| `CreateCustomerDto` | Registro de clientes. |
+| `CreateProducerDto` | Registro de productores. |
+| `CreateProductDto` | Creación de productos. |
+| `UpdateProductDto` | Actualización de productos. |
+| `CreateAddressDto` | Registro de direcciones. |
+| `AddCartItemDto` | Incorporación de productos al carrito. |
+| `CreateOrderDto` | Confirmación de compras. |
+| `CreateReturnDto` | Solicitud de devoluciones. |
+| `CreateReviewDto` | Registro de valoraciones. |
+| `CreateArticleDto` | Creación de artículos. |
+| `UpdateOrderStatusDto` | Actualización del estado de pedidos. |
 
-Los requerimientos de usuarios, carrito, favoritos, pagos, envíos, compras, direcciones, devoluciones, Puntos Verdes y administración de emprendedores no autorizan a afirmar que existen clases DTO concretas. Sus esquemas se incorporarán cuando el equipo apruebe e implemente los contratos.
+### DTOs de salida
+
+Definen la estructura de los datos entregados como respuesta por los servicios de la API.
+
+| DTO | Propósito |
+|---|---|
+| `LoginResponseDto` | Respuesta de autenticación. |
+| `CustomerResponseDto` | Información de clientes. |
+| `ProducerSummaryDto` | Resumen público de productores. |
+| `ProducerProfileDto` | Información privada del perfil del productor. |
+| `ProductSummaryDto` | Resumen de productos. |
+| `ProductDetailDto` | Detalle de productos. |
+| `ManagedProductDto` | Información de productos para administración. |
+| `CartResponseDto` | Información del carrito. |
+| `CheckoutPreviewResponseDto` | Vista previa de una compra. |
+| `OrderResponseDto` | Información de pedidos. |
+| `ReturnResponseDto` | Información de devoluciones. |
+| `CustomerGreenFootprintDto` | Huella Verde del cliente. |
+| `GreenPointMovementDto` | Movimientos de Puntos Verdes. |
+| `ProducerStatisticsDto` | Estadísticas del productor. |
+| `OrderStatisticsDto` | Estadísticas generales de pedidos. |
+| `ArticleDetailDto` | Detalle de artículos. |
+| `FileResponseDto` | Metadatos de archivos. |
+
+### DTOs de consulta
+
+Definen los parámetros utilizados para filtrar, paginar y ordenar los resultados de las consultas.
+
+| DTO | Propósito |
+|---|---|
+| `PaginationDto` | Parámetros generales de paginación y ordenamiento. |
+| `ProductQueryDto` | Filtros generales y especializados del catálogo. |
+| `BestSellingProductsQueryDto` | Consulta de productos más vendidos. |
+| `NewProductsQueryDto` | Consulta de productos nuevos. |
+| `OrderQueryDto` | Consulta y filtrado de pedidos. |
+| `ReturnQueryDto` | Consulta y filtrado de devoluciones. |
+| `StatisticsQueryDto` | Parámetros de consultas estadísticas. |
+
+Las tablas anteriores presentan ejemplos representativos de los DTOs implementados. El inventario completo se encuentra disponible en el código fuente.
+
+---
+
+## 3. Validación de entrada
+
+BuenOrigen utiliza `class-validator` para declarar las restricciones que deben cumplir los datos recibidos por la API.
+
+### Decoradores de validación
+
+| Decorador | Propósito |
+|---|---|
+| `@IsString()` | Validar cadenas de texto. |
+| `@IsEmail()` | Validar el formato de un correo electrónico. |
+| `@IsNotEmpty()` | Rechazar valores vacíos. |
+| `@IsInt()` | Validar números enteros. |
+| `@IsNumber()` | Validar valores numéricos. |
+| `@IsBoolean()` | Validar valores booleanos. |
+| `@IsOptional()` | Permitir la ausencia del atributo u omitir sus validaciones cuando es null o undefined. |
+| `@Min()` | Establecer un valor numérico mínimo. |
+| `@Max()` | Establecer un valor numérico máximo. |
+| `@MinLength()` | Establecer una longitud mínima. |
+| `@MaxLength()` | Establecer una longitud máxima. |
+| `@IsIn()` | Restringir los valores permitidos. |
+| `@Equals()` | Exigir un valor específico. |
+| `@IsArray()` | Validar arreglos. |
+| `@ArrayUnique()` | Evitar elementos duplicados en un arreglo. |
+| `@IsObject()` | Validar objetos. |
+| `@ValidateNested()` | Validar objetos anidados. |
+
+### Ejemplo: LoginDto
+
+```typescript
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+
+export class LoginDto {
+  @ApiProperty({
+    example: 'usuario@correo.com',
+    description: 'Correo electrónico registrado',
+  })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({
+    example: 'MiPassword123!',
+    description: 'Contraseña de la cuenta',
+  })
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
+}
+```
+
+Este DTO establece el contrato de entrada utilizado por el endpoint:
+
+```http
+POST /auth/login
+```
+
+La validación del DTO comprueba el formato de las credenciales recibidas. La comprobación de las credenciales y la generación del token JWT corresponden a `AuthService`.
+
+### Validación global
+
+La aplicación utiliza `ValidationPipe` configurado globalmente en `main.ts`.
+
+```typescript
+app.useGlobalPipes(
+    new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+    }),
+);
+```
+
+Esta configuración permite validar y transformar las solicitudes, además de rechazar atributos no contemplados por las validaciones del DTO.
+
+Consultar [[Componentes Transversales]].
+
+---
+
+## 4. Validaciones asociadas a reglas de negocio
+
+Los DTOs también incorporan restricciones relacionadas con determinadas condiciones del negocio.
+
+### Ejemplo: precio y stock de productos
+
+Fragmento de `CreateProductDto`:
+
+```typescript
+@ApiProperty({ example: 6990 })
+@IsInt()
+@Min(1)
+@Max(2147483647)
+price: number;
+
+@ApiProperty({ example: 20 })
+@IsInt()
+@Min(0)
+@Max(2147483647)
+stock: number;
+```
+
+Estas validaciones establecen que el precio debe ser un número entero positivo y que el stock no puede ser negativo.
+
+### Ejemplo: aceptación de la política de privacidad
+
+Fragmento de `CreateCustomerDto`:
+
+```typescript
+@ApiProperty({
+  example: true,
+  description: 'Aceptación de la política de privacidad.',
+})
+@IsBoolean()
+@Equals(true, {
+  message: 'Debe aceptar la política de privacidad.',
+})
+privacyAccepted: boolean;
+```
+
+Las validaciones que requieren consultar información persistida, como la unicidad del correo electrónico, la existencia de una categoría o la disponibilidad de stock durante una compra, se complementan mediante pipes personalizados, services y restricciones de PostgreSQL.
+
+---
+
+## 5. Transformación de datos
+
+La aplicación utiliza `class-transformer` para transformar determinados valores recibidos por la API.
+
+| Decorador | Propósito |
+|---|---|
+| `@Type()` | Transformar valores al tipo especificado. |
+| `@Transform()` | Aplicar una transformación personalizada. |
+
+### Ejemplo: paginación
+
+Fragmento de `PaginationDto`:
+
+```typescript
+@ApiPropertyOptional({
+    description: 'Cantidad de registros por página',
+    default: 20,
+    example: 20,
+})
+@IsOptional()
+@Type(() => Number)
+@IsInt()
+@Min(1)
+@Max(100)
+size: number = 20;
+```
+
+El decorador `@Type(() => Number)` transforma el parámetro recibido en un valor numérico, permitiendo ejecutar posteriormente sus validaciones.
+
+### Parámetros generales de paginación
+
+| Parámetro | Valor predeterminado | Restricción |
+|---|---|---|
+| `page` | 0 | Número entero mayor o igual a cero. |
+| `size` | 20 | Número entero entre 1 y 100. |
+| `sortBy` | id | Cadena de texto. |
+| `sortDirection` | ASC | ASC o DESC. |
+
+La paginación utiliza un índice inicial de cero.
+
+Los DTOs específicos pueden extender o modificar los valores predeterminados de acuerdo con las necesidades de cada consulta.
+
+---
+
+## 6. Validación de objetos anidados y arreglos
+
+La creación de productos contempla estructuras de datos que contienen arreglos y objetos anidados.
+
+### Atributos de sustentabilidad
+
+Fragmento de `CreateProductDto`:
+
+```typescript
+@ApiPropertyOptional({
+    type: [Number],
+    example: [11, 12],
+})
+@IsOptional()
+@IsArray()
+@ArrayUnique()
+@IsInt({ each: true })
+@Min(1, { each: true })
+sustainabilityAttributeIds?: number[];
+```
+
+Esta configuración valida que los identificadores recibidos correspondan a números enteros positivos y que no se encuentren duplicados dentro del arreglo.
+
+### Detalles especializados
+
+Fragmento de `CreateProductDto`:
+
+```typescript
+@ApiPropertyOptional({
+    type: ProductSpecializedDetailsDto,
+})
+@IsOptional()
+@IsObject()
+@ValidateNested()
+@Type(() => ProductSpecializedDetailsDto)
+details?: ProductSpecializedDetailsDto;
+```
+
+La combinación de `@ValidateNested()` y `@Type()` permite transformar y validar los atributos del objeto anidado.
+
+La correspondencia entre los detalles especializados y la categoría del producto se controla mediante las reglas de negocio de los servicios.
+
+Consultar [[Modelo de Datos]].
+
+---
+
+## 7. Reutilización de DTOs mediante herencia
+
+La aplicación utiliza herencia para reutilizar atributos y contratos comunes.
+
+| DTO base | DTO derivado | Propósito |
+|---|---|---|
+| `PaginationDto` | `ProductQueryDto` | Incorporar filtros del catálogo a la paginación general. |
+| `PaginationDto` | `NewProductsQueryDto` | Especializar la consulta de productos nuevos. |
+| `ProductSummaryDto` | `ProductDetailDto` | Incorporar información adicional al resumen de productos. |
+
+### Ejemplo: ProductDetailDto
+
+```typescript
+import { ApiProperty } from '@nestjs/swagger';
+import { ProductSummaryDto } from './product-summary.dto';
+
+export class ProductDetailDto extends ProductSummaryDto {
+
+  @ApiProperty({
+    example: 'Producto elaborado artesanalmente.',
+  })
+  description: string;
+
+  @ApiProperty({
+    example: 'Alimentos',
+  })
+  categoryName: string;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Identificadores de archivos de imágenes',
+    example: [],
+  })
+  imageFileIds: string[];
+
+  @ApiProperty({
+    type: Object,
+    nullable: true,
+    example: {
+      size: 'L',
+      color: 'Verde',
+      material: 'Algodón',
+    },
+    description: 'Características específicas de la categoría',
+  })
+  details: Record<string, string | number | null> | null;
+}
+```
+
+La herencia permite reutilizar los atributos generales definidos en `ProductSummaryDto`, incorporando información específica para el detalle de productos.
+
+---
+
+## 8. Entidades TypeORM y DTOs
+
+Las entidades TypeORM y los DTOs cumplen responsabilidades diferentes.
+
+| Componente | Responsabilidad |
+|---|---|
+| Entidad TypeORM | Representar la estructura persistida y sus relaciones con PostgreSQL. |
+| DTO de entrada | Definir y validar los datos recibidos por la API. |
+| DTO de salida | Definir los datos entregados como respuesta. |
+| DTO de consulta | Definir parámetros de filtrado, paginación y ordenamiento. |
+| Service | Ejecutar las reglas de negocio y transformar la información según los contratos correspondientes. |
+
+```mermaid
+flowchart LR
+    A["Frontend / Mobile"] -->|Solicitud| B["DTO de entrada"]
+    B --> C["ValidationPipe"]
+    C --> D["Controller"]
+    D --> E["Service"]
+    E --> F["Repository / TypeORM"]
+    F --> G[("PostgreSQL")]
+    G --> F
+    F --> E
+    E --> H["DTO de salida"]
+    H -->|Respuesta| A
+```
+
+La separación entre entidades y DTOs permite controlar los atributos expuestos por la API, evitando entregar directamente toda la información almacenada en la base de datos.
+
+Los DTOs de salida definen los contratos de respuesta, pero no filtran automáticamente las propiedades retornadas por los servicios. La construcción de las respuestas debe respetar dichos contratos.
+
+---
+
+## 9. Integración con OpenAPI y Swagger
+
+Los DTOs incorporan decoradores proporcionados por `@nestjs/swagger` para documentar los contratos de la API.
+
+| Decorador | Propósito |
+|---|---|
+| `@ApiProperty()` | Documentar una propiedad del contrato. |
+| `@ApiPropertyOptional()` | Documentar una propiedad opcional. |
+
+Estos decoradores permiten especificar descripciones, ejemplos, tipos, valores predeterminados, arreglos y propiedades que admiten valores nulos.
+
+### Consideraciones
+
+- Los decoradores de Swagger documentan los contratos, pero no ejecutan por sí mismos las validaciones.
+- Las restricciones de entrada se ejecutan mediante `class-validator` y los pipes correspondientes.
+- Una propiedad opcional no es necesariamente equivalente a una propiedad que admite valores nulos.
+- Los DTOs representan contratos de comunicación independientes de la estructura física de PostgreSQL.
+- Los contratos completos de cada operación se encuentran disponibles mediante Swagger.
+
+Consultar [[OpenAPI y Swagger]].
+
+---
 
 ## Documentación relacionada
 
 - [[Endpoints]]
 - [[OpenAPI y Swagger]]
 - [[Servicios de la API]]
+- [[Componentes Transversales]]
+- [[Modelo de Datos]]
+
+## Código fuente
+
+- [DTOs](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/dto)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models)
