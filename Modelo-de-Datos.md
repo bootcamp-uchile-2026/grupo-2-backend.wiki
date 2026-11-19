@@ -472,7 +472,6 @@ La verificación realizada el 18 de noviembre de 2026 confirmó que TypeORM no d
 ## Documentación relacionada
 
 - [[Diagrama Entidad Relación]]
-- [[Diccionario de Datos]]
 - [[Migraciones y Datos de Prueba]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
