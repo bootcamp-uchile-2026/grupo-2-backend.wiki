@@ -4,7 +4,7 @@
 
 Permite al emprendedor autenticado administrar los productos asociados a su emprendimiento dentro de BuenOrigen.
 
-La funcionalidad contempla la consulta, creación y actualización de productos, incluyendo su información comercial, inventario, ofertas, atributos especializados y características de sustentabilidad.
+La funcionalidad contempla la consulta, creación y actualización de productos, incluyendo su información comercial, inventario, ofertas, atributos especializados, características de sustentabilidad e imágenes.
 
 El emprendedor también puede activar o desactivar sus productos sin eliminarlos físicamente de la base de datos.
 
@@ -624,15 +624,19 @@ Esta decisión permite mantener la integridad referencial y conservar la informa
 
 ## Imágenes de productos
 
-El modelo de datos contempla la asociación de múltiples imágenes a un producto mediante ProductImageEntity.
+La administración de imágenes **está implementada** y utiliza endpoints independientes de la creación y actualización de atributos comerciales del producto.
 
-Las imágenes se encuentran separadas de los atributos comerciales y especializados del producto.
+| Método | Endpoint | Función |
+| --- | --- | --- |
+| `POST` | `/producers/:producerId/products/:productId/images` | Incorporar una imagen al producto. |
+| `PATCH` | `/producers/:producerId/products/:productId/images/:imageId/primary` | Designar la imagen principal. |
+| `DELETE` | `/producers/:producerId/products/:productId/images/:imageId` | Eliminar una imagen del producto. |
 
-Los endpoints de creación y actualización de productos no incorporan directamente la carga de archivos de imagen.
+La eliminación exitosa de una imagen utiliza HTTP `204 No Content` según el contrato documentado en [[Endpoints]].
 
-La funcionalidad de carga, administración y exposición de archivos corresponde a una etapa independiente del desarrollo.
+Las asociaciones entre productos e imágenes se representan mediante `ProductImageEntity`, mientras que el sistema de archivos y sus metadatos se administran desde el dominio Files. Las operaciones de administración requieren JWT, rol `PRODUCER` y verificación de propiedad del producto.
 
----
+La imagen de perfil, el logo y el banner del emprendimiento disponen además de endpoints específicos, documentados en [[Endpoints]].
 
 ## Conservación de información histórica
 
@@ -1052,7 +1056,7 @@ Las pruebas corresponden a escenarios funcionales representativos.
 | Bloqueo pesimista de escritura en actualizaciones | Implementado |
 | Gestión de excepciones personalizadas | Implementado |
 | Documentación en Swagger | Implementado |
-| Carga y administración de imágenes | Pendiente |
+| Carga y administración de imágenes | Implementado |
 
 ---
 
