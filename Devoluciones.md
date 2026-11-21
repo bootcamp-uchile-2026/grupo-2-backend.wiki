@@ -303,7 +303,7 @@ El saldo del cliente se calcula a partir del conjunto de movimientos registrados
 
 Cuando los puntos obtenidos mediante una compra ya fueron utilizados en otras compras, una devolución puede generar un saldo negativo.
 
-El saldo negativo no puede utilizarse para realizar nuevos canjes.
+Si el saldo queda negativo, el cliente conserva ese saldo contable, pero no puede realizar nuevos canjes hasta disponer nuevamente de puntos suficientes.
 
 Para más información, consultar [[Puntos Verdes]].
 
