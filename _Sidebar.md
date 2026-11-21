@@ -1,5 +1,4 @@
-
-# BuenOrigen
+# BuenOrigen Backend 
 
 ## Inicio
 
@@ -40,6 +39,7 @@
 - [[Productos Relacionados]]
 
 ### Cuenta de Usuario
+
 - [[Autenticación]]
 - [[Registro de Usuario]]
 - [[Perfil de Usuario]]
@@ -69,11 +69,19 @@
 - [[Diagrama Entidad Relación]]
 - [[Migraciones y Datos de Prueba]]
 
+## Seguridad
+
+- [[Autenticación JWT y Autorización]]
+
 ## Contratos de API
 
 - [[Endpoints]]
 - [[DTOs]]
 - [[OpenAPI y Swagger]]
+
+## Pruebas y Validaciones
+
+- [[Pruebas del Backend]]
 
 ## Desarrollo
 
@@ -84,3 +92,4 @@
 
 - [[Docker]]
 - [[Despliegue]]
+- [[Versionado y Docker Hub]]
