@@ -16,6 +16,8 @@ La configuración de las migraciones se encuentra en el archivo `src/typeorm.con
 import { DataSource } from 'typeorm';
 import 'dotenv/config';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default new DataSource({
     type: 'postgres',
     host: process.env.DB_HOST,
@@ -23,15 +25,15 @@ export default new DataSource({
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
-    entities: ['src/**/*.entity.ts'],
-    migrations: ['src/database/migrations/*.ts'],
+    entities: [isProduction ? 'dist/**/*.entity.js' : 'src/**/*.entity.ts'],
+    migrations: [isProduction ? 'dist/database/migrations/*.js' : 'src/database/migrations/*.ts'],
     synchronize: false,
 });
 ```
 
 Las entidades se encuentran en el directorio `src/models/`, mientras que las migraciones se almacenan en `src/database/migrations/`.
 
-La configuración utiliza variables de entorno para establecer la conexión con PostgreSQL, evitando incorporar las credenciales directamente en el código fuente.
+La configuración utiliza variables de entorno para establecer la conexión con PostgreSQL, evitando incorporar las credenciales directamente en el código fuente. Según `NODE_ENV`, carga las entidades y migraciones TypeScript desde `src/` o los archivos JavaScript compilados desde `dist/`.
 
 ### Variables de entorno
 
@@ -332,7 +334,10 @@ El archivo `package.json` incorpora los siguientes scripts:
 {
     "typeorm": "typeorm-ts-node-commonjs -d src/typeorm.config.ts",
     "migration:generate": "npm run typeorm -- migration:generate",
+    "migration:show": "npm run typeorm -- migration:show",
+    "migration:show:prod": "typeorm migration:show -d dist/typeorm.config.js",
     "migration:run": "npm run typeorm -- migration:run",
+    "migration:run:prod": "typeorm migration:run -d dist/typeorm.config.js",
     "migration:revert": "npm run typeorm -- migration:revert"
 }
 ```
@@ -342,7 +347,7 @@ Estos scripts permiten ejecutar las operaciones de TypeORM utilizando la configu
 ### Consultar el estado de las migraciones
 
 ```bash
-npm run typeorm -- migration:show
+npm run migration:show
 ```
 
 Permite identificar las migraciones ejecutadas y aquellas que se encuentran pendientes.
@@ -511,40 +516,52 @@ Consultar [[Funcionalidades Backend]] y [[Servicios de la API]].
 
 ---
 
-## 11. Consideraciones sobre los datos de prueba
+## 11. Consideraciones sobre los datos de prueba y producción
 
-Los datos iniciales están destinados a entornos de desarrollo y demostración.
+Los datos iniciales están destinados a entornos de desarrollo y demostración. Incluyen usuarios y registros de ejemplo que no deben considerarse información real de producción.
 
-Las cuatro migraciones de datos incorporan una validación de la variable de entorno `NODE_ENV` para impedir su ejecución cuando esta tiene el valor `production`.
+### Distinción entre entorno de desarrollo y producción
 
-Cuando se cumple dicha condición, las migraciones generan una excepción en lugar de continuar con la carga de registros.
+La configuración de TypeORM determina las rutas de entidades y migraciones según el valor de `NODE_ENV`:
 
-| Migración | Validación de entorno |
-|---|---|
-| InsertUsersAndMasterData | Restringe la ejecución en production. |
-| InsertProductCatalog | Restringe la ejecución en production. |
-| InsertCartsOrdersAndReturns | Restringe la ejecución en production. |
-| InsertCustomerInteractionsAndArticles | Restringe la ejecución en production. |
+| Entorno | Entidades | Migraciones | Comando |
+|---|---|---|---|
+| Desarrollo | `src/**/*.entity.ts` | `src/database/migrations/*.ts` | `npm run migration:run` |
+| Producción | `dist/**/*.entity.js` | `dist/database/migrations/*.js` | `npm run migration:run:prod` |
 
-Las fechas de ofertas y pedidos pueden afectar los resultados de las consultas que dependen de la fecha de ejecución.
+El proyecto incluye scripts específicos para consultar y ejecutar migraciones compiladas:
+
+```bash
+npm run migration:show:prod
+npm run migration:run:prod
+```
+
+Estos comandos requieren una compilación disponible y la conexión a PostgreSQL configurada. Su ejecución debe realizarse desde un entorno que cuente con las dependencias y archivos necesarios.
+
+### Precaución con los datos de prueba
+
+Las cuatro migraciones `Insert...` están registradas en la misma secuencia de TypeORM que las migraciones estructurales. **Configurar `NODE_ENV=production` no significa, por sí solo, que TypeORM excluya automáticamente las migraciones de datos de prueba.**
+
+Antes de inicializar una base de datos real con esta secuencia, se debe verificar expresamente qué migraciones se ejecutarán y evitar cargar los usuarios y datos de demostración en un entorno productivo.
+
+En la migración `InsertUsersAndMasterData` del código de entrega, el método `up()` inserta datos de prueba y no presenta una comprobación inicial de `NODE_ENV`. Por ello, esta Wiki no afirma que las cuatro migraciones estén bloqueadas automáticamente en producción.
+
+Las fechas de ofertas y pedidos de prueba pueden afectar los resultados de las consultas que dependen de la fecha de ejecución.
 
 Las credenciales y variables de entorno sensibles no se publican en esta documentación.
 
 ### Inicialización en el servidor
 
-El Dockerfile configura `NODE_ENV=production` en la imagen final del Backend.
+Para preparar PostgreSQL en un servidor corresponde:
 
-La configuración actual de las migraciones utiliza los archivos TypeScript del directorio `src/`, mientras que la imagen final del Backend contiene el código compilado en `dist/`.
+1. Configurar la conexión y las variables de entorno requeridas.
+2. Disponer de la versión compilada y de los scripts de TypeORM.
+3. Consultar las migraciones pendientes antes de ejecutarlas.
+4. Revisar el efecto de las migraciones de datos de prueba sobre el entorno de destino.
+5. Ejecutar únicamente el procedimiento aprobado para ese entorno.
+6. Confirmar el estado de las migraciones y la disponibilidad de los servicios.
 
-Por lo tanto, el procedimiento de inicialización de PostgreSQL en el servidor debe considerar:
-
-- El entorno utilizado para ejecutar las migraciones.
-- La disponibilidad de las dependencias y archivos correspondientes.
-- Las restricciones de ejecución de las migraciones de datos de prueba.
-- La preparación inicial de la base de datos.
-- La incorporación posterior de imágenes mediante los servicios disponibles.
-
-El procedimiento definitivo de inicialización en el servidor se encuentra pendiente de verificación.
+La publicación de una imagen Docker, la ejecución de migraciones y la verificación del despliegue son actividades distintas.
 
 Consultar [[Docker]] y [[Despliegue]].
 
@@ -561,7 +578,7 @@ Consultar [[Docker]] y [[Despliegue]].
 
 ## Código fuente
 
-- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models)
-- [Migraciones](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/database/migrations)
-- [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/typeorm.config.ts)
-- [Configuración de package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/package.json)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/models)
+- [Migraciones](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/database/migrations)
+- [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/typeorm.config.ts)
+- [Configuración de package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/package.json)
