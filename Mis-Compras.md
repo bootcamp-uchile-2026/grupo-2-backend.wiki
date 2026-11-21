@@ -36,11 +36,13 @@ El Backend se encarga de:
 
 El dominio Orders proporciona operaciones para:
 
-| Operación | Funcionalidad |
-| --- | --- |
-| Consulta de pedidos | Obtener el historial paginado de compras del cliente. |
-| Consulta de detalle | Obtener la información completa de un pedido. |
-| Cancelación | Cancelar un pedido cuando su estado lo permite. |
+| Método | Endpoint | Funcionalidad |
+| --- | --- | --- |
+| `GET` | `/customers/:customerId/orders` | Obtener el historial paginado de compras del cliente. |
+| `GET` | `/customers/:customerId/orders/:orderId` | Consultar el detalle de un pedido propio. |
+| `PATCH` | `/customers/:customerId/orders/:orderId/cancel` | Cancelar un pedido cuando su estado lo permite. |
+
+Los ejemplos corresponden al contrato documentado para el dominio de clientes; Swagger y [[Endpoints]] son la referencia para parámetros y respuestas exactas.
 
 Las operaciones privadas requieren autenticación mediante JWT, autorización por roles y validación de propiedad.
 
