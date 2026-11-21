@@ -2,7 +2,7 @@
 
 Esta página documenta las funcionalidades de BuenOrigen que requieren soporte de la API REST, considerando los requerimientos de UX/UI, las reglas de negocio y la implementación desarrollada durante el Hito 3.
 
-El Backend proporciona información, ejecuta reglas de negocio, administra la persistencia y expone servicios para las aplicaciones Frontend y Mobile.
+El Backend proporciona información, ejecuta reglas de negocio, administra la persistencia y expone servicios para las aplicaciones Frontend y Mobile. El checkout registra pedidos y actualiza los datos en PostgreSQL, pero el pago es simulado y no realiza cobros bancarios.
 
 ---
 
@@ -10,9 +10,7 @@ El Backend proporciona información, ejecuta reglas de negocio, administra la pe
 
 | Estado | Descripción |
 |---|---|
-| Implementado | La funcionalidad dispone de servicios incorporados en develop. |
-| Parcial | Existe soporte para una parte de la funcionalidad. |
-| Pendiente | La funcionalidad requiere desarrollo. |
+| Implementado | La funcionalidad dispone de servicios desarrollados e incorporados al Backend. |
 | Fuera del alcance del Hito 3 | Funcionalidad no implementada que no constituye un requisito obligatorio del hito. |
 
 Los estados corresponden a la cobertura funcional del Backend y no necesariamente al estado completo de las interfaces Frontend y Mobile.
@@ -64,7 +62,7 @@ Permite consultar los artículos publicados del blog de BuenOrigen y acceder a s
 | [[Categorías Existentes]] | `GET /categories` | Implementado |
 | Detalle de categoría | `GET /categories/:categoryId` | Implementado |
 | [[Productos por Categoría]] | `GET /products?categoryId=9` | Implementado |
-| [[Productos más Populares por Categoría]] | Consulta de productos más vendidos con filtro por categoría | Parcial |
+| [[Productos más Populares por Categoría]] | Consulta de productos más vendidos con filtro por categoría | Implementado |
 
 ## Búsqueda y filtros
 
@@ -73,6 +71,8 @@ La consulta general del catálogo permite combinar filtros por:
 - Nombre del producto.
 - Categoría.
 - Productor.
+- Precio.
+- Atributos de sustentabilidad.
 
 También permite aplicar paginación y ordenamiento conforme a los parámetros definidos para las consultas.
 
@@ -568,7 +568,7 @@ El pedido mantiene una estructura general asociada a la compra del cliente.
 | Funcionalidad | Responsabilidad Backend | Estado |
 |---|---|---|
 | Administración de clientes | Consultar, actualizar y gestionar el estado de clientes. | Implementado |
-| Administración de usuarios | Gestionar el estado de las cuentas mediante las operaciones de clientes y productores. | Parcial |
+| Administración de usuarios | Gestionar el estado de las cuentas mediante las operaciones de clientes y productores. | Implementado |
 | Administración de productores | Registrar, consultar y gestionar el estado de productores. | Implementado |
 | Administración de pedidos | Consultar pedidos, estadísticas y gestionar sus estados. | Implementado |
 | Administración de devoluciones | Consultar y gestionar estados de devoluciones. | Implementado |
