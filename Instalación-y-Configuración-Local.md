@@ -4,7 +4,7 @@
 
 Esta página describe el procedimiento para preparar un entorno de desarrollo local de BuenOrigen Backend, utilizando NestJS, TypeScript, TypeORM y PostgreSQL.
 
-La configuración permite ejecutar la aplicación Backend localmente y utilizar Docker Compose para administrar el servicio de base de datos.
+La configuración permite ejecutar NestJS directamente en el equipo y utilizar Docker Compose para administrar PostgreSQL. También se indican las verificaciones necesarias para comprobar que la API funciona.
 
 ---
 
@@ -32,7 +32,7 @@ Se utiliza adicionalmente DBeaver para consultar y administrar PostgreSQL.
 | Docker Compose | 5.5.1 |
 | PostgreSQL | 18.6 |
 
-Las versiones indicadas corresponden al entorno utilizado durante el desarrollo y no representan requisitos mínimos definidos por el proyecto.
+Las versiones indicadas corresponden a un entorno utilizado durante el desarrollo y no representan requisitos mínimos definidos por el proyecto. Para reproducir la instalación, conviene respetar las versiones declaradas en `package.json` y `package-lock.json`.
 
 La imagen Docker del Backend utiliza Node.js 22-alpine.
 
@@ -52,7 +52,7 @@ Ingresar al directorio del proyecto:
 cd grupo-2-backend
 ```
 
-Cambiar a la rama de desarrollo:
+Para trabajar con los cambios más recientes de desarrollo, cambiar a la rama `develop`:
 
 ```bash
 git switch develop
@@ -64,7 +64,7 @@ Actualizar la rama:
 git pull --ff-only origin develop
 ```
 
-El repositorio es privado, por lo que se requiere disponer de los permisos correspondientes.
+Si el repositorio requiere autenticación, se debe utilizar una cuenta con los permisos correspondientes.
 
 Si ya existe una copia local del repositorio, no es necesario volver a clonarlo.
 
@@ -188,6 +188,8 @@ La configuración de Docker Compose utiliza las variables de entorno definidas e
 
 PostgreSQL utiliza un volumen nombrado que permite conservar la información almacenada fuera del ciclo de vida del contenedor.
 
+**Importante:** cuando NestJS se ejecuta en el equipo anfitrión, normalmente se utiliza `DB_HOST=localhost` con el puerto publicado. Si NestJS se ejecuta dentro del Compose, el host de PostgreSQL es el nombre del servicio, `db-postgres`. No confundir ambas modalidades.
+
 Consultar [[Docker]].
 
 ---
@@ -208,7 +210,7 @@ Las migraciones permiten:
 - Incorporar claves primarias y foráneas.
 - Crear restricciones e índices.
 - Definir los tipos ENUM.
-- Incorporar los datos iniciales de prueba.
+- Incorporar los datos iniciales de prueba **cuando corresponda al entorno**.
 - Aplicar las modificaciones posteriores del esquema.
 
 ### Consultar el estado de las migraciones
@@ -219,7 +221,7 @@ npm run typeorm -- migration:show
 
 Las migraciones ejecutadas se identifican mediante la tabla `migrations` administrada por TypeORM.
 
-Para realizar la carga inicial de datos de prueba, la variable `NODE_ENV` no debe tener el valor `production`, debido a las restricciones incorporadas en las migraciones de datos.
+Para preparar un entorno local de pruebas, ejecutar las migraciones con la configuración y las variables de entorno de desarrollo. **No utilizar migraciones de datos de demostración para inicializar una base de datos real sin revisar antes su contenido.** La ejecución de estas migraciones no debe considerarse automáticamente bloqueada por `NODE_ENV=production`: esa protección debe comprobarse en cada migración. Para la ejecución sobre código compilado existen comandos específicos de producción, documentados en [[Migraciones y Datos de Prueba]].
 
 Consultar [[Migraciones y Datos de Prueba]] y [[Modelo de Datos]].
 
@@ -342,6 +344,8 @@ El archivo `package.json` incorpora los siguientes scripts de desarrollo y admin
 | `npm run migration:generate` | Generar una migración a partir de cambios del modelo. |
 | `npm run migration:run` | Ejecutar las migraciones pendientes. |
 | `npm run migration:revert` | Revertir la última migración ejecutada. |
+| `npm run migration:show:prod` | Consultar migraciones con la configuración compilada, cuando se utilice un entorno de producción. |
+| `npm run migration:run:prod` | Ejecutar migraciones mediante la configuración compilada, cuando corresponda. |
 | `npm run typeorm -- migration:show` | Consultar el estado de las migraciones. |
 | `npm run lint` | Ejecutar ESLint y aplicar correcciones automáticas. |
 | `npm run format` | Aplicar el formato definido mediante Prettier. |
@@ -449,7 +453,7 @@ Consultar [[Docker]].
 | PostgreSQL no se encuentra disponible | Consultar el estado y los logs del servicio db-postgres. |
 | Error de conexión con PostgreSQL | Revisar host, puerto, usuario, contraseña y base de datos. |
 | Las tablas no existen | Consultar el estado de las migraciones. |
-| Las migraciones de datos no se ejecutan | Revisar la variable NODE_ENV y los errores informados. |
+| Las migraciones de datos fallan o cargan registros inesperados | Revisar los logs, `NODE_ENV`, el estado previo de la base y el contenido de cada migración. |
 | Puerto HTTP ocupado | Revisar el valor de PORT y los procesos en ejecución. |
 | Swagger no se encuentra disponible | Verificar el inicio de NestJS y el puerto utilizado. |
 | Error HTTP 401 | Revisar credenciales, token JWT y expiración. |
@@ -472,7 +476,7 @@ Consultar [[Docker]].
 ## Código fuente
 
 - [BuenOrigen Backend](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
-- [package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/package.json)
-- [.env.example](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/.env.example)
-- [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/typeorm.config.ts)
-- [Configuración de NestJS](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/main.ts)
+- [package.json](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/package.json)
+- [.env.example](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/.env.example)
+- [Configuración de TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/typeorm.config.ts)
+- [Configuración de NestJS](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/main.ts)
