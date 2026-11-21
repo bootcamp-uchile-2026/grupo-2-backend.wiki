@@ -224,7 +224,7 @@ PATCH /producers/:producerId/orders/:orderId/items/:itemId/prepare
 
 Permite registrar que un elemento del pedido correspondiente al emprendedor ha sido preparado.
 
-El identificador itemId corresponde a un registro de order_items y no al identificador general del producto.
+El identificador `itemId` corresponde a un registro de `order_items` y no al identificador general del producto.
 
 Esta distinción permite gestionar la preparación de un producto específico dentro de un pedido determinado.
 
@@ -308,7 +308,7 @@ Un emprendedor no puede marcar unilateralmente un pedido general como despachado
 
 El administrador gestiona las operaciones generales de despacho y entrega conforme a las reglas de transición de estados.
 
-BuenOrigen contempla un modelo de despacho centralizado y simulado.
+BuenOrigen contempla un modelo de despacho centralizado y simulado; estos estados describen la operación interna de la API y no acreditan una integración con una empresa de transporte.
 
 ---
 
