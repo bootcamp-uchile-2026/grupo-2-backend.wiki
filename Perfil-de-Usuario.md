@@ -2,257 +2,167 @@
 
 ## Funcionalidad
 
-Permite al cliente autenticado consultar y actualizar la información personal asociada a su cuenta en BuenOrigen.
-
-El perfil permite visualizar los datos personales del cliente, su información de cuenta y su saldo de puntos verdes.
-
----
+Permite al cliente autenticado consultar y actualizar su información personal en **BuenOrigen**, incluida la identificación del perfil y el saldo de Puntos Verdes. La información procede de los registros de `User`, `Customer` y los movimientos de puntos.
 
 ## Objetivo
 
-Permitir que Frontend y Mobile consulten y actualicen la información del cliente autenticado, garantizando que las operaciones se realicen exclusivamente sobre los recursos autorizados.
-
----
+Ofrecer a Frontend y Mobile un contrato seguro para consultar y actualizar el perfil del cliente, comprobando autenticación, rol y propiedad del recurso.
 
 ## Responsabilidad del Backend
 
-El Backend se encarga de:
-
-1. Identificar al usuario mediante su token JWT.
-2. Verificar que el usuario disponga del rol CUSTOMER.
-3. Validar que el perfil solicitado corresponda al usuario autenticado.
-4. Obtener la información persistida del cliente y su usuario asociado.
-5. Consultar el saldo disponible de puntos verdes.
-6. Validar la información recibida para actualizar el perfil.
-7. Verificar la unicidad del correo electrónico cuando sea modificado.
-8. Aplicar hashing mediante Argon2 cuando se actualice la contraseña.
-9. Persistir las modificaciones realizadas.
-10. Retornar la información del cliente sin exponer datos sensibles.
-
----
+1. Validar el JWT y el rol `CUSTOMER`.
+2. Verificar que el usuario autenticado sea propietario del perfil solicitado.
+3. Obtener la información del usuario y cliente desde PostgreSQL.
+4. Calcular el saldo de Puntos Verdes desde sus movimientos.
+5. Validar los cambios de datos personales y, cuando corresponda, la unicidad del correo.
+6. Aplicar Argon2 al cambiar la contraseña.
+7. Actualizar únicamente los atributos permitidos.
+8. Entregar un DTO que excluya credenciales y hashes.
 
 ## Contrato de API
 
-### Consulta del perfil
+| Método | Endpoint | DTO |
+| --- | --- | --- |
+| `GET` | `/customers/:customerId` | Respuesta `CustomerResponseDto` |
+| `PATCH` | `/customers/:customerId` | Entrada `UpdateCustomerDto`; salida `CustomerResponseDto` |
 
-**Endpoint asociado:**
+Ambas operaciones requieren un JWT válido. Consultar [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]].
 
-[GET /customers/:customerId](Endpoints#get-customerscustomerid)
-
-**DTO de salida:**
-
-[CustomerResponseDto](DTOs#customerresponsedto)
-
-### Actualización del perfil
-
-**Endpoint asociado:**
-
-[PATCH /customers/:customerId](Endpoints#patch-customerscustomerid)
-
-**DTO de entrada:**
-
-[UpdateCustomerDto](DTOs#updatecustomerdto)
-
-**DTO de salida:**
-
-[CustomerResponseDto](DTOs#customerresponsedto)
-
-Ambas operaciones requieren autenticación mediante JWT.
-
-La definición completa del método HTTP, parámetros y respuestas se encuentra centralizada en [[Endpoints]].
-
-La estructura completa de los datos de entrada y salida se encuentra centralizada en [[DTOs]].
-
----
-
-## Datos del perfil
-
-El perfil del cliente se construye a partir de la información almacenada en las entidades User y Customer, junto con el saldo obtenido de los movimientos de puntos verdes.
-
-| Atributo | Descripción |
-| --- | --- |
-| `id` | Identificador único del cliente. |
-| `userId` | Identificador del usuario asociado. |
-| `firstName` | Nombre del cliente. |
-| `lastName` | Apellido del cliente. |
-| `email` | Correo electrónico. |
-| `phone` | Número telefónico. |
-| `role` | Rol del usuario. |
-| `isActive` | Estado de la cuenta. |
-| `profileFileId` | Identificador del archivo asociado a la imagen de perfil, cuando corresponda. |
-| `greenPoints` | Saldo disponible de puntos verdes. |
-
-La contraseña y su hash no forman parte de la información devuelta al cliente.
-
----
-
-## Actualización de información personal
-
-El cliente puede modificar los siguientes atributos de su perfil:
-
-| Atributo | Descripción |
-| --- | --- |
-| `firstName` | Actualizar nombre. |
-| `lastName` | Actualizar apellido. |
-| `email` | Actualizar correo electrónico. |
-| `phone` | Actualizar número telefónico. |
-| `password` | Actualizar contraseña. |
-
-La actualización se realiza mediante el método HTTP PATCH, permitiendo modificar únicamente los atributos informados en la solicitud.
-
-Los atributos que no se incluyen en la solicitud conservan sus valores actuales.
-
-El cliente no puede modificar directamente su identificador, rol, estado de cuenta ni saldo de puntos verdes mediante este endpoint.
-
----
-
-## Autenticación y autorización
-
-Las solicitudes deben incorporar un token JWT válido mediante la cabecera HTTP Authorization.
+### Encabezado de autenticación
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-El Backend utiliza los siguientes componentes:
+`customerId` identifica un perfil de cliente; **no necesariamente coincide** con el identificador de `User` incluido en el JWT. La validación de propiedad relaciona ambas entidades.
+
+## Datos de perfil
+
+| Campo | Descripción |
+| --- | --- |
+| `id` | Identificador del cliente |
+| `userId` | Identificador del usuario asociado |
+| `firstName`, `lastName` | Nombre y apellido |
+| `email` | Correo electrónico |
+| `phone` | Teléfono |
+| `role` | Rol de usuario |
+| `isActive` | Estado de la cuenta |
+| `profileFileId` | Referencia opcional al archivo de imagen de perfil |
+| `greenPoints` | Saldo calculado desde movimientos |
+
+La forma y opcionalidad exacta de cada atributo se establecen en `CustomerResponseDto`. No se expone la contraseña ni su hash.
+
+## Actualización parcial
+
+Mediante `PATCH /customers/:customerId` pueden modificarse, de acuerdo con `UpdateCustomerDto`, los campos `firstName`, `lastName`, `email`, `phone` y `password`.
+
+```http
+PATCH /customers/6
+Authorization: Bearer <access_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "firstName": "Camila",
+  "phone": "+56912345678"
+}
+```
+
+El JSON es ilustrativo; el endpoint debe comprobar que el cliente `6` pertenece al usuario autenticado. Los campos omitidos conservan su valor. El cliente no puede cambiar mediante este endpoint su identificador, rol, estado de cuenta ni saldo de puntos.
+
+## Imagen de perfil
+
+La **carga de imagen de perfil está implementada** en el Backend del Hito 3; no debe seguir apareciendo como pendiente. La administración del archivo se realiza mediante las operaciones de archivos y asociaciones que correspondan en el contrato vigente, **no como un campo binario arbitrario del PATCH de datos personales**.
+
+Las pruebas del despliegue documentaron carga física en el almacenamiento persistente, asociación al perfil y recuperación de recursos privados con JWT. Consultar [[Endpoints]], [[DTOs]] y [[Despliegue]] para identificar las rutas vigentes de archivos.
+
+## Autenticación y autorización
 
 | Componente | Responsabilidad |
 | --- | --- |
-| `JwtAuthGuard` | Validar la autenticación del usuario. |
-| `RolesGuard` | Verificar los roles autorizados para la operación. |
-| `@Roles()` | Declarar los roles permitidos. |
-| `@CurrentUser()` | Recuperar la información del usuario autenticado. |
-| `validateOwnership()` | Verificar la propiedad del perfil solicitado. |
+| `JwtAuthGuard` | Autenticación de la solicitud |
+| `RolesGuard`, `@Roles()` | Comprobación de rol |
+| `@CurrentUser()` | Identificación de usuario autenticado |
+| `CustomersService` | Relación entre usuario y perfil, validaciones y actualización |
 
-El identificador del usuario autenticado y el identificador del cliente corresponden a entidades diferentes.
+El rol `CUSTOMER` no basta por sí solo para acceder a la información de otro cliente: también se valida la **propiedad del perfil**.
 
-Por este motivo, el Backend verifica que el usuario identificado mediante el token JWT se encuentre asociado al perfil de cliente solicitado.
-
----
-
-## Persistencia de la información
+## Modelo de datos y persistencia
 
 | Tabla | Responsabilidad |
 | --- | --- |
-| `users` | Almacenar los datos personales, credenciales, rol y estado del usuario. |
-| `customers` | Representar el perfil de cliente asociado al usuario. |
-| `green_point_movements` | Registrar los movimientos utilizados para calcular el saldo de puntos verdes. |
+| `users` | Datos personales, credenciales, rol y actividad |
+| `customers` | Perfil vinculado al usuario |
+| `green_point_movements` | Movimientos que permiten obtener el saldo |
+| Tablas de archivos y sus asociaciones | Referencias de imagen de perfil, cuando corresponda |
 
-El saldo de puntos verdes se calcula a partir de los movimientos registrados en PostgreSQL.
-
-Las direcciones, favoritos, pedidos, devoluciones y valoraciones se administran mediante sus respectivos dominios y endpoints.
-
----
+Direcciones, carrito, compras, valoraciones, devoluciones y favoritos poseen operaciones propias, sin confundirse con la actualización del perfil.
 
 ## Reglas de negocio
 
-- El cliente debe estar autenticado para consultar o actualizar su perfil.
-- La cuenta debe encontrarse activa.
-- El cliente únicamente puede acceder a su propio perfil.
-- Los datos personales deben cumplir las validaciones establecidas en los DTOs.
-- El correo electrónico debe ser único.
-- Las contraseñas deben almacenarse mediante hashing con Argon2.
-- La contraseña y su hash no deben incluirse en las respuestas de la API.
-- Las actualizaciones parciales deben conservar los atributos no modificados.
-- El cliente no puede modificar directamente su rol ni el estado de su cuenta.
-- El saldo de puntos verdes debe obtenerse a partir de los movimientos registrados.
-- El cliente no puede modificar directamente su saldo de puntos verdes.
-- La administración de otros recursos asociados a la cuenta se realiza mediante sus respectivos endpoints.
-
----
+- Se requiere JWT válido, usuario activo y rol autorizado.
+- El cliente solo puede consultar y modificar su propio perfil.
+- La contraseña se guarda mediante Argon2, nunca en texto plano.
+- El correo debe continuar siendo único.
+- Las actualizaciones parciales preservan los campos no enviados.
+- La respuesta no incluye hash ni contraseña.
+- El saldo de Puntos Verdes proviene de los movimientos registrados y no puede editarse directamente.
+- La imagen de perfil se administra mediante la funcionalidad de archivos ya implementada.
 
 ## Respuestas HTTP
 
 | Código | Situación |
 | --- | --- |
-| `200 OK` | Consulta o actualización exitosa. |
-| `400 Bad Request` | Identificadores o datos de entrada inválidos. |
-| `401 Unauthorized` | Autenticación inválida o inexistente. |
-| `403 Forbidden` | Acceso a un perfil no autorizado. |
-| `404 Not Found` | Perfil de cliente no encontrado. |
-| `409 Conflict` | Correo electrónico previamente registrado. |
-| `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
+| `200 OK` | Consulta o actualización satisfactoria |
+| `400 Bad Request` | Identificador o información inválida |
+| `401 Unauthorized` | JWT ausente o inválido |
+| `403 Forbidden` | Acceso a perfil ajeno o rol no autorizado |
+| `404 Not Found` | Perfil inexistente |
+| `409 Conflict` | Correo electrónico duplicado |
+| `500 Internal Server Error` | Error interno inesperado |
 
----
-
-## Relación con la página de Mi Cuenta
+## Flujo funcional
 
 ```mermaid
 flowchart TD
-    A[Usuario autenticado] --> B[Perfil de Usuario]
-
-    B --> C[GET /customers/:customerId]
-    C --> D[JwtAuthGuard]
-    D --> E[RolesGuard]
-    E --> F[Validar propiedad del perfil]
-
-    F --> G{Acceso autorizado}
-
-    G -->|No| H[Respuesta de error]
-    G -->|Si| I[Consultar informacion del cliente]
-
-    I --> J[Consultar saldo de puntos verdes]
-    J --> K[CustomerResponseDto]
-    K --> L[Mostrar perfil]
-
-    L --> M{Modificar informacion}
-
-    M -->|No| L
-    M -->|Si| N[Editar datos personales]
-
-    N --> O[PATCH /customers/:customerId]
-    O --> P[Autenticacion y autorizacion]
-    P --> Q[Validacion UpdateCustomerDto]
-    Q --> R[Validar propiedad del perfil]
-
-    R --> S{Actualizacion permitida}
-
-    S -->|No| T[Respuesta de error]
-    S -->|Si| U[Actualizar informacion]
-
-    U --> V[(PostgreSQL)]
-    V --> W[CustomerResponseDto]
-    W --> L
+    A[Cliente autenticado] --> B[GET /customers/:customerId]
+    B --> C[JwtAuthGuard y RolesGuard]
+    C --> D[Validar propiedad]
+    D --> E{Autorizado}
+    E -->|No| F[Error de acceso]
+    E -->|Si| G[Consultar User y Customer]
+    G --> H[Calcular saldo de puntos]
+    H --> I[CustomerResponseDto]
+    I --> J{Actualizar datos}
+    J -->|No| K[Mostrar perfil]
+    J -->|Si| L[PATCH /customers/:customerId]
+    L --> M[Validar UpdateCustomerDto y propiedad]
+    M --> N[Persistir cambios]
+    N --> I
 ```
-
----
 
 ## Componentes Backend relacionados
 
 | Componente | Responsabilidad |
 | --- | --- |
-| `CustomersModule` | Organización de los componentes del dominio de clientes. |
-| `CustomersController` | Recepción de solicitudes de consulta y actualización. |
-| `CustomersService` | Lógica de negocio y validaciones de propiedad. |
-| `UpdateCustomerDto` | Validación de datos de actualización. |
-| `CustomerResponseDto` | Contrato de respuesta del perfil del cliente. |
-| `CustomerEntity` | Representación persistente del cliente. |
-| `UserEntity` | Representación persistente del usuario asociado. |
-| `GreenPointMovementEntity` | Registro de movimientos de puntos verdes. |
-| `JwtAuthGuard` | Autenticación de solicitudes protegidas. |
-| `RolesGuard` | Autorización basada en roles. |
-| `CurrentUser` | Identificación del usuario autenticado. |
-
----
+| `CustomersModule`, `CustomersController` | Organización y rutas del cliente |
+| `CustomersService` | Consulta, actualización y validación de propiedad |
+| `UpdateCustomerDto`, `CustomerResponseDto` | Contratos |
+| `CustomerEntity`, `UserEntity` | Persistencia del perfil y usuario |
+| `GreenPointMovementEntity` | Movimientos de puntos |
+| `JwtAuthGuard`, `RolesGuard`, `CurrentUser` | Seguridad |
 
 ## Estado de implementación
 
-| Funcionalidad | Estado |
+| Funcionalidad | Estado documentado |
 | --- | --- |
-| Consulta del perfil | Implementado |
-| Actualización parcial del perfil | Implementado |
-| Autenticación mediante JWT | Implementado |
-| Autorización por roles | Implementado |
-| Validación de propiedad | Implementado |
-| Validación de correo electrónico único | Implementado |
-| Actualización de contraseña | Implementado |
-| Hashing mediante Argon2 | Implementado |
-| Consulta del saldo de puntos verdes | Implementado |
-| Persistencia en PostgreSQL | Implementado |
-| Documentación en Swagger | Implementado |
-| Carga de imagen de perfil | Pendiente de implementación |
-
----
+| Consulta y actualización parcial del perfil | Implementado |
+| JWT, roles y validación de propiedad | Implementado |
+| Correo único y actualización segura de contraseña | Implementado |
+| Consulta de saldo de Puntos Verdes | Implementado |
+| PostgreSQL y Swagger | Implementado |
+| **Carga y recuperación de imagen de perfil** | **Implementado** |
 
 ## Referencias
 
@@ -264,6 +174,7 @@ flowchart TD
 - [[Mis Compras]]
 - [[Devoluciones]]
 - [[Puntos Verdes]]
+- [[Despliegue]]
 - [[Modelo de Datos]]
 - [[Módulos y Dominios]]
 - [[Servicios de la API]]
