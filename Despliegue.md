@@ -28,7 +28,7 @@ Durante las pruebas del Hito 3 se verificó:
 
 Estas comprobaciones permiten verificar la disponibilidad del Backend y el funcionamiento de operaciones que requieren comunicación con PostgreSQL, autenticación y almacenamiento de archivos.
 
-La publicación definitiva de la versión estable se encuentra asociada al proceso de cierre del Hito 3.
+La entrega del Backend está identificada mediante el tag Git `v3.0.1` y la imagen publicada `sebackend/ecotienda-backend:v3.0.1`. La publicación de estos artefactos no demuestra, por sí sola, que esa misma imagen esté ejecutándose actualmente en Oracle Cloud; esa correspondencia debe verificarse en el contenedor de la máquina virtual.
 
 ## 3. Infraestructura
 
@@ -44,7 +44,7 @@ La publicación definitiva de la versión estable se encuentra asociada al proce
 | Motor de base de datos | PostgreSQL 18.6 |
 | ORM | TypeORM |
 | Repositorio GitHub | `bootcamp-uchile-2026/grupo-2-backend` |
-| Repositorio Docker Hub | `zavaletedocker/ecotienda-backend` |
+| Repositorio Docker Hub | `sebackend/ecotienda-backend` |
 | Directorio del proyecto | `/home/bootcamp/proyectos/grupo-2-backend` |
 | Directorio de almacenamiento | `/home/bootcamp/storage/ecotienda` |
 | Configuración de producción | `docker-compose.oracle.yml` |
@@ -131,25 +131,25 @@ Las versiones del proyecto se organizan de la siguiente manera:
 | --- | --- |
 | Hito 1 | `1.0.0` |
 | Hito 2 | `2.0.0` |
-| Hito 3 | `3.0.0` |
+| Hito 3 | `3.0.1` |
 
-La versión del Hito 3 se encuentra registrada en el archivo `package.json`:
+La versión de la aplicación correspondiente a la entrega se encuentra registrada en `package.json`:
 
 ```json
 {
   "name": "grupo-2-backend",
-  "version": "3.0.0"
+  "version": "3.0.1"
 }
 ```
 
-Para la publicación de una versión estable, se debe mantener la correspondencia entre los siguientes elementos:
+Para la entrega del Backend se estableció la siguiente correspondencia entre los artefactos versionados:
 
-| Elemento | Identificador previsto para el Hito 3 |
+| Elemento | Identificador de la entrega |
 | --- | --- |
-| Versión de `package.json` | `3.0.0` |
-| Tag Git | `v3.0.0` |
-| Etiqueta de imagen Docker | `3.0.0` |
-| Imagen Docker | `zavaletedocker/ecotienda-backend:3.0.0` |
+| Versión de `package.json` | `3.0.1` |
+| Tag Git | `v3.0.1` |
+| Etiqueta de imagen Docker | `v3.0.1` |
+| Imagen Docker | `sebackend/ecotienda-backend:v3.0.1` |
 
 La documentación OpenAPI/Swagger identifica la versión de la API como `3.0`.
 
@@ -302,7 +302,7 @@ La estructura de la base de datos se administra mediante migraciones de TypeORM,
 synchronize: false
 ```
 
-El procedimiento utilizado para ejecutar las migraciones en producción debe registrarse de forma separada, considerando que las migraciones destinadas a insertar datos de prueba no deben ejecutarse indiscriminadamente en este ambiente.
+La imagen de ejecución contiene código compilado en `dist/`. Las migraciones de producción deben utilizar la configuración de TypeORM y los scripts compatibles con los archivos compilados. Las migraciones que incorporan datos de prueba requieren revisión explícita antes de ejecutarse en producción; no debe suponerse que todas contienen una validación automática de `NODE_ENV`.
 
 Consultar: [[Migraciones y Datos de Prueba]].
 
@@ -348,33 +348,31 @@ El proyecto dispone de un repositorio público en Docker Hub destinado a la publ
 | Elemento | Configuración |
 | --- | --- |
 | Registro de imágenes | Docker Hub |
-| Usuario | `zavaletedocker` |
+| Usuario | `sebackend` |
 | Repositorio | `ecotienda-backend` |
-| Nombre de la imagen | `zavaletedocker/ecotienda-backend` |
+| Nombre de la imagen | `sebackend/ecotienda-backend` |
 | Visibilidad | Pública |
-| Enlace | [Repositorio Docker Hub](https://hub.docker.com/r/zavaletedocker/ecotienda-backend) |
-| Versiones disponibles | [Tags de imágenes](https://hub.docker.com/r/zavaletedocker/ecotienda-backend/tags) |
+| Enlace | [Repositorio Docker Hub](https://hub.docker.com/r/sebackend/ecotienda-backend) |
+| Versiones disponibles | [Tags de imágenes](https://hub.docker.com/r/sebackend/ecotienda-backend/tags) |
 
-Durante el Hito 3 se verificó la publicación de una imagen identificada mediante una etiqueta correspondiente al SHA abreviado de un commit del repositorio.
+Para la entrega del Hito 3 se publicó la imagen con el tag `v3.0.1`, correspondiente al tag Git del mismo nombre.
 
 ### 8.2. Versionado de imágenes
 
 Para las versiones estables de BuenOrigen Backend se considera una estrategia de versionado semántico, manteniendo la correspondencia entre la versión de la aplicación, los tags de Git y las etiquetas de las imágenes Docker.
 
-Para la entrega del Hito 3 se contempla la siguiente configuración:
+La configuración efectivamente publicada para la entrega es:
 
 | Componente | Identificador |
 | --- | --- |
-| Versión en `package.json` | `3.0.0` |
-| Tag Git | `v3.0.0` |
-| Etiqueta de imagen Docker | `3.0.0` |
-| Imagen Docker | `zavaletedocker/ecotienda-backend:3.0.0` |
+| Versión en `package.json` | `3.0.1` |
+| Tag Git | `v3.0.1` |
+| Etiqueta de imagen Docker | `v3.0.1` |
+| Imagen Docker | `sebackend/ecotienda-backend:v3.0.1` |
 
 Esta estrategia permite identificar el código fuente correspondiente a cada versión estable y mantener la trazabilidad entre el repositorio GitHub, Docker Hub y el ambiente de producción.
 
-La versión `3.0.0` de `package.json` se encuentra confirmada.
-
-La publicación de la imagen con la etiqueta definitiva y la creación del tag Git deben verificarse durante el cierre del Hito 3.
+El tag `v3.0.1` corresponde al commit `ff7e7ec`; la imagen con la misma etiqueta se publicó en Docker Hub y se probó localmente. Para comprobar el artefacto ejecutado en Oracle es necesario inspeccionar el contenedor activo.
 
 ### 8.3. Preparación de la versión estable
 
@@ -392,16 +390,16 @@ Para consultar los tags disponibles:
 git tag -l
 ```
 
-Para identificar el commit asociado a la versión del Hito 3, una vez creado el tag:
+Para identificar el commit asociado al tag del Hito 3:
 
 ```bash
-git rev-list -n 1 v3.0.0
+git rev-list -n 1 v3.0.1
 ```
 
 Para seleccionar el código correspondiente a la versión estable:
 
 ```bash
-git switch --detach v3.0.0
+git switch --detach v3.0.1
 ```
 
 La construcción debe realizarse desde un árbol de trabajo limpio y utilizando el código correspondiente a la versión aprobada.
@@ -416,18 +414,19 @@ El procedimiento de creación y aprobación de versiones estables se documenta e
 
 La imagen del Backend se construye utilizando el `Dockerfile` ubicado en la raíz del repositorio.
 
-Para construir la imagen correspondiente a la versión `3.0.0`:
+Ejemplo de construcción de la imagen asociada a la entrega (desde el código del tag):
 
 ```bash
-docker build -t zavaletedocker/ecotienda-backend:3.0.0 .
+docker build --platform linux/amd64 -t sebackend/ecotienda-backend:v3.0.1 .
 ```
 
 | Parámetro | Descripción |
 | --- | --- |
 | `docker build` | Construye una imagen a partir del Dockerfile. |
+| `--platform linux/amd64` | Selecciona la arquitectura utilizada para la imagen de entrega. |
 | `-t` | Asigna un nombre y una etiqueta a la imagen. |
-| `zavaletedocker/ecotienda-backend` | Identifica el repositorio de imágenes en Docker Hub. |
-| `3.0.0` | Identifica la versión de la aplicación. |
+| `sebackend/ecotienda-backend` | Identifica el repositorio de imágenes en Docker Hub. |
+| `v3.0.1` | Identifica la etiqueta de la imagen. |
 | `.` | Establece el directorio actual como contexto de construcción. |
 
 Para comprobar las imágenes disponibles localmente:
@@ -450,15 +449,15 @@ Las credenciales y los tokens de acceso a Docker Hub no deben incorporarse al c�
 
 ### 8.6. Publicación de la imagen
 
-Una vez construida y verificada la imagen correspondiente a la versión estable, se publica mediante:
+La publicación de una imagen versionada se realiza mediante:
 
 ```bash
-docker push zavaletedocker/ecotienda-backend:3.0.0
+docker push sebackend/ecotienda-backend:v3.0.1
 ```
 
 La imagen publicada puede consultarse en:
 
-https://hub.docker.com/r/zavaletedocker/ecotienda-backend/tags
+https://hub.docker.com/r/sebackend/ecotienda-backend/tags
 
 Docker Hub permite consultar las etiquetas disponibles, el tamaño de las imágenes, su fecha de actualización y su identificador digest.
 
@@ -466,28 +465,28 @@ Docker Hub permite consultar las etiquetas disponibles, el tamaño de las imáge
 
 Las imágenes publicadas pueden descargarse desde cualquier ambiente que disponga de Docker, una arquitectura compatible y acceso al registro.
 
-Para descargar la imagen correspondiente a la versión `3.0.0`, una vez publicada:
+Para descargar la imagen publicada:
 
 ```bash
-docker pull zavaletedocker/ecotienda-backend:3.0.0
+docker pull sebackend/ecotienda-backend:v3.0.1
 ```
 
-La descarga permite disponer de la aplicación compilada y de sus dependencias de ejecución, sin necesidad de clonar ni compilar el repositorio en el ambiente de destino.
+La descarga permite disponer de la aplicación compilada y sus dependencias sin compilar el código en el ambiente de destino. La imagen de la entrega fue comprobada localmente en `linux/amd64`; otras arquitecturas requieren una imagen compatible.
 
 ### 8.8. Integración con Docker Compose
 
 El ambiente de producción utiliza el archivo `docker-compose.oracle.yml` para administrar los servicios del Backend y PostgreSQL.
 
-Para utilizar la imagen versionada publicada en Docker Hub, el servicio `backend` debe referenciar la versión correspondiente mediante la propiedad `image`:
+Para utilizar esta imagen en Oracle Cloud, el servicio `backend` debe referenciarla mediante la propiedad `image`:
 
 ```yaml
 backend:
-  image: zavaletedocker/ecotienda-backend:3.0.0
+  image: sebackend/ecotienda-backend:v3.0.1
 ```
 
 Esta configuración forma parte del servicio Backend y no reemplaza las demás propiedades definidas en Docker Compose.
 
-La actualización de la aplicación se realiza modificando la etiqueta de la imagen, descargando la versión correspondiente y recreando el contenedor del Backend.
+La actualización de la aplicación se realiza modificando la referencia de imagen, descargando la versión correspondiente y recreando el contenedor del Backend. No se debe asumir que esta actualización ya fue ejecutada en Oracle sin inspeccionar el contenedor activo.
 
 Este mecanismo permite mantener la configuración de PostgreSQL, la red interna y los mecanismos de almacenamiento persistente, sin necesidad de reconstruir la aplicación en el servidor.
 
@@ -513,14 +512,15 @@ La utilización conjunta de estos elementos permite mantener la correspondencia 
 
 | Comprobación | Estado |
 | --- | --- |
-| Repositorio público en Docker Hub | Verificado |
-| Publicación de imagen del Backend | Verificada |
-| Imagen identificada mediante SHA abreviado | Verificada |
-| Versión `3.0.0` en `package.json` | Confirmada |
-| Creación del tag Git `v3.0.0` | Pendiente |
-| Publicación de la imagen con etiqueta `3.0.0` | Pendiente de confirmar |
-| Correspondencia entre las versiones de Git y Docker Hub | Pendiente de verificar |
-| Actualización de producción mediante imagen versionada | Pendiente de verificar |
+| Tag Git `v3.0.1` | Creado y asociado a `ff7e7ec` |
+| Versión `3.0.1` de la aplicación | Confirmada en la entrega |
+| Imagen `sebackend/ecotienda-backend:v3.0.1` | Publicada en Docker Hub |
+| Descarga y ejecución de imagen `linux/amd64` | Verificada localmente |
+| Correspondencia Git, imagen Docker y versión interna | Verificada para los artefactos publicados |
+| Contenedor Oracle actualizado a la imagen `v3.0.1` | No acreditado en los antecedentes disponibles |
+| Actualización del servicio Oracle mediante cambio de imagen | Procedimiento documentado; ejecución no acreditada |
+
+La prueba de la imagen publicada y la verificación de una VM remota son evidencias diferentes. El estado real del servidor se consulta con `docker inspect` y las verificaciones funcionales posteriores.
 
 ## 9. Actualización del despliegue
 
@@ -564,10 +564,10 @@ Ejemplo:
 
 ```yaml
 backend:
-  image: zavaletedocker/ecotienda-backend:3.0.0
+  image: sebackend/ecotienda-backend:v3.0.1
 ```
 
-La actualización corresponde exclusivamente a la referencia de la imagen utilizada por el Backend.
+En este procedimiento se modifica únicamente la referencia de imagen del servicio Backend.
 
 No es necesario modificar los volúmenes de PostgreSQL, la red interna ni el directorio persistente de imágenes para actualizar únicamente la versión del Backend.
 
@@ -676,7 +676,7 @@ flowchart TD
     J -->|"No"| L
 ```
 
-Este procedimiento debe validarse mediante una actualización efectiva de la imagen desplegada.
+El diagrama representa el procedimiento de actualización. Su realización en el servidor debe documentarse con la referencia de la imagen desplegada, los logs y pruebas funcionales.
 
 ## 10. Verificación del servicio
 
@@ -779,7 +779,7 @@ Una respuesta HTTP `200 OK` permite comprobar la disponibilidad del recurso cons
 | URL base de la API | http://159.112.150.143:3004 |
 | Swagger UI | http://159.112.150.143:3004/api |
 | OpenAPI JSON | http://159.112.150.143:3004/api-json |
-| Docker Hub | https://hub.docker.com/r/zavaletedocker/ecotienda-backend |
+| Docker Hub | https://hub.docker.com/r/sebackend/ecotienda-backend |
 
 El acceso externo a Swagger fue verificado durante las pruebas del Hito 3.
 
@@ -912,7 +912,7 @@ Para ello:
 
 La referencia de la imagen anterior debe obtenerse desde las versiones disponibles en:
 
-https://hub.docker.com/r/zavaletedocker/ecotienda-backend/tags
+https://hub.docker.com/r/sebackend/ecotienda-backend/tags
 
 Después de modificar la referencia:
 
@@ -961,38 +961,33 @@ El parámetro `-v` elimina los volúmenes administrados por Docker Compose y pue
 
 ## 13. Estado de las verificaciones
 
-| Comprobación | Estado |
+Las verificaciones siguientes distinguen entre las pruebas documentadas del entorno Oracle y los artefactos de entrega publicados fuera del servidor.
+
+| Comprobación | Estado documentado |
 | --- | --- |
-| Máquina virtual Oracle Cloud disponible | Verificada |
-| Acceso SSH | Verificado |
-| Acceso al directorio del proyecto | Verificado |
+| Máquina virtual Oracle Cloud disponible y acceso SSH | Verificado |
 | Docker Compose de producción | Revisado |
-| Backend operativo | Verificado |
-| Conexión con PostgreSQL mediante operaciones de la API | Verificada |
-| Configuración de volumen PostgreSQL | Revisada |
+| Backend accesible en Oracle | Verificado durante las pruebas descritas |
+| Comunicación de la API con PostgreSQL | Verificada mediante operaciones de la API |
 | Configuración de almacenamiento de imágenes | Verificada |
-| Acceso externo a Swagger | Verificado |
-| Acceso externo a OpenAPI JSON | Pendiente de confirmar |
-| Registro de clientes | Verificado |
+| Acceso externo a Swagger | Verificado durante las pruebas |
+| Registro y consulta de clientes | Verificado |
 | Autenticación JWT | Verificada |
-| Consulta de cliente autenticado | Verificada |
 | Recuperación de imágenes privadas | Verificada |
-| Repositorio público en Docker Hub | Verificado |
-| Publicación de imagen del Backend en Docker Hub | Verificada |
-| Versión `3.0.0` en `package.json` | Confirmada |
-| Tag Git `v3.0.0` | Pendiente |
-| Publicación de imagen con etiqueta `3.0.0` | Pendiente de confirmar |
-| Correspondencia entre package.json, tag Git e imagen Docker | Pendiente de verificar |
-| Actualización del despliegue mediante cambio de imagen | Pendiente de verificar |
-| Verificación directa del contenedor PostgreSQL | Pendiente de confirmar |
-| Procedimiento de migraciones en producción | Pendiente de confirmar |
-| Persistencia tras recrear los contenedores | Pendiente de verificar |
-| Acceso mediante HTTPS | Mejora pendiente |
-| Reversión de una versión | Pendiente de validar |
+| Tag Git `v3.0.1` | Confirmado |
+| Imagen Docker `sebackend/ecotienda-backend:v3.0.1` | Publicada y verificada localmente |
+| Imagen `v3.0.1` efectivamente ejecutada en la VM | No confirmada mediante `docker inspect` en los antecedentes revisados |
+| Actualización de Oracle mediante cambio de imagen | Procedimiento documentado, sin evidencia directa de ejecución |
+| Migraciones ejecutadas en producción | Estado específico de la VM no acreditado |
+| Persistencia en Oracle después de recrear contenedores | No acreditada |
+| HTTPS | No implementado en el acceso HTTP documentado |
+| Reversión práctica de una versión en Oracle | No acreditada |
 
-## 14. Criterio de cierre
+Estas distinciones no implican que las operaciones no se hayan realizado: indican cuáles cuentan con evidencia en la documentación revisada.
 
-El despliegue correspondiente al Hito 3 debe contar con:
+## 14. Criterios de verificación del despliegue
+
+Para respaldar la instalación y una actualización reproducible en Oracle Cloud, conviene conservar evidencia de:
 
 - Backend operativo en Oracle Cloud.
 - PostgreSQL disponible y correctamente configurado.
@@ -1002,11 +997,11 @@ El despliegue correspondiente al Hito 3 debe contar con:
 - Imagen versionada publicada en Docker Hub.
 - Correspondencia entre las versiones de la aplicación, Git y Docker.
 - Procedimiento reproducible de actualización del despliegue.
-- Evidencia de actualización mediante una nueva imagen.
+- Imagen efectivamente ejecutada en la VM, identificada mediante `docker inspect`.
 - Verificación del funcionamiento del Backend después de la actualización.
 - Documentación de instalación, configuración, versionado y despliegue.
 
-El seguimiento de estas actividades se realiza mediante las issues del proyecto y el flujo de trabajo descrito en [[Flujo de Git]].
+El seguimiento de estas actividades se realiza mediante las issues del proyecto y el flujo de trabajo descrito en [[Flujo de Git]]. La evidencia de una imagen publicada no reemplaza la comprobación de su ejecución en Oracle.
 
 ## 15. Referencias
 
@@ -1027,7 +1022,7 @@ El seguimiento de estas actividades se realiza mediante las issues del proyecto 
 | --- | --- |
 | Repositorio Backend | [GitHub](https://github.com/bootcamp-uchile-2026/grupo-2-backend) |
 | Versiones Git | [Tags de GitHub](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tags) |
-| Registro de imágenes | [Docker Hub](https://hub.docker.com/r/zavaletedocker/ecotienda-backend) |
-| Versiones de imágenes | [Tags de Docker Hub](https://hub.docker.com/r/zavaletedocker/ecotienda-backend/tags) |
+| Registro de imágenes | [Docker Hub](https://hub.docker.com/r/sebackend/ecotienda-backend) |
+| Versiones de imágenes | [Tags de Docker Hub](https://hub.docker.com/r/sebackend/ecotienda-backend/tags) |
 | Swagger de producción | [Swagger UI](http://159.112.150.143:3004/api) |
 | Especificación OpenAPI | [OpenAPI JSON](http://159.112.150.143:3004/api-json) |
