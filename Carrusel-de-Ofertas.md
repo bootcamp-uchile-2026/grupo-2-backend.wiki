@@ -1,554 +1,285 @@
 # Carrusel de Ofertas
 
-La funcionalidad **Carrusel de Ofertas** permite que la página de inicio de **BuenOrigen** presente productos que actualmente poseen un precio de oferta.
+## Introducción
 
-Desde la perspectiva Backend, esta funcionalidad consiste en identificar los productos que poseen un `precioOferta`, calcular la información relacionada con el descuento y devolver los datos necesarios para que Frontend y Mobile puedan representarlos.
+La funcionalidad **Carrusel de Ofertas** proporciona a las aplicaciones Frontend y Mobile información de productos que tienen una oferta vigente en el catálogo de **BuenOrigen**. El Backend determina qué productos cumplen los criterios de oferta y entrega sus datos mediante una API REST. El diseño visual del carrusel, sus animaciones, controles de navegación y disposición de tarjetas corresponden a las aplicaciones consumidoras.
 
-La construcción visual del carrusel, su navegación, animaciones y comportamiento corresponden a Frontend y Mobile.
-
----
-
-# Objetivo
-
-Proporcionar a Frontend y Mobile la información necesaria para mostrar productos en oferta en la página de inicio de BuenOrigen.
+Durante el Hito 3, la funcionalidad fue integrada al catálogo persistido en **PostgreSQL**, utilizando **NestJS** y **TypeORM**. Por lo tanto, la documentación del Hito 2 basada en arreglos en memoria, nombres de clases en español y la sola presencia de `precioOferta` ya no describe la implementación vigente.
 
 ---
 
-# Estado
+## 1. Objetivo
 
- **Implementado**
+Permitir que Frontend y Mobile consulten los productos con ofertas vigentes para presentarlos en la página de inicio u otras secciones del catálogo, sin implementar las reglas de selección de ofertas en cada aplicación consumidora.
 
-La funcionalidad se encuentra implementada actualmente mediante:
+## 2. Estado y componentes
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoOfertaDto[]
+**Implementado en el Backend.** La operación está integrada al dominio de productos.
+
+```mermaid
+flowchart TD
+    A["Frontend / Mobile"] -->|"GET /products/offers"| B["ProductsController"]
+    B --> C["ProductsService"]
+    C --> D["TypeORM"]
+    D --> E[("PostgreSQL")]
+    E --> D
+    D --> C
+    C -->|"Resultados del catálogo"| B
+    B --> A
 ```
 
----
+| Componente | Responsabilidad |
+|---|---|
+| `ProductsController` | Exponer la operación HTTP de consulta de ofertas. |
+| `ProductsService` | Aplicar los criterios de negocio y obtener los productos correspondientes. |
+| TypeORM | Consultar los registros persistidos del catálogo. |
+| PostgreSQL | Conservar precios, períodos de oferta, estado y demás atributos de los productos. |
+| Frontend / Mobile | Representar visualmente el carrusel utilizando la respuesta de la API. |
 
-# Responsabilidad Backend
-
-Actualmente el Backend debe:
-
-- Consultar los productos disponibles en el catálogo.
-- Identificar los productos que poseen un `precioOferta`.
-- Obtener el precio original del producto.
-- Obtener el precio con descuento.
-- Calcular el porcentaje de descuento.
-- Transformar cada producto al contrato `ProductoOfertaDto`.
-- Retornar una lista con los productos en oferta.
-- Retornar una lista vacía si no existen productos en oferta.
+Consultar [[Módulos y Dominios]] y [[Servicios de la API]].
 
 ---
 
-# Contrato de API
+## 3. Contrato de API
 
-## Endpoint
+### Endpoint
 
 ```http
-GET /productos/ofertas
+GET /products/offers
 ```
 
-Página relacionada:
+**Acceso:** público; no requiere token JWT para consultar el catálogo.
 
-[[Carrusel de Ofertas]]
+La ruta no recibe parámetros de identificación en el path ni requiere un cuerpo de solicitud.
 
-## Datos de entrada
-
-La operación no requiere:
-
-```text
-Body
-Parámetros de ruta
-Query Parameters
+```bash
+curl -i http://localhost:3000/products/offers
 ```
 
-## DTO de salida
+El contrato exacto de respuesta, sus propiedades, la paginación y los posibles parámetros de consulta deben consultarse en Swagger y en el código de `ProductsController`. No se reproduce aquí un DTO antiguo como si correspondiera a la versión actual.
 
-```typescript
-ProductoOfertaDto[]
-```
+| Recurso | Dirección local |
+|---|---|
+| Swagger UI | `http://localhost:3000/api` |
+| Especificación OpenAPI | `http://localhost:3000/api-json` |
 
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra en:
-
-[[DTOs]]
+Consultar [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]].
 
 ---
 
-# Criterio Actual para Determinar una Oferta
+## 4. Responsabilidades del Backend
 
-Actualmente un producto es considerado en oferta cuando:
+La funcionalidad contempla las siguientes responsabilidades:
 
-```typescript
-producto.precioOferta !== null
-```
+- Obtener información de productos desde la base de datos relacional.
+- Identificar las ofertas vigentes según los atributos de precio y período registrados.
+- Aplicar las condiciones de visibilidad del catálogo definidas por el servicio.
+- Proporcionar la información necesaria para representar cada producto en la interfaz.
+- Mantener el contrato de respuesta de la API separado de las entidades de persistencia.
+- Responder correctamente cuando no existen productos que cumplan los criterios.
 
-Conceptualmente:
-
-```text
-Producto
-   |
-   v
-¿precioOferta !== null?
-   |
- +---+---+
- |       |
-Sí       No
- |       |
- v       v
-Oferta   No se incluye
-```
-
-Por ejemplo:
-
-```typescript
-{
-  precio: 12990,
-  precioOferta: 9990
-}
-```
-
-corresponde a un producto en oferta.
-
-Mientras que:
-
-```typescript
-{
-  precio: 12990,
-  precioOferta: null
-}
-```
-
-no será incluido en la respuesta del endpoint.
+El Backend **no** implementa el componente visual, el desplazamiento horizontal ni las animaciones del carrusel.
 
 ---
 
-# Flujo de la Operación
+## 5. Identificación de ofertas vigentes
 
-Conceptualmente:
+A diferencia del Hito 2, el modelo actual contempla los atributos de ofertas:
 
-```text
-GET /productos/ofertas
-          |
-          v
- ProductosController
-          |
-          v
-  ProductosService
-          |
-          | filter()
-          v
-precioOferta !== null
-          |
-          | map()
-          v
-Calcular información
-    de descuento
-          |
-          v
-ProductoOfertaDto[]
-          |
-          v
-       200 OK
+| Campo del modelo | Propósito |
+|---|---|
+| `price` | Precio general del producto, expresado en pesos chilenos. |
+| `offer_price` | Precio de oferta, cuando corresponde. |
+| `offer_start_at` | Fecha y hora de inicio de la oferta. |
+| `offer_end_at` | Fecha y hora de término de la oferta. |
+| `is_active` | Estado del producto dentro del catálogo. |
+| `stock` | Cantidad disponible del producto. |
+
+La distinción entre **tener un precio de oferta registrado** y **tener una oferta vigente** es importante: la sola existencia de `offer_price` no basta para representar la validez temporal cuando se utilizan fechas de inicio y término.
+
+De manera conceptual, la consulta debe considerar que el precio de oferta y el período de vigencia satisfagan las reglas del servicio. La comparación exacta de límites de fecha, las condiciones de stock y el ordenamiento efectivo se determinan por la implementación de `ProductsService`; no se presentan aquí como condiciones SQL textuales verificadas.
+
+```mermaid
+flowchart TD
+    A["Consultar catálogo en PostgreSQL"] --> B["Evaluar condiciones de oferta"]
+    B --> C{"¿Oferta vigente según reglas del servicio?"}
+    C -->|Sí| D["Incluir producto en resultados"]
+    C -->|No| E["Excluir del conjunto de ofertas"]
+    D --> F["Construir respuesta de la API"]
+    E --> F
+    F --> G["Frontend / Mobile"]
 ```
+
+Consultar [[Modelo de Datos]] y [[Servicios de la API]].
 
 ---
 
-# Procesamiento en ProductosService
+## 6. Precios y descuento
 
-La operación principal corresponde a:
+En el catálogo, el precio general y el precio de oferta se registran en **pesos chilenos**, como valores enteros. Una interfaz puede utilizar ambos valores para mostrar el ahorro al comprador.
 
-```typescript
-obtenerProductosEnOferta(): ProductoOfertaDto[]
-```
+### Cálculo conceptual
 
-Primero se seleccionan los productos cuyo `precioOferta` no sea `null`.
+El porcentaje de descuento se obtiene de la siguiente expresión:
 
-Conceptualmente:
+\[
+\text{Descuento (\%)} = \frac{\text{Precio original} - \text{Precio de oferta}}{\text{Precio original}} \times 100
+\]
 
-```typescript
-const productosEnOferta = this.productos.filter(
-  (producto) => producto.precioOferta !== null,
-);
-```
-
-Posteriormente, cada producto se transforma a:
+Por ejemplo, con un precio original de **$12.990** y uno de oferta de **$9.990**:
 
 ```text
-ProductoOfertaDto
+Precio original:  $12.990
+Precio de oferta: $ 9.990
+Diferencia:       $ 3.000
+Descuento:        ≈ 23,09 %
+```
+
+Si se redondea al entero más cercano, la cifra mostrada sería **23 %**.
+
+**Importante:** el cálculo y el redondeo anteriores son ilustrativos. La documentación proporcionada no acredita por sí sola si el porcentaje se entrega calculado desde el Backend, con qué nombre de propiedad, o si lo calcula la aplicación consumidora. El contrato efectivo debe verificarse en Swagger y en los DTOs de salida.
+
+---
+
+## 7. Flujo de consulta
+
+El flujo funcional puede resumirse así:
+
+1. Frontend o Mobile solicita `GET /products/offers`.
+2. `ProductsController` recibe la solicitud y delega su procesamiento.
+3. `ProductsService` consulta el catálogo persistido mediante TypeORM.
+4. El servicio selecciona los productos que cumplen los criterios de oferta vigentes.
+5. El Backend construye la respuesta según el contrato de la operación.
+6. La aplicación consumidora utiliza los resultados para representar el carrusel.
+
+```mermaid
+sequenceDiagram
+    participant Cliente as Frontend / Mobile
+    participant Controller as ProductsController
+    participant Service as ProductsService
+    participant DB as PostgreSQL
+    Cliente->>Controller: GET /products/offers
+    Controller->>Service: Consultar ofertas
+    Service->>DB: Consulta mediante TypeORM
+    DB-->>Service: Productos correspondientes
+    Service-->>Controller: Datos de respuesta
+    Controller-->>Cliente: Respuesta HTTP
 ```
 
 ---
 
-# Cálculo del Porcentaje de Descuento
+## 8. Ejemplo de solicitud y respuesta
 
-El porcentaje de descuento se calcula utilizando:
-
-```text
-precioOriginal
-precioDescuento
-```
-
-Conceptualmente:
-
-```text
-(precioOriginal - precioDescuento)
----------------------------------- × 100
-          precioOriginal
-```
-
-El resultado se redondea al número entero más cercano.
-
-En la implementación se utiliza:
-
-```typescript
-Math.round(
-  ((producto.precio - precioOferta) / producto.precio) * 100,
-)
-```
-
----
-
-## Ejemplo
-
-Si un producto posee:
-
-```text
-Precio original:    $12.990
-Precio de oferta:    $9.990
-```
-
-la diferencia corresponde a:
-
-```text
-12.990 - 9.990 = 3.000
-```
-
-Luego:
-
-```text
-3.000
------- × 100 ≈ 23,09 %
-12.990
-```
-
-Al aplicar:
-
-```typescript
-Math.round()
-```
-
-el resultado será:
-
-```text
-23 %
-```
-
-Por lo tanto, el DTO devolverá:
-
-```json
-{
-  "precioOriginal": 12990,
-  "precioDescuento": 9990,
-  "descuentoPorcentaje": 23
-}
-```
-
----
-
-# DTO de Salida
-
-La operación utiliza:
-
-```text
-ProductoOfertaDto
-```
-
-con la siguiente estructura:
-
-```typescript
-export class ProductoOfertaDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precioOriginal: number;
-  precioDescuento: number;
-  descuentoPorcentaje: number;
-  imagenUrl: string;
-}
-```
-
-El endpoint no devuelve directamente el modelo completo `Producto`.
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   | seleccionar y transformar datos
-   v
-ProductoOfertaDto
-   |
-   v
-Frontend / Mobile
-```
-
----
-
-# Ejemplo de Solicitud
+### Solicitud
 
 ```http
-GET /productos/ofertas
+GET /products/offers
 ```
 
----
+Una operación exitosa se consulta habitualmente con **HTTP 200 OK**. Si no existen ofertas disponibles, la aplicación debe contemplar un estado vacío.
 
-# Ejemplo de Respuesta
+El siguiente objeto es **un ejemplo conceptual de presentación**, no una transcripción del JSON devuelto por el endpoint:
 
 ```json
-[
-  {
-    "id": 1,
-    "marca": "EcoWear",
-    "nombre": "Polera de algodón",
-    "precioOriginal": 12990,
-    "precioDescuento": 9990,
-    "descuentoPorcentaje": 23,
-    "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
-  }
-]
+{
+  "id": 1,
+  "name": "Polera de algodón",
+  "price": 12990,
+  "offerPrice": 9990
+}
 ```
 
-Respuesta HTTP:
-
-```text
-200 OK
-```
+Los nombres, campos adicionales y estructura de envoltura de la respuesta real deben obtenerse de la especificación OpenAPI. No se deben reutilizar campos antiguos como `marca`, `precioOriginal`, `precioDescuento` o `imagenUrl` sin confirmar que pertenecen al contrato vigente.
 
 ---
 
-# Resultado sin Productos en Oferta
+## 9. Ausencia de ofertas
 
-Si ningún producto posee:
+La ausencia de productos que cumplan los criterios de oferta **no implica por sí misma un error de negocio**. Frontend y Mobile deben poder representar un carrusel vacío, ocultarlo o mostrar un mensaje alternativo según sus decisiones de interfaz.
 
-```typescript
-precioOferta !== null
-```
-
-el Backend devuelve:
-
-```json
-[]
-```
-
-Esto corresponde a una respuesta válida y no a un error.
-
-La respuesta HTTP continúa siendo:
-
-```text
-200 OK
-```
-
-Conceptualmente:
-
-```text
-Productos
-    |
-    v
-¿Existen productos con precioOferta?
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-DTO[]  []
-  \     /
-   \   /
-    v v
-  200 OK
-```
+No se fija aquí que la respuesta literal sea `[]`, porque el contrato de catálogo podría utilizar una estructura paginada o un objeto contenedor. El comportamiento exacto debe comprobarse en Swagger o mediante una prueba del endpoint.
 
 ---
 
-# Reglas de Negocio Actuales
+## 10. Validaciones y reglas relacionadas
 
-Actualmente las reglas implementadas son:
+Las ofertas forman parte del catálogo y se relacionan con otras reglas implementadas en BuenOrigen:
 
-1. El producto debe poseer un `precioOferta` distinto de `null`.
-2. `precio` corresponde al precio original.
-3. `precioOferta` corresponde al precio con descuento.
-4. El porcentaje de descuento es calculado por el Backend.
-5. El porcentaje se redondea al entero más cercano.
+- **Precio y vigencia:** el modelo considera precio general, precio de oferta y fechas.
+- **Estado de producto:** las consultas públicas aplican las condiciones de visibilidad definidas por el servicio.
+- **Stock:** las compras verifican la disponibilidad real; visualizar una oferta no reserva unidades.
+- **Checkout:** la confirmación de una compra vuelve a validar precios, disponibilidad y condiciones aplicables.
+- **Persistencia:** la información se obtiene de PostgreSQL y no de arreglos en memoria.
+- **Autorización:** la consulta pública es diferente de las operaciones de creación y modificación de productos, reservadas a los roles habilitados.
 
----
+La visualización de una oferta no equivale a confirmar el precio final de una compra futura: las condiciones pueden variar entre la consulta del catálogo y el checkout.
 
-# Vigencia de las Ofertas
-
-Actualmente el modelo y la lógica implementada **no utilizan fechas de inicio o término de una oferta**.
-
-Por lo tanto, en la implementación actual:
-
-```text
-precioOferta !== null
-        |
-        v
-Producto en oferta
-```
-
-No se comprueba todavía:
-
-```text
-fechaInicioOferta
-fechaTerminoOferta
-estadoOferta
-```
-
-Por esta razón, el concepto de "oferta vigente" corresponde actualmente a la existencia de un `precioOferta`.
+Consultar [[Carrito de Compras]], [[Mis Compras]] y [[Servicios de la API]].
 
 ---
 
-# Posibles Mejoras Futuras
+## 11. Pruebas funcionales
 
-Si posteriormente las reglas de negocio necesitan controlar temporalmente las ofertas, podrán incorporarse propiedades como:
+Desde el entorno local puede consultarse la operación con:
 
-```typescript
-fechaInicioOferta: Date;
-fechaTerminoOferta: Date;
+```bash
+curl -i http://localhost:3000/products/offers
 ```
 
-Entonces la lógica podría evolucionar conceptualmente hacia:
+La validación de la funcionalidad puede considerar los siguientes escenarios:
 
-```text
-precioOferta existe
-        +
-fecha actual >= fechaInicioOferta
-        +
-fecha actual <= fechaTerminoOferta
-        |
-        v
- Oferta vigente
-```
+| Escenario | Aspecto por comprobar |
+|---|---|
+| Producto con oferta vigente | El producto aparece en la respuesta cuando cumple las reglas de visibilidad. |
+| Producto sin precio de oferta | No se presenta como oferta. |
+| Oferta todavía no iniciada | No se considera vigente cuando el período lo impide. |
+| Oferta vencida | No se considera vigente una vez finalizado el período correspondiente. |
+| Sin ofertas disponibles | Se obtiene un resultado vacío conforme al contrato del endpoint. |
+| Precio o stock modificados | La respuesta refleja el estado persistido del catálogo. |
 
-También podrán evaluarse reglas adicionales como:
-
-- Estado de publicación del producto.
-- Stock disponible.
-- Estado activo de la oferta.
-- Cantidad máxima de productos del carrusel.
-- Priorización de determinadas ofertas.
-
-Estas reglas deberán incorporarse únicamente cuando sean requeridas por BuenOrigen.
+Esta tabla establece **casos de verificación**, no afirma que todos hayan sido ejecutados individualmente en esta revisión.
 
 ---
 
-# Documentación Swagger
+## 12. Swagger y documentación técnica
 
-El endpoint se encuentra documentado en Swagger mediante:
+La operación forma parte de la documentación OpenAPI generada por NestJS mediante `@nestjs/swagger`. Allí pueden consultarse la ruta, la estructura de respuesta y los parámetros que admita la implementación.
 
-```typescript
-@ApiOperation()
-@ApiOkResponse()
-```
+| Documento | Información |
+|---|---|
+| [[Endpoints]] | Inventario de rutas y niveles de acceso. |
+| [[DTOs]] | Contratos de entrada, salida y consulta. |
+| [[OpenAPI y Swagger]] | Uso de la interfaz y documentación OpenAPI. |
+| [[Modelo de Datos]] | Atributos relacionales del catálogo y las ofertas. |
+| [[Servicios de la API]] | Reglas y procesamiento del dominio Productos. |
 
-La respuesta exitosa se encuentra documentada como:
-
-```typescript
-ProductoOfertaDto[]
-```
-
-Conceptualmente:
-
-```text
-@ApiOperation()
-      |
-      v
-Describe la operación
-
-
-@ApiOkResponse()
-      |
-      v
-Documenta 200 OK
-      |
-      v
-ProductoOfertaDto[]
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
+**Código fuente:** [ProductsController](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/products/products.controller.ts) · [Módulo de productos](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/products)
 
 ---
 
-# Relación con la Página de Inicio
+## 13. Relación con la página de inicio
 
-La funcionalidad puede representarse de la siguiente forma:
-
-```text
-Página de Inicio
-      |
-      v
-Carrusel de Ofertas
-      |
-      v
-GET /productos/ofertas
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoOfertaDto[]
-      |
-      v
-Frontend / Mobile
+```mermaid
+flowchart LR
+    A["Página de inicio"] --> B["Carrusel de ofertas"]
+    B --> C["GET /products/offers"]
+    C --> D["ProductsController"]
+    D --> E["ProductsService"]
+    E --> F[("PostgreSQL")]
 ```
+
+La ubicación, el diseño y el comportamiento del carrusel son decisiones de Frontend y Mobile. El Backend ofrece el recurso para que ambas aplicaciones utilicen información coherente del catálogo.
 
 ---
 
-# Relación con la Arquitectura
-
-La funcionalidad pertenece al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoOfertaDto[]
-```
-
-Páginas relacionadas:
+## Documentación relacionada
 
 - [[Endpoints]]
 - [[DTOs]]
 - [[Servicios de la API]]
 - [[OpenAPI y Swagger]]
 - [[Módulos y Dominios]]
+- [[Modelo de Datos]]
+- [[Búsqueda de Productos]]
+- [[Carrito de Compras]]
+
