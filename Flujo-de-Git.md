@@ -4,121 +4,116 @@
 
 Esta página documenta la metodología de trabajo colaborativo utilizada en **BuenOrigen Backend**, basada en GitFlow y acordada entre los equipos de Backend, Frontend y Mobile.
 
-Su propósito es organizar el desarrollo, facilitar la revisión de cambios, mantener versiones estables de la aplicación y asegurar la trazabilidad de las actividades del proyecto.
+Su propósito es organizar el desarrollo, facilitar la revisión de cambios, mantener versiones publicables de la aplicación y asegurar la trazabilidad de las actividades del proyecto.
 
 ## 2. Repositorio y herramientas de colaboración
 
 | Elemento | Configuración |
-| --- | --- |
+|---|---|
 | Control de versiones | Git |
 | Plataforma de colaboración | GitHub |
 | Repositorio | `bootcamp-uchile-2026/grupo-2-backend` |
 | Tablero del proyecto | GitHub Projects `grupo-2` |
-| Metodología | GitFlow |
+| Metodología de referencia | GitFlow |
 | Versionado | Semantic Versioning |
 | Registro de imágenes | Docker Hub |
 
 ## 3. Estrategia de ramas
 
-La metodología GitFlow establece dos ramas principales y tres categorías de ramas de apoyo.
+La metodología GitFlow utiliza dos ramas principales y ramas de apoyo para funcionalidades, preparación de versiones y correcciones.
 
 | Rama | Propósito |
-| --- | --- |
-| `main` | Mantener la versión estable y publicada de la aplicación. |
-| `develop` | Integración continua de los cambios desarrollados por el equipo. |
-| `feature/*` | Desarrollo de nuevas funcionalidades. |
-| `release/*` | Preparación y validación de una versión estable. |
-| `hotfix/*` | Correcciones urgentes de producción. |
+|---|---|
+| `main` | Contener las entregas publicadas y sus tags. |
+| `develop` | Integrar los cambios desarrollados por el equipo. |
+| `feature/*` | Desarrollar nuevas funcionalidades. |
+| `release/*` | Preparar y validar una entrega. |
+| `hotfix/*` | Corregir problemas urgentes de una versión publicada. |
 
-Las ramas `feature/*` se originan desde `develop`, mientras que las ramas `hotfix/*` se originan desde `main`.
+Como convención general, las ramas `feature/*` parten desde `develop` y las ramas `hotfix/*` parten desde `main`. Las ramas `release/*` forman parte del flujo de referencia y pueden utilizarse durante la preparación de entregas.
 
 ### 3.1. Flujo general
 
 ```mermaid
 flowchart LR
-    A["feature/*"]
-    B["develop"]
-    C["release/*"]
-    D["main"]
-
-    A -->|"Pull Request"| B
-    B -->|"Preparación de versión"| C
-    C -->|"QA y aprobación"| D
-    C -->|"Reintegración"| B
+    A["feature/*"] -->|"Pull Request"| B["develop"]
+    B -->|"Preparación de entrega"| C["release/*"]
+    C -->|"Revisión y aprobación"| D["main"]
+    C -->|"Reintegración de correcciones"| B
 ```
 
-Las funcionalidades se integran inicialmente en `develop`. Cuando se prepara una nueva versión, se crea una rama `release/*` para realizar las pruebas y correcciones correspondientes antes de publicar en `main`.
+El diagrama describe el **flujo GitFlow de referencia**. No implica que todas las entregas del proyecto hayan utilizado necesariamente una rama `release/*` ni que todas las verificaciones hayan sido realizadas por un equipo independiente de QA.
 
 ## 4. Administración de issues y backlog
 
 Las actividades del Backend se gestionan mediante GitHub Issues y GitHub Projects.
 
-Antes de comenzar una actividad, se debe:
+Para cada actividad corresponde:
 
-1. Revisar los issues existentes y el tablero del proyecto.
-2. Crear un issue cuando no exista uno que cubra el requerimiento.
+1. Revisar las issues existentes y el tablero del proyecto.
+2. Crear una issue cuando no exista una que cubra el requerimiento.
 3. Definir su alcance y criterios de aceptación.
 4. Mantener actualizado su estado durante el desarrollo.
-5. Relacionar el Pull Request con el issue correspondiente.
-6. Cerrar el issue una vez cumplidos sus criterios de aceptación.
+5. Relacionar el Pull Request con la issue correspondiente.
+6. Verificar los criterios de aceptación antes de cerrar la issue.
 
 ```mermaid
 flowchart LR
     A["Issue"] --> B["Backlog"]
-    B --> C["Rama"]
-    C --> D["Desarrollo"]
+    B --> C["Rama de trabajo"]
+    C --> D["Desarrollo y pruebas"]
     D --> E["Pull Request"]
     E --> F["Revisión e integración"]
-    F --> G["Cierre"]
+    F --> G["Cierre de la issue"]
 ```
+
+El estado **Done** en un tablero y el estado **Closed** de una issue son elementos distintos; conviene mantenerlos coherentes y respaldarlos con la verificación correspondiente.
 
 ## 5. Convenciones de trabajo
 
 ### 5.1. Nombres de ramas
 
-La metodología GitFlow contempla las siguientes convenciones:
-
 | Tipo | Ejemplo |
-| --- | --- |
-| Nueva funcionalidad | `feature/12345-catalogo-productos` |
-| Preparación de versión | `release/3.0.0` |
-| Corrección urgente | `hotfix/12345-error-carrito` |
+|---|---|
+| Nueva funcionalidad | `feature/catalogo-productos` |
+| Corrección | `fix/validaciones-carrito` |
+| Refactorización | `refactor/servicio-productos` |
+| Documentación | `docs/actualizar-wiki` |
+| Pruebas | `test/checkout` |
+| Preparación de entrega | `release/3.0.0` |
+| Corrección urgente | `hotfix/error-carrito` |
 
-Como convenciones complementarias, el equipo Backend utiliza ramas con los prefijos `fix/`, `refactor/`, `docs/` y `test/`, según el propósito de la actividad.
-
-Durante el desarrollo también se utilizan nombres descriptivos, manteniendo la asociación con los issues mediante GitHub Projects y los Pull Requests.
+El nombre debe describir claramente el objetivo. La relación con la issue puede establecerse mediante la descripción del Pull Request, independientemente de que el identificador de la issue aparezca en el nombre de la rama.
 
 ### 5.2. Commits
 
-Los mensajes de commit se redactan en español y deben describir brevemente los cambios realizados.
+Los mensajes de commit se redactan en español y describen brevemente el cambio realizado.
 
 Ejemplos:
 
 ```text
-feat: implementar carrito de compras
-fix: corregir validaciones
-refactor: reorganizar servicio de productos
-docs: actualizar documentación de la API
-test: agregar pruebas de validación
+Implementar carrito de compras
+Corregir validaciones
+Reorganizar servicio de productos
+Actualizar documentación de la API
+Agregar pruebas de validación
 ```
 
-La asociación con los issues se realiza mediante los Pull Requests y el backlog del proyecto.
+También pueden utilizarse prefijos descriptivos (`feat:`, `fix:`, `docs:`), pero el criterio principal es mantener mensajes claros y comprensibles para el equipo.
 
 ### 5.3. Nombres técnicos
 
-Las clases, entidades, interfaces, DTOs, propiedades, métodos y demás identificadores del código se escriben en inglés.
+Las clases, entidades, interfaces, DTO, propiedades, métodos y demás identificadores del código se escriben en inglés.
 
-Las descripciones de actividades, documentación y mensajes de commit se redactan en español.
+Las descripciones de actividades y la documentación se redactan principalmente en español.
 
 Las modificaciones de los contratos de la API deben coordinarse con Frontend y Mobile.
 
 ## 6. Secuencia de trabajo
 
-La metodología acordada establece ocho etapas para el desarrollo y publicación de versiones.
+### 6.1. Crear una rama de trabajo
 
-### 6.1. Crear la rama feature
-
-Actualizar `develop` y crear una rama dedicada a la funcionalidad correspondiente.
+Actualizar `develop` y crear una rama para la actividad:
 
 ```bash
 git switch develop
@@ -128,53 +123,61 @@ git switch -c feature/descripcion
 
 ### 6.2. Desarrollar y probar
 
-Implementar la funcionalidad y realizar las comprobaciones necesarias antes de publicar los cambios.
+Implementar el cambio y comprobar su funcionamiento antes de publicarlo.
 
-Las verificaciones pueden incluir compilación, pruebas automatizadas, pruebas de endpoints, consultas a PostgreSQL y revisión de la documentación.
+Según el alcance, las verificaciones pueden incluir:
 
-### 6.3. Pull Request hacia develop
+- Compilación de NestJS.
+- Validaciones y pruebas de endpoints en Swagger.
+- Pruebas de autenticación y autorización.
+- Consultas y comprobaciones en PostgreSQL.
+- Revisión de migraciones y persistencia.
+- Pruebas automatizadas cuando correspondan.
+- Actualización de documentación.
 
-Publicar la rama y crear un Pull Request hacia `develop`.
+### 6.3. Crear el Pull Request
 
-Cada Pull Request debe ser revisado por otro integrante del equipo. Las observaciones deben resolverse antes de integrar los cambios.
+Publicar la rama:
 
-### 6.4. Crear la rama release
+```bash
+git push -u origin feature/descripcion
+```
 
-Cuando `develop` se encuentre preparado para una entrega, crear una rama `release/*` destinada a la preparación de la versión estable.
+Crear un Pull Request hacia `develop`, describiendo el propósito, los cambios y las verificaciones realizadas. Resolver las observaciones antes de integrarlo.
 
-Ejemplo:
+### 6.4. Preparar una entrega
+
+Cuando `develop` está preparado, revisar los cambios incluidos y establecer la estrategia de integración hacia `main`.
+
+El flujo GitFlow tradicional contempla una rama `release/*`, por ejemplo:
 
 ```text
 release/3.0.0
 ```
 
-### 6.5. Validar la versión
+Esta etapa también debe contemplar la comprobación de que la documentación, la configuración de despliegue y la versión de la aplicación correspondan al código que se publicará.
 
-QA realiza las pruebas funcionales e integradas sobre la rama release.
+### 6.5. Validar y corregir
 
-La validación debe considerar el funcionamiento de la aplicación, sus componentes y la integración entre Backend, Frontend y Mobile.
+Antes de la entrega, comprobar las funcionalidades comprometidas y corregir los hallazgos.
 
-### 6.6. Corregir hallazgos
+La integración con Frontend y Mobile se documenta según las verificaciones efectivamente realizadas por cada equipo; disponer de endpoints funcionales no equivale por sí solo a certificar todos los flujos de ambas aplicaciones.
 
-Las observaciones identificadas durante QA deben corregirse en la rama release.
+### 6.6. Publicar en `main`
 
-Estas correcciones deben reflejarse posteriormente en `develop`.
+Integrar los cambios aprobados en `main` mediante Pull Request y crear el tag correspondiente sobre el commit de entrega.
 
-### 6.7. Publicar en main
+### 6.7. Sincronizar `develop`
 
-Una vez aprobada la versión, crear un Pull Request desde la rama release hacia `main` y etiquetar la versión estable mediante un tag Git.
+Después de publicar cambios o correcciones desde la rama de entrega, comprobar que `develop` contenga los ajustes necesarios. La igualdad de contenido entre ramas no implica necesariamente que sus historiales de commits sean idénticos, especialmente cuando se utilizan *squash merges*.
 
-### 6.8. Cerrar la release
+### 6.8. Actualizar el backlog
 
-Reintegrar los cambios de la release en `develop` y eliminar la rama una vez completado el flujo.
+Registrar los resultados y respaldos, actualizar la documentación y cerrar formalmente las issues cuyos criterios de aceptación estén cumplidos.
 
-Actualizar el backlog y la documentación correspondiente.
+## 7. Correcciones urgentes
 
-## 7. Correcciones urgentes de producción
-
-Cuando se identifica un problema crítico en una versión estable, se utiliza una rama `hotfix/*` creada desde `main`.
-
-Una vez implementada y validada la corrección, los cambios deben incorporarse tanto en `main` como en `develop`.
+Para corregir un problema crítico en una entrega publicada, GitFlow contempla una rama `hotfix/*` creada desde `main`.
 
 ```mermaid
 flowchart LR
@@ -183,76 +186,93 @@ flowchart LR
     B --> D["develop"]
 ```
 
-Este mecanismo permite corregir problemas de producción sin perder los cambios durante el desarrollo de futuras versiones.
+Las correcciones deben verificarse y quedar disponibles tanto para la versión publicada como para el desarrollo posterior.
 
 ## 8. Versionado semántico
 
-BuenOrigen Backend utiliza versionado semántico para identificar las versiones de la aplicación.
+BuenOrigen Backend utiliza el esquema de versionado:
 
 ```text
 MAJOR.MINOR.PATCH
 ```
 
 | Componente | Propósito |
-| --- | --- |
+|---|---|
 | MAJOR | Cambios incompatibles. |
-| MINOR | Incorporación de funcionalidades compatibles. |
+| MINOR | Funcionalidades compatibles con la versión anterior. |
 | PATCH | Correcciones compatibles de errores. |
 
-Las versiones de la aplicación se registran en `package.json` y las versiones estables del código se identifican mediante tags Git.
+Las versiones de la aplicación se registran en `package.json`; los puntos de entrega del repositorio se identifican mediante tags Git.
 
-| Entrega | Versión de referencia |
-| --- | --- |
+### Referencias de entrega
+
+| Entrega | Identificador de referencia |
+|---|---|
 | Hito 1 | `1.0.0` |
 | Hito 2 | `2.0.0` |
-| Hito 3 | `3.0.0` |
+| Hito 3 | `3.0.1` |
 
-Ejemplo de creación y publicación de un tag después de aprobar una versión estable:
+La corrección de la entrega del Hito 3 quedó identificada con el tag `v3.0.1`, asociado al commit `ff7e7ec`. Este tag se conserva como referencia del código entregado; las modificaciones posteriores de documentación no requieren moverlo.
+
+Para consultar los tags disponibles:
 
 ```bash
-git tag -a v3.0.0 -m "Entrega Hito 3"
-git push origin v3.0.0
+git tag --list
 ```
+
+Para inspeccionar el commit correspondiente a la entrega:
+
+```bash
+git show --no-patch v3.0.1
+```
+
+No es necesario recrear ni sobrescribir un tag que ya fue publicado.
 
 ## 9. Versionado de imágenes y despliegue
 
-Las imágenes Docker deben construirse a partir de versiones estables del código y publicarse en Docker Hub.
+Las imágenes Docker se construyen a partir del código preparado para la entrega y se publican en Docker Hub.
 
-El proceso debe mantener la correspondencia entre la versión de la aplicación, el tag Git y la etiqueta de la imagen Docker.
+Es importante mantener correspondencia entre la versión declarada en la aplicación, el tag Git y la etiqueta de Docker.
 
-Ejemplo de correspondencia:
+| Elemento | Referencia del Hito 3 |
+|---|---|
+| `package.json` | `3.0.1` |
+| Tag Git | `v3.0.1` |
+| Commit | `ff7e7ec` |
+| Etiqueta Docker | `v3.0.1` |
+| Imagen Docker | `sebackend/ecotienda-backend:v3.0.1` |
 
-| Elemento | Identificador |
-| --- | --- |
-| `package.json` | `3.0.0` |
-| Tag Git | `v3.0.0` |
-| Etiqueta Docker | `3.0.0` |
-| Imagen Docker | `zavaletedocker/ecotienda-backend:3.0.0` |
+La imagen fue publicada en Docker Hub y se verificó su descarga y ejecución local para la arquitectura `linux/amd64`.
 
 ```mermaid
 flowchart LR
-    A["Versión estable"] --> B["Tag Git"]
-    B --> C["Imagen Docker"]
+    A["Código de entrega"] --> B["Tag Git"]
+    B --> C["Imagen Docker versionada"]
     C --> D["Docker Hub"]
-    D --> E["Oracle Cloud"]
+    D --> E["Servidor de despliegue"]
 ```
 
-La publicación de imágenes facilita la distribución y actualización de la aplicación sin necesidad de reconstruir el código fuente directamente en el servidor.
+La publicación en Docker Hub facilita distribuir la aplicación sin reconstruir el Backend directamente desde el código fuente en cada servidor.
 
-Los procedimientos correspondientes se documentan en [[Docker]] y [[Despliegue]].
+**Publicar una imagen y verificar su ejecución en un servidor remoto son actividades distintas.** El despliegue debe comprobarse mediante los servicios, contenedores, migraciones y endpoints que correspondan al entorno utilizado.
+
+La integración con una pasarela de pagos reales no forma parte de la implementación actual del Backend.
+
+Consultar [[Docker]] y [[Despliegue]].
 
 ## 10. Acuerdos de trabajo colaborativo
 
-La metodología GitFlow establece los siguientes acuerdos:
-
 | Acuerdo | Descripción |
-| --- | --- |
-| Protección de ramas | Evitar commits directos sobre `develop` y `main`. |
+|---|---|
+| Protección de ramas | Evitar modificaciones directas sobre `develop` y `main`. |
 | Revisión colaborativa | Revisar los Pull Requests antes de integrar los cambios. |
 | Una rama, un objetivo | Mantener un propósito concreto para cada rama. |
-| Sin saltos en el flujo | Integrar las funcionalidades en `develop` y validarlas mediante una release antes de publicar en `main`. |
+| Trazabilidad | Relacionar los cambios con issues y Pull Requests. |
+| Verificación | Registrar las comprobaciones realizadas. |
+| Coordinación | Informar a Frontend y Mobile los cambios de contratos y servicios. |
+| Versionado | No sobrescribir los tags de entregas ya publicadas. |
 
-Adicionalmente, los integrantes deben mantener actualizado el backlog, coordinar los cambios que afecten a otras aplicaciones y registrar las comprobaciones realizadas.
+El flujo debe adaptarse a los acuerdos y necesidades concretas del equipo, conservando la trazabilidad del desarrollo.
 
 ## 11. Referencias
 
@@ -271,4 +291,4 @@ Adicionalmente, los integrantes deben mantener actualizado el backlog, coordinar
 - [GitHub Issues](https://github.com/bootcamp-uchile-2026/grupo-2-backend/issues)
 - [Pull Requests](https://github.com/bootcamp-uchile-2026/grupo-2-backend/pulls)
 - [Tags Git](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tags)
-- [Docker Hub](https://hub.docker.com/r/zavaletedocker/ecotienda-backend)
+- [Docker Hub](https://hub.docker.com/r/sebackend/ecotienda-backend/tags)
