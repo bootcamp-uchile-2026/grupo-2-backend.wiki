@@ -1,939 +1,347 @@
 # Detalle de Producto
 
-La funcionalidad **Detalle de Producto** permite que un usuario de **BuenOrigen** consulte información ampliada de un producto seleccionado desde el catálogo, la página de inicio, favoritos u otras secciones de la aplicación.
+## Introducción
 
-Desde la perspectiva Backend, esta funcionalidad consiste en recibir el identificador de un producto, verificar que exista y devolver la información necesaria para construir su vista de detalle.
+La funcionalidad **Detalle de Producto** permite que Frontend y Mobile consulten la información ampliada de un producto de **BuenOrigen** seleccionado desde el catálogo, la página de inicio, favoritos u otras secciones de la plataforma.
 
-La presentación visual, selección de opciones y demás interacciones corresponden a Frontend y Mobile.
-
----
-
-# Objetivo
-
-Permitir que Frontend y Mobile consulten la información detallada de un producto específico.
+En el Hito 3, el Backend utiliza **NestJS, TypeORM y PostgreSQL** para obtener los datos persistidos del producto y construir el contrato de respuesta. La presentación visual y las interacciones de la ficha corresponden a Frontend y Mobile.
 
 ---
 
-# Estado
+## 1. Objetivo y estado
 
-**Implementado**
+**Estado: implementado en Backend.**
 
-La funcionalidad se encuentra implementada mediante:
+Proporcionar la información necesaria para presentar la ficha de un producto, manteniendo separadas la consulta de datos, las reglas de negocio y las operaciones que modifican el carrito o generan pedidos.
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoDetalleDto
+```mermaid
+flowchart LR
+    A["Frontend / Mobile"] -->|"GET /products/:productId"| B["ProductsController"]
+    B --> C["ProductsService"]
+    C --> D["TypeORM"]
+    D --> E[("PostgreSQL")]
+    C --> F["ProductDetailDto"]
+    F --> A
 ```
 
----
-
-# Responsabilidad Backend
-
-Actualmente el Backend debe:
-
-- Recibir el identificador del producto solicitado.
-- Transformar `productoId` a un número entero.
-- Verificar que el producto exista.
-- Consultar la información asociada al producto.
-- Seleccionar los datos necesarios para representar su detalle.
-- Incluir colores y tallas cuando existan.
-- Transformar la información a `ProductoDetalleDto`.
-- Responder `404 Not Found` cuando el producto no exista.
-- Evitar modificar el producto durante una operación de consulta.
+La implementación pertenece al módulo `ProductsModule` y utiliza `ProductsController` y `ProductsService`.
 
 ---
 
-# Contrato de API
+## 2. Responsabilidades del Backend
 
-## Endpoint
+- Recibir el identificador del producto mediante un parámetro de ruta.
+- Validar el formato del identificador antes de realizar la consulta.
+- Consultar PostgreSQL mediante los componentes de persistencia de TypeORM.
+- Obtener la información general del producto y sus datos relacionados que correspondan al contrato de detalle.
+- Construir la respuesta utilizando los DTOs y las transformaciones implementadas en el dominio de productos.
+- Informar cuando el producto solicitado no exista o no pueda consultarse conforme a las reglas de acceso del servicio.
+- Mantener la operación como una consulta, sin modificar stock, carrito ni pedidos.
+
+---
+
+## 3. Contrato de API
+
+### Endpoint
 
 ```http
-GET /productos/:productoId
+GET /products/:productId
 ```
 
-Ejemplo:
+**Acceso:** público; no requiere JWT para consultar la ficha pública de un producto.
+
+**Ejemplo:**
 
 ```http
-GET /productos/25
+GET /products/25
 ```
 
-## Parámetro de Ruta
+| Elemento | Descripción |
+|---|---|
+| Método | `GET` |
+| Ruta | `/products/:productId` |
+| Parámetro de ruta | `productId` |
+| Tipo esperado | Identificador entero del producto |
+| Body | No requiere |
+| Consulta | No requiere parámetros de búsqueda |
+| Contrato de respuesta | `ProductDetailDto` |
 
-```text
-productoId
-```
-
-Tipo esperado:
-
-```text
-number
-```
-
-## DTO de salida
-
-```typescript
-ProductoDetalleDto
-```
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
+La referencia general de esta operación se encuentra en [[Endpoints]] y sus contratos se documentan en [[DTOs]] y [[OpenAPI y Swagger]].
 
 ---
 
-# Parámetro `productoId`
+## 4. Identificador y validación
 
-El Controller recibe el identificador utilizando:
-
-```typescript
-@Param('productoId', ParseIntPipe) productoId: number
-```
-
-Los parámetros recibidos mediante HTTP llegan inicialmente como texto.
-
-Por ejemplo:
+El identificador llega en la URL como texto y debe validarse antes de utilizarlo para consultar la base de datos.
 
 ```http
-GET /productos/25
+GET /products/25
 ```
 
-entrega inicialmente:
-
-```text
-"25"
-```
-
-`ParseIntPipe` transforma ese valor en:
-
-```typescript
-25
-```
-
-antes de entregarlo al método del Controller.
-
-Conceptualmente:
-
-```text
-HTTP
-"25"
- |
- v
-ParseIntPipe
- |
- v
-25
- |
- v
-ProductosController
-```
-
----
-
-# Validación mediante ParseIntPipe
-
-Si el identificador posee un formato válido:
+Un identificador numérico válido permite continuar con la búsqueda del registro. En cambio, un valor con formato incorrecto, como:
 
 ```http
-GET /productos/25
+GET /products/abc
 ```
 
-`ParseIntPipe` puede transformarlo correctamente a:
+puede producir una respuesta `400 Bad Request` mediante las validaciones de parámetros de NestJS.
+
+Cuando el identificador tiene un formato válido, pero el producto no existe, la consulta debe responder `404 Not Found` conforme al tratamiento de recursos inexistentes.
+
+```mermaid
+flowchart TD
+    A["GET /products/:productId"] --> B{"¿Identificador válido?"}
+    B -->|No| C["400 Bad Request"]
+    B -->|Sí| D["Consultar producto en PostgreSQL"]
+    D --> E{"¿Producto consultable?"}
+    E -->|No| F["404 Not Found"]
+    E -->|Sí| G["Construir ProductDetailDto"]
+    G --> H["200 OK"]
+```
+
+Las condiciones precisas de acceso y visibilidad del producto son responsabilidad del servicio; el diagrama resume el flujo funcional y no sustituye el código del controller.
+
+---
+
+## 5. Información que representa el modelo
+
+El producto se almacena en la tabla `products`, con relaciones hacia el productor, la categoría, las imágenes, los atributos de sustentabilidad y los detalles especializados.
+
+| Entidad o tabla | Información que aporta |
+|---|---|
+| `products` | Identificador, nombre, descripción, precio, oferta, stock, estado y CO₂ evitado. |
+| `categories` | Categoría a la que pertenece el producto. |
+| `producers` | Productor o emprendimiento asociado. |
+| `product_images` y `files` | Imágenes y referencias a archivos del producto. |
+| `sustainability_attributes` | Atributos sustentables vinculados al producto. |
+| Tablas de detalle especializado | Características particulares según la categoría. |
+
+La respuesta HTTP no tiene por qué exponer todas las columnas ni todas las relaciones de PostgreSQL. El Backend selecciona y transforma los datos de acuerdo con el contrato del endpoint.
+
+Consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
+
+---
+
+## 6. DTO de respuesta
+
+El contrato de detalle documentado para el Hito 3 es **`ProductDetailDto`**, que extiende `ProductSummaryDto` y agrega información específica.
+
+Entre sus propiedades documentadas se encuentran:
+
+| Propiedad | Propósito |
+|---|---|
+| Campos heredados de `ProductSummaryDto` | Información resumida del producto utilizada en el catálogo. |
+| `description` | Descripción ampliada del producto. |
+| `categoryName` | Nombre de la categoría. |
+| `imageFileIds` | Identificadores de archivos de imágenes asociados. |
+| `details` | Objeto de características especializadas o `null`, según corresponda. |
+
+Fragmento representativo del contrato:
 
 ```typescript
-25
-```
-
-Sin embargo, una solicitud como:
-
-```http
-GET /productos/abc
-```
-
-no contiene un identificador entero válido.
-
-En ese caso NestJS responde:
-
-```text
-400 Bad Request
-```
-
-antes de ejecutar la lógica de `ProductosService`.
-
-Conceptualmente:
-
-```text
-productoId
-    |
-    v
-ParseIntPipe
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-number 400 Bad Request
- |
- v
-ProductosService
-```
-
----
-
-# Búsqueda del Producto
-
-Una vez recibido un identificador válido, `ProductosService` busca el producto correspondiente.
-
-Conceptualmente:
-
-```text
-Producto[]
-    |
-    | find()
-    v
-producto.id === productoId
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Producto  undefined
-```
-
-Si el producto no existe, el Service genera:
-
-```text
-NotFoundException
-```
-
-y la API responde:
-
-```text
-404 Not Found
-```
-
----
-
-# Información del Producto
-
-Actualmente el detalle expone:
-
-| Campo | Tipo | Descripción |
-| --- | --- | --- |
-| `id` | number | Identificador único del producto |
-| `nombre` | string | Nombre del producto |
-| `precio` | number | Precio actual |
-| `descripcion` | string | Descripción del producto |
-| `imagenes` | string[] | Imágenes asociadas |
-| `colores` | string[] | Colores disponibles cuando corresponda |
-| `tallas` | string[] | Tallas disponibles cuando corresponda |
-
-Los campos:
-
-```text
-colores
-tallas
-```
-
-son opcionales.
-
----
-
-# ProductoDetalleDto
-
-La respuesta utiliza:
-
-```typescript
-export class ProductoDetalleDto {
-  id: number;
-  nombre: string;
-  precio: number;
-  descripcion: string;
-  imagenes: string[];
-  colores?: string[];
-  tallas?: string[];
+export class ProductDetailDto extends ProductSummaryDto {
+  description: string;
+  categoryName: string;
+  imageFileIds: string[];
+  details: Record<string, string | number | null> | null;
 }
 ```
 
-Por lo tanto:
+Este fragmento ilustra las propiedades adicionales conocidas, no reemplaza el archivo completo del DTO ni reproduce los decoradores Swagger.
 
-```text
-Producto
-   |
-   | seleccionar datos necesarios
-   v
-ProductoDetalleDto
-   |
-   v
-Frontend / Mobile
-```
+**Importante:** el contrato del Hito 2, `ProductoDetalleDto`, con propiedades en español como `nombre`, `imagenes`, `colores` o `tallas`, no corresponde a la estructura actual y no debe utilizarse como referencia de integración.
 
 ---
 
-# Modelo vs DTO
+## 7. Detalles especializados de productos
 
-El modelo interno `Producto` contiene información adicional utilizada por otras funcionalidades.
+BuenOrigen separa los atributos generales de cada producto de sus características específicas mediante ocho tablas especializadas.
 
-Actualmente puede incluir datos como:
+| Categoría | Tabla de detalles |
+|---|---|
+| Alimentos | `food_details` |
+| Cuidado personal | `personal_care_details` |
+| Huerto y jardín | `garden_details` |
+| Limpieza del hogar | `home_cleaning_details` |
+| Aromas y bienestar | `wellness_details` |
+| Ropa y accesorios | `clothing_details` |
+| Mascotas | `pet_details` |
+| Decoración y artesanía | `craft_details` |
 
-```text
-id
-subcategoriaId
-emprendedorId
-marca
-nombre
-descripcion
-precio
-precioOferta
-imagenUrl
-imagenes
-stock
-puntuacion
-ventasUltimoMes
-fechaCreacion
-colores
-tallas
-```
+El atributo `details` del contrato permite presentar las características que correspondan al tipo de producto. Por ejemplo, un producto de ropa puede incluir `size`, `color` y `material`, mientras que un alimento puede incluir ingredientes o alérgenos.
 
-Sin embargo, el endpoint de detalle no devuelve directamente todo el modelo.
+La correspondencia entre la categoría y su tabla especializada se administra mediante las reglas de negocio de la aplicación.
 
-Utiliza:
+### Colores, tallas y variantes
 
-```text
-ProductoDetalleDto
-```
+A diferencia del modelo anterior, **no se documentan arreglos independientes de colores y tallas como variantes de inventario**. En el modelamiento aprobado para el Hito 3, cada combinación de talla y color que se comercializa se representa como **un producto independiente**, con su propia identificación y stock.
 
-para seleccionar únicamente la información definida por su contrato.
-
-Conceptualmente:
-
-```text
-Modelo Producto
-      |
-      | contiene todos los datos
-      v
-ProductosService
-      |
-      | selecciona información
-      v
-ProductoDetalleDto
-      |
-      v
-API
-```
+Por ejemplo, una polera verde talla M y una polera negra talla L pueden registrarse como productos diferentes. El Backend no debe asumir que seleccionar otro color o talla modifica automáticamente el inventario del mismo registro.
 
 ---
 
-# Colores y Tallas
+## 8. Imágenes del producto
 
-Actualmente algunos productos pueden contener:
+Las imágenes se administran mediante `product_images` y `files`. PostgreSQL almacena sus metadatos y relaciones, mientras que el contenido físico se conserva en el directorio configurado por `BASE_ARCHIVOS`.
 
-```typescript
-colores?: string[];
-tallas?: string[];
-```
-
-Estas propiedades representan de manera simple las opciones disponibles.
-
-Ejemplo:
-
-```json
-{
-  "colores": [
-    "Negro",
-    "Blanco"
-  ],
-  "tallas": [
-    "S",
-    "M",
-    "L"
-  ]
-}
-```
-
-Si un producto no requiere estas características, las propiedades pueden no existir.
-
----
-
-# Variantes de Producto
-
-Actualmente BuenOrigen **no implementa un modelo complejo de variantes**.
-
-Por ejemplo, todavía no existe una estructura como:
-
-```text
-Producto
-   |
-   +--> Variante Negro / S
-   |       stock = 4
-   |
-   +--> Variante Negro / M
-   |       stock = 7
-   |
-   +--> Variante Blanco / S
-           stock = 2
-```
-
-Por ahora:
-
-```text
-colores
-```
-
-y:
-
-```text
-tallas
-```
-
-se representan como listas independientes.
-
-Esta estructura podrá evolucionar posteriormente si el negocio necesita manejar stock, precio u otras propiedades por combinación de variante.
-
----
-
-# Cantidad
-
-La cantidad seleccionada por el comprador **no forma parte de `ProductoDetalleDto`**.
-
-Por ejemplo:
-
-```text
-Cantidad = 2
-```
-
-corresponde a una decisión realizada por el usuario durante la interacción con Frontend o Mobile.
-
-Conceptualmente:
-
-```text
-Detalle del Producto
-        |
-        v
-Usuario selecciona cantidad
-        |
-        v
-Agregar al Carrito
-```
-
-La cantidad deberá ser enviada posteriormente a la funcionalidad del carrito.
-
----
-
-# Agregar al Carrito
-
-Desde el detalle del producto, Frontend o Mobile podrá iniciar la operación de agregar el producto al carrito.
-
-Esta funcionalidad pertenece a:
-
-[[Carrito de Compras]]
-
-El contrato actualmente identificado es:
+El DTO de detalle documenta `imageFileIds`, que permite identificar los archivos asociados. La aplicación también dispone de mecanismos de acceso a archivos y rutas públicas de imágenes, según su clasificación y visibilidad.
 
 ```http
-POST /carrito/items
+GET /files/:fileId
+GET /files/:fileId/content
 ```
 
-utilizando:
+Los identificadores deben corresponder a archivos existentes. Las URL exactas de presentación dependen de cómo el cliente utilice el contrato y los recursos de archivos disponibles.
 
-```text
-AgregarProductoCarritoDto
-```
+Consultar [[Endpoints]] y [[Componentes Transversales]].
 
-Sin embargo, la funcionalidad de Carrito se encuentra actualmente:
+---
 
-```text
-⬜ Pendiente de implementación
-```
+## 9. Precio, ofertas y disponibilidad
 
-Por lo tanto, consultar:
+Los productos cuentan con un precio base, información opcional de oferta, stock y estado de actividad.
+
+Las ofertas se representan mediante campos del modelo como `offer_price`, `offer_start_at` y `offer_end_at`. Su vigencia depende de las reglas de negocio aplicadas por el Backend; la sola existencia de un precio de oferta no basta para describir todas las condiciones temporales.
+
+El stock se almacena en PostgreSQL y se comprueba en las operaciones que lo requieren, especialmente al confirmar la compra. **Consultar el detalle no reserva ni descuenta unidades.**
+
+La forma exacta en que el DTO comunica precio efectivo y disponibilidad debe comprobarse en el contrato publicado en Swagger; no se reproducen aquí campos de salida no confirmados.
+
+Consultar [[Carrusel de Ofertas]] y [[Carrito de Compras]].
+
+---
+
+## 10. Integración con el carrito de compras
+
+El carrito **sí se encuentra implementado en el Hito 3**. Desde una ficha de producto, Frontend o Mobile puede iniciar una operación de incorporación de productos al carrito de un cliente autenticado.
 
 ```http
-GET /productos/:productoId
+POST /customers/:customerId/cart/items
 ```
 
-no modifica el carrito ni el inventario del producto.
+La operación de consulta del detalle y la incorporación al carrito tienen responsabilidades diferentes:
+
+| Operación | Efecto |
+|---|---|
+| `GET /products/:productId` | Consultar la información de un producto. |
+| `POST /customers/:customerId/cart/items` | Solicitar la incorporación de un producto al carrito del cliente. |
+| `POST /customers/:customerId/checkout` | Confirmar una compra según las validaciones y reglas del checkout. |
+
+El Backend valida la propiedad del carrito y las restricciones aplicables sobre productos, cantidades y disponibilidad. La selección visual de cantidad corresponde al cliente, pero sus límites se validan en el Backend.
+
+La regla documentada para los ítems de carrito permite entre **una y tres unidades por producto**.
+
+Consultar [[Carrito de Compras]], [[Servicios de la API]] y [[Autenticación]].
 
 ---
 
-# Consulta sin Efectos Secundarios
+## 11. Funcionalidades relacionadas con la ficha
 
-El endpoint utiliza:
+La interfaz puede combinar el detalle principal con consultas adicionales. Estas rutas corresponden a responsabilidades independientes del dominio de productos.
 
-```http
-GET
+| Funcionalidad | Endpoint | Página |
+|---|---|---|
+| Detalle principal | `GET /products/:productId` | [[Detalle de Producto]] |
+| Huella Verde | `GET /products/:productId/green-footprint` | [[Huella Verde del Producto]] |
+| Valoraciones | `GET /products/:productId/reviews` | [[Valoraciones de Producto]] |
+| Productos relacionados | `GET /products/:productId/related` | [[Productos Relacionados]] |
+
+```mermaid
+flowchart TD
+    A["Ficha de producto en Frontend / Mobile"]
+    A --> B["GET /products/:productId"]
+    A --> C["GET /products/:productId/green-footprint"]
+    A --> D["GET /products/:productId/reviews"]
+    A --> E["GET /products/:productId/related"]
+    A --> F["POST /customers/:customerId/cart/items"]
+    F --> G["Requiere JWT y autorización del cliente"]
 ```
 
-por lo que su propósito es obtener información.
-
-Consultar:
-
-```http
-GET /productos/25
-```
-
-no debe:
-
-```text
-reducir stock
-agregar al carrito
-crear pedidos
-modificar el producto
-registrar una compra
-```
-
-Conceptualmente:
-
-```text
-GET Producto
-     |
-     v
-Consultar
-     |
-     v
-Retornar información
-```
+Este diagrama representa una **posible integración de la interfaz**. No afirma que Frontend y Mobile hayan implementado todas estas llamadas de forma idéntica.
 
 ---
 
-# Flujo Completo de la Operación
+## 12. Ejemplos de consulta
+
+### Consulta válida
+
+```bash
+curl -i http://localhost:3000/products/25
+```
+
+**Resultado esperado:** `200 OK`, si el producto existe y es consultable.
+
+### Identificador inválido
+
+```bash
+curl -i http://localhost:3000/products/abc
+```
+
+**Resultado esperado:** `400 Bad Request`, conforme a la validación del identificador.
+
+### Producto inexistente
+
+```bash
+curl -i http://localhost:3000/products/999999
+```
+
+**Resultado esperado:** `404 Not Found`, cuando ese identificador no corresponde a un producto consultable.
+
+Los valores de identificación son ejemplos y deben ajustarse a los registros existentes en la base de datos utilizada.
+
+Para conocer los nombres y tipos exactos de las propiedades del JSON de respuesta, consultar la operación en Swagger:
 
 ```text
-GET /productos/25
-        |
-        v
-  ParseIntPipe
-        |
-        v
- productoId: 25
-        |
-        v
-ProductosController
-        |
-        v
- ProductosService
-        |
-        | find()
-        v
-¿Existe producto?
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Construir  NotFoundException
-DTO            |
- |             v
- v         404 Not Found
-ProductoDetalleDto
- |
- v
-200 OK
+http://localhost:3000/api
 ```
 
 ---
 
-# Ejemplo de Solicitud
-
-```http
-GET /productos/25
-```
-
----
-
-# Ejemplo de Respuesta
-
-```json
-{
-  "id": 25,
-  "nombre": "Polera Sustentable",
-  "precio": 18990,
-  "descripcion": "Polera confeccionada con materiales de origen sustentable.",
-  "imagenes": [
-    "https://ejemplo.cl/imagenes/polera-1.jpg",
-    "https://ejemplo.cl/imagenes/polera-2.jpg"
-  ],
-  "colores": [
-    "Negro",
-    "Blanco"
-  ],
-  "tallas": [
-    "S",
-    "M",
-    "L"
-  ]
-}
-```
-
-Respuesta HTTP:
-
-```text
-200 OK
-```
-
----
-
-# Producto sin Colores o Tallas
-
-Un producto puede no poseer alguna de estas propiedades opcionales.
-
-Por ejemplo:
-
-```json
-{
-  "id": 30,
-  "nombre": "Botella Reutilizable",
-  "precio": 9990,
-  "descripcion": "Botella reutilizable fabricada en acero inoxidable.",
-  "imagenes": [
-    "https://ejemplo.cl/imagenes/botella.jpg"
-  ]
-}
-```
-
-Esto continúa siendo compatible con:
-
-```typescript
-ProductoDetalleDto
-```
-
-porque:
-
-```typescript
-colores?: string[];
-tallas?: string[];
-```
-
-son propiedades opcionales.
-
----
-
-# Manejo de Errores
-
-## Identificador inválido
-
-Ejemplo:
-
-```http
-GET /productos/abc
-```
-
-Respuesta:
-
-```text
-400 Bad Request
-```
-
-Gestionado mediante:
-
-```text
-ParseIntPipe
-```
-
----
-
-## Producto inexistente
-
-Ejemplo:
-
-```http
-GET /productos/999
-```
-
-Si no existe un producto con ese identificador, el Backend responde:
-
-```text
-404 Not Found
-```
-
-mediante:
-
-```text
-NotFoundException
-```
-
----
-
-# Respuestas HTTP
+## 13. Respuestas HTTP
 
 | Código | Situación |
-| --- | --- |
-| `200 OK` | Producto obtenido correctamente |
-| `400 Bad Request` | `productoId` no corresponde a un entero válido |
-| `404 Not Found` | El producto solicitado no existe |
+|---|---|
+| `200 OK` | El detalle se consulta correctamente. |
+| `400 Bad Request` | El identificador o los parámetros recibidos no cumplen la validación. |
+| `404 Not Found` | El producto solicitado no existe o no está disponible para la consulta correspondiente. |
+
+Los códigos y estructuras de error definitivos se encuentran documentados en [[OpenAPI y Swagger]].
 
 ---
 
-# Huella Verde
+## 14. Consulta sin efectos secundarios
 
-La información de sustentabilidad no forma parte directamente de:
+La operación `GET` se utiliza para recuperar información. Por sí sola, no debe:
 
-```text
-ProductoDetalleDto
-```
+- Descontar stock.
+- Incorporar artículos al carrito.
+- Crear pedidos.
+- Registrar pagos.
+- Registrar devoluciones.
+- Modificar los atributos persistidos del producto.
 
-Se obtiene mediante:
-
-```http
-GET /productos/:productoId/huella-verde
-```
-
-Ver:
-
-[[Huella Verde del Producto]]
+Estas acciones pertenecen a operaciones específicas de los dominios correspondientes y requieren las validaciones de seguridad, integridad y negocio que correspondan.
 
 ---
 
-# Valoraciones
-
-Las valoraciones tampoco forman parte directamente del DTO principal del producto.
-
-Se consultan mediante:
-
-```http
-GET /productos/:productoId/valoraciones
-```
-
-Ver:
-
-[[Valoraciones de Producto]]
-
----
-
-# Productos Relacionados
-
-Los productos relacionados se obtienen mediante:
-
-```http
-GET /productos/:productoId/relacionados
-```
-
-Ver:
-
-[[Productos Relacionados]]
-
----
-
-# Separación de Contratos
-
-Por lo tanto, el detalle completo que puede construir Frontend puede provenir de varias operaciones:
-
-```text
-Página Detalle de Producto
-          |
-          +--> GET /productos/:productoId
-          |          |
-          |          v
-          |   ProductoDetalleDto
-          |
-          +--> GET /productos/:productoId/huella-verde
-          |          |
-          |          v
-          |   HuellaVerdeProductoDto
-          |
-          +--> GET /productos/:productoId/valoraciones
-          |          |
-          |          v
-          |   ValoracionDetalleDto[]
-          |
-          +--> GET /productos/:productoId/relacionados
-                     |
-                     v
-             ProductoRelacionadoDto[]
-```
-
-Esto permite mantener cada responsabilidad separada.
-
----
-
-# Reglas de Negocio Actuales
-
-Actualmente las reglas implementadas pueden resumirse como:
-
-```text
-1. productoId debe ser un entero válido.
-
-2. El producto debe existir.
-
-3. Si no existe:
-      404 Not Found.
-
-4. Si existe:
-      construir ProductoDetalleDto.
-
-5. colores y tallas pueden ser opcionales.
-
-6. La consulta no modifica el producto.
-```
-
----
-
-# Reglas que Actualmente no se Aplican
-
-La implementación actual no verifica todavía:
-
-```text
-estado habilitado
-estado de publicación
-stock disponible
-stock por color
-stock por talla
-variantes
-fecha de publicación
-```
-
-Por lo tanto, no corresponde afirmar actualmente que el endpoint filtra únicamente productos "habilitados".
-
----
-
-# Disponibilidad y Stock
-
-Aunque el modelo `Producto` posee:
-
-```typescript
-stock: number;
-```
-
-el campo:
-
-```text
-stock
-```
-
-no forma parte actualmente de:
-
-```text
-ProductoDetalleDto
-```
-
-y la operación de detalle no realiza todavía reglas complejas de disponibilidad.
-
-La forma definitiva de representar disponibilidad deberá evaluarse posteriormente según las necesidades de compra de BuenOrigen.
-
----
-
-# Posibles Mejoras Futuras
-
-Posteriormente podrán evaluarse:
-
-- Incorporar `stock` al contrato de detalle.
-- Incorporar estado activo o publicado.
-- Incorporar variantes de producto.
-- Manejar stock por combinación de color y talla.
-- Incorporar precio por variante.
-- Incorporar disponibilidad.
-- Incorporar información del emprendedor.
-- Incorporar información resumida de la subcategoría.
-
-Estas mejoras deberán implementarse únicamente cuando sean requeridas por las reglas de negocio.
-
----
-
-# Documentación Swagger
-
-El endpoint se encuentra documentado mediante decoradores de `@nestjs/swagger`.
-
-Entre ellos:
-
-```typescript
-@ApiOperation()
-@ApiParam()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-```
-
-El parámetro:
-
-```text
-productoId
-```
-
-se documenta como:
-
-```text
-Number
-```
-
-y la respuesta exitosa utiliza:
-
-```typescript
-ProductoDetalleDto
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
-
----
-
-# Relación con otras Funcionalidades
-
-```text
-Catálogo / Inicio / Favoritos
-            |
-            v
-     Detalle de Producto
-            |
-            +---- Información principal
-            |
-            +---- Color / Talla
-            |
-            +---- [[Huella Verde del Producto]]
-            |
-            +---- [[Valoraciones de Producto]]
-            |
-            +---- [[Productos Relacionados]]
-            |
-            +---- [[Carrito de Compras]]
-```
-
----
-
-# Relación con la Arquitectura
-
-La funcionalidad pertenece al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoDetalleDto
-```
-
-Páginas relacionadas:
-
+## 15. Documentación relacionada
+
+- [[Endpoints]]
+- [[DTOs]]
+- [[OpenAPI y Swagger]]
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
+- [[Módulos y Dominios]]
+- [[Servicios de la API]]
+- [[Carrusel de Ofertas]]
+- [[Carrito de Compras]]
 - [[Huella Verde del Producto]]
 - [[Valoraciones de Producto]]
 - [[Productos Relacionados]]
-- [[Carrito de Compras]]
-- [[Endpoints]]
-- [[DTOs]]
-- [[Servicios de la API]]
-- [[OpenAPI y Swagger]]
-- [[Módulos y Dominios]]
+
+## Código fuente
+
+- [ProductsController](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.controller.ts)
+- [ProductsService](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.service.ts)
+- [ProductDetailDto](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/dto/product-detail.dto.ts)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/models)
