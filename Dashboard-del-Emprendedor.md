@@ -251,7 +251,7 @@ Solo se consideran las devoluciones en estado COMPLETED.
 
 ## Ingresos brutos por ventas
 
-El indicador comercial se calcula utilizando el precio unitario histórico registrado en los elementos de los pedidos.
+El indicador comercial se calcula utilizando el precio unitario histórico registrado en los elementos de los pedidos. Corresponde a ventas brutas de productos netas de unidades devueltas, no a utilidades ni liquidaciones al emprendedor.
 
 ```text
 Ingresos brutos por producto =
@@ -472,7 +472,7 @@ Los indicadores actuales de productos e inventario se mantienen según la inform
 
 El Dashboard reutiliza los dominios existentes.
 
-No se requiere un DashboardModule, DashboardController o DashboardService independiente.
+No se requiere un `DashboardModule`, `DashboardController` o `DashboardService` independiente.
 
 La consulta de estadísticas se encuentra integrada en ProducersController y ProducersService.
 
