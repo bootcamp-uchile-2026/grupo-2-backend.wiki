@@ -281,7 +281,7 @@ Por esta razón, un producto incorporado al carrito puede experimentar posterior
 - Estado activo o inactivo.
 - Disponibilidad del emprendedor.
 
-El Backend considera la información vigente del producto al consultar el carrito.
+El Backend considera la información vigente del producto al consultar el carrito. Por eso los totales mostrados son estimaciones previas a la confirmación de compra.
 
 La disponibilidad debe validarse nuevamente durante la confirmación de compra.
 
@@ -455,7 +455,7 @@ Cuando la confirmación de compra finaliza exitosamente, se registra el pedido, 
 | `409 Conflict` | Stock insuficiente o conflicto con las cantidades permitidas. |
 | `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
 
-Las operaciones DELETE no requieren un cuerpo de respuesta.
+Las operaciones `DELETE` no requieren un cuerpo en la solicitud. El cuerpo y el código exactos de la respuesta dependen del contrato publicado en Swagger; consultar [[Endpoints]].
 
 ---
 
