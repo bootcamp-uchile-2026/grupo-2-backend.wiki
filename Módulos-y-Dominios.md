@@ -4,7 +4,7 @@ Esta página documenta la organización de BuenOrigen Backend mediante dominios 
 
 La arquitectura incorpora TypeORM y PostgreSQL como mecanismos de persistencia, reemplazando las estructuras de datos en memoria utilizadas durante el Hito 2.
 
-La aplicación cuenta con un módulo raíz y 13 módulos funcionales integrados en develop.
+La aplicación cuenta con un módulo raíz (`AppModule`) y 13 módulos funcionales implementados.
 
 ---
 
@@ -64,7 +64,7 @@ Los componentes transversales, como middleware, guards, pipes, strategies y exce
 | Valoraciones | `ReviewsModule` | Administrar las valoraciones realizadas por clientes. |
 | Archivos | `FilesModule` | Gestionar el almacenamiento y acceso a imágenes y archivos. |
 
-Todos los módulos señalados se encuentran integrados en develop.
+Los módulos señalados forman parte de la arquitectura implementada del Backend.
 
 ---
 
@@ -100,7 +100,7 @@ La conexión a PostgreSQL utiliza las siguientes variables de entorno:
 - `DB_PASSWORD`
 - `DB_DATABASE`
 
-El módulo raíz registra directamente `SustainabilityAttributeEntity` y `ReturnEntity` mediante `TypeOrmModule.forFeature()`.
+Según la configuración documentada, el módulo raíz registra también `SustainabilityAttributeEntity` y `ReturnEntity` mediante `TypeOrmModule.forFeature()`.
 
 `AppModule` no declara controllers ni providers propios.
 
@@ -108,13 +108,13 @@ El módulo raíz registra directamente `SustainabilityAttributeEntity` y `Return
 
 El middleware `RequestTracingMiddleware` se configura mediante `MiddlewareConsumer` y se aplica a todas las rutas de la aplicación.
 
-Archivo: [`src/app.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/app.module.ts).
+Archivo: [`src/app.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/app.module.ts).
 
 ---
 
 # Componentes Registrados
 
-La siguiente tabla identifica los controllers y providers declarados en los módulos funcionales.
+La siguiente tabla resume los controllers y providers documentados para los módulos funcionales.
 
 | Módulo | Controllers | Providers |
 |---|---|---|
@@ -132,7 +132,7 @@ La siguiente tabla identifica los controllers y providers declarados en los mód
 | `ReviewsModule` | ReviewsController | ReviewsService |
 | `FilesModule` | FilesController | FilesService, ImagesStorage |
 
-Los módulos funcionales registran un total de 17 controllers y 13 services.
+En esta organización se identifican 17 controllers y 13 servicios principales.
 
 Adicionalmente, se registran `JwtStrategy`, `CategoryExistsPipe` e `ImagesStorage` como providers especializados.
 
@@ -204,7 +204,7 @@ El dominio de productos registra entidades adicionales para representar las cara
 
 Durante el Hito 3 se simplificó la clasificación del catálogo mediante la eliminación de las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
 
-La aplicación dispone de 28 entidades TypeORM, las cuales se encuentran organizadas en el directorio `src/models/`.
+La aplicación dispone de 28 entidades TypeORM organizadas en el directorio `src/models/`.
 
 El registro de una entidad en un módulo permite disponer de su repositorio. No implica que la entidad sea exclusiva de dicho módulo ni que se genere una tabla adicional por cada registro.
 
@@ -274,7 +274,7 @@ La exportación de un servicio permite su utilización desde otros módulos que 
 export class AddressesModule {}
 ```
 
-Archivo: [`src/addresses/addresses.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/addresses/addresses.module.ts).
+Archivo: [`src/addresses/addresses.module.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/addresses/addresses.module.ts).
 
 ---
 
@@ -403,7 +403,7 @@ La configuración utiliza las variables de entorno `JWT_SECRET` y `JWT_EXPIRES_I
 
 Cuando no se especifica `JWT_EXPIRES_IN`, se utiliza una duración predeterminada de una hora.
 
-La autenticación mediante Google no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+La autenticación mediante Google no se encuentra implementada; el inicio de sesión utiliza credenciales propias y JWT.
 
 Consultar [[Autenticación]] y [[Componentes Transversales]].
 
@@ -501,7 +501,7 @@ Determinadas responsabilidades se integran dentro de los módulos existentes deb
 
 Esta organización permite mantener las operaciones dentro de los dominios responsables de administrar sus datos y reglas de negocio.
 
-La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+El pago del checkout es simulado: la aplicación registra las operaciones del pedido en PostgreSQL, pero no realiza cobros mediante una pasarela externa.
 
 Consultar [[Funcionalidades Backend]].
 
