@@ -1,785 +1,162 @@
 # Perfil de Emprendedor
 
-La funcionalidad **Perfil de Emprendedor** permite que los usuarios de **BuenOrigen** consulten la información pública de un emprendedor registrado en la plataforma.
+## Funcionalidad
 
-Desde la perspectiva Backend, esta funcionalidad consiste en recibir el identificador de un emprendedor, verificar que exista y devolver la información necesaria para construir su perfil público.
+La funcionalidad **Perfil de Emprendedor** permite consultar la información pública de un productor o emprendimiento registrado en **BuenOrigen**. La presentación visual y navegación corresponden a Frontend y Mobile; el Backend entrega datos públicos según el contrato del dominio `Producers`.
 
-La presentación visual del perfil, distribución de contenidos y navegación corresponden a Frontend y Mobile.
+Esta página documenta el **perfil público del emprendimiento**, no la administración privada de la cuenta de productor.
 
----
+## Objetivo
 
-# Objetivo
+Proporcionar información sobre un productor seleccionado desde el directorio de emprendedores o desde un producto del catálogo, manteniendo separados los datos públicos y los recursos protegidos.
 
-Proporcionar a Frontend y Mobile la información pública necesaria para mostrar el perfil de un emprendedor determinado.
+## Responsabilidad del Backend
 
----
+1. Recibir y validar el identificador del productor.
+2. Consultar su información persistida en PostgreSQL mediante TypeORM.
+3. Aplicar las condiciones de visibilidad pública implementadas para el productor.
+4. Entregar únicamente los datos previstos en el DTO de respuesta.
+5. Responder con el estado HTTP correspondiente cuando el identificador sea inválido o no exista un recurso público disponible.
+6. Permitir que los productos del productor se consulten por separado desde el catálogo.
 
-# Estado
+## Contrato de API
 
-**Implementado**
-
-La funcionalidad se encuentra implementada mediante:
-
-```text
-EmprendedoresModule
-        |
-        v
-EmprendedoresController
-        |
-        v
-EmprendedoresService
-        |
-        v
-EmprendedorDetalleDto
-```
-
----
-
-# Responsabilidad Backend
-
-Actualmente el Backend debe:
-
-- Recibir el identificador del emprendedor solicitado.
-- Transformar el parámetro de ruta a un número.
-- Verificar que el emprendedor exista.
-- Consultar la información pública asociada.
-- Seleccionar únicamente los datos necesarios para construir el perfil público.
-- Transformar la información a `EmprendedorDetalleDto`.
-- Informar mediante `404 Not Found` cuando el emprendedor no exista.
-
----
-
-# Contrato de API
-
-## Endpoint
+La nomenclatura del Hito 3 utiliza rutas en inglés y el dominio **Producers**.
 
 ```http
-GET /emprendedores/:emprendedorId
+GET /producers/:producerId
 ```
 
-Ejemplo:
+Ejemplo ilustrativo:
 
 ```http
-GET /emprendedores/2
+GET /producers/2
 ```
 
-## Parámetro de Ruta
+| Elemento | Descripción |
+| --- | --- |
+| `producerId` | Identificador del productor, en la ruta |
+| Autenticación | Consulta pública conforme a las reglas de visibilidad |
+| Respuesta | DTO de consulta pública definido para Producers |
 
-```text
-emprendedorId
+**Importante:** los nombres exactos de propiedades y el tipo DTO de salida deben consultarse en [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]]. No se conserva `EmprendedorDetalleDto` como si fuera un contrato vigente sin evidencia del código.
+
+## Validación del identificador
+
+Los identificadores de ruta deben tener un formato admitido por el Controller.
+
+| Solicitud | Resultado esperado |
+| --- | --- |
+| `GET /producers/2` | Consulta del productor identificado |
+| `GET /producers/abc` | `400 Bad Request` si se valida como entero |
+| `GET /producers/999999` | `404 Not Found` si el productor no existe o no está disponible públicamente |
+
+La distinción entre identificador mal formado y productor no encontrado evita presentar datos inexistentes o comportamientos ambiguos.
+
+## Información pública
+
+El perfil público puede incorporar, **según el DTO real**, información como el nombre del emprendimiento, su descripción, su presentación y una imagen asociada. Estos son **tipos de información ilustrativos**, no una lista confirmada de campos del contrato vigente.
+
+No deben exponerse contraseñas, hashes, tokens, datos bancarios, información administrativa privada ni datos personales del propietario que no formen parte expresamente del contrato público.
+
+### Modelo de datos y DTO
+
+```mermaid
+flowchart TD
+    A[GET /producers/:producerId] --> B[ProducersController]
+    B --> C[ProducersService]
+    C --> D{Productor publico disponible}
+    D -->|No| E[HTTP 404]
+    D -->|Si| F[(PostgreSQL)]
+    F --> G[Seleccionar campos publicos]
+    G --> H[DTO de respuesta]
+    H --> I[HTTP 200]
 ```
 
-Tipo esperado:
+El diagrama representa la separación de responsabilidades, no reproduce línea por línea el código fuente.
 
-```text
-number
-```
+## Relación con los productos del emprendimiento
 
-## DTO de salida
-
-```typescript
-EmprendedorDetalleDto
-```
-
-Página relacionada:
-
-[[Perfil de Emprendedor]]
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
-
----
-
-# Parámetro `emprendedorId`
-
-El endpoint recibe el identificador mediante:
-
-```typescript
-@Param('emprendedorId', ParseIntPipe) emprendedorId: number
-```
-
-Aunque el valor recibido desde HTTP corresponde inicialmente a texto, `ParseIntPipe` intenta transformarlo a un número entero.
-
-Conceptualmente:
-
-```text
-HTTP
-"2"
- |
- v
-ParseIntPipe
- |
- v
-2
- |
- v
-EmprendedoresController
-```
-
----
-
-# Validación mediante ParseIntPipe
-
-Si se realiza:
+Un productor puede mantener múltiples productos publicados. El Hito 3 permite consultar el catálogo con el filtro general `producerId`:
 
 ```http
-GET /emprendedores/2
+GET /products?producerId=2
 ```
 
-el valor:
+La consulta puede combinarse con paginación, ordenamiento y otros filtros habilitados en `ProductQueryDto`.
 
-```text
-"2"
+Esto reemplaza la antigua ruta documental `GET /emprendedores/:emprendedorId/productos`, que pertenecía al Hito 2 y no debe seguir presentándose como vigente.
+
+```mermaid
+flowchart TD
+    A[Directorio de emprendedores] --> B[Seleccionar productor]
+    B --> C[GET /producers/:producerId]
+    C --> D[Mostrar perfil publico]
+    D --> E[GET /products?producerId=2]
+    E --> F[Productos paginados]
+    F --> G[GET /products/:productId]
 ```
 
-se transforma correctamente en:
+## Perfil público y administración privada
 
-```typescript
-2
-```
-
-Sin embargo, una solicitud como:
-
-```http
-GET /emprendedores/abc
-```
-
-no contiene un identificador entero válido.
-
-En ese caso, `ParseIntPipe` genera automáticamente:
-
-```text
-400 Bad Request
-```
-
-antes de ejecutar la lógica del Service.
-
-Conceptualmente:
-
-```text
-emprendedorId
-      |
-      v
-ParseIntPipe
-      |
- +----+----+
- |         |
-válido   inválido
- |         |
- v         v
-number    400
- |       Bad Request
- v
-Service
-```
-
----
-
-# Búsqueda del Emprendedor
-
-Una vez recibido el identificador válido, `EmprendedoresService` busca al emprendedor dentro de la información disponible.
-
-Conceptualmente:
-
-```typescript
-const emprendedorEncontrado = this.emprendedores.find(
-  (emprendedor) => emprendedor.id === emprendedorId,
-);
-```
-
-El método:
-
-```typescript
-find()
-```
-
-puede devolver:
-
-```text
-Emprendedor
-```
-
-o:
-
-```text
-undefined
-```
-
-Por esta razón, el Service debe verificar el resultado.
-
----
-
-# Emprendedor Existente
-
-Si el emprendedor existe:
-
-```text
-find()
-  |
-  v
-Emprendedor
-  |
-  v
-Construir DTO
-  |
-  v
-EmprendedorDetalleDto
-```
-
-El Backend responde:
-
-```text
-200 OK
-```
-
----
-
-# Emprendedor Inexistente
-
-Si:
-
-```typescript
-find()
-```
-
-no encuentra coincidencias, devuelve:
-
-```typescript
-undefined
-```
-
-El Service verifica esta situación mediante:
-
-```typescript
-if (!emprendedorEncontrado) {
-  throw new NotFoundException('Emprendedor no encontrado');
-}
-```
-
-Por lo tanto, el Backend responde:
-
-```text
-404 Not Found
-```
-
----
-
-# Información Pública del Perfil
-
-Actualmente el perfil público se encuentra definido mediante:
-
-```text
-EmprendedorDetalleDto
-```
-
-y contiene:
-
-| Campo | Tipo | Descripción |
+| Aspecto | Perfil público | Administración privada |
 | --- | --- | --- |
-| `id` | number | Identificador único del emprendedor |
-| `nombre` | string | Nombre público del emprendimiento |
-| `descripcion` | string | Descripción general del emprendimiento |
-| `imagenUrl` | string | Imagen principal o representativa |
-| `historia` | string | Historia o presentación detallada del emprendimiento |
-
----
-
-# EmprendedorDetalleDto
-
-La estructura actual corresponde a:
-
-```typescript
-export class EmprendedorDetalleDto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  imagenUrl: string;
-  historia: string;
-}
-```
-
-Por lo tanto, los campos principales del perfil público **ya se encuentran definidos**.
-
----
-
-# Modelo vs DTO
-
-El Service no devuelve directamente el objeto interno `Emprendedor`.
-
-En cambio, construye:
-
-```text
-EmprendedorDetalleDto
-```
-
-Conceptualmente:
-
-```text
-Emprendedor
-    |
-    | seleccionar datos públicos
-    v
-EmprendedorDetalleDto
-    |
-    v
-API
-```
-
-Esto permite controlar qué información se expone públicamente.
-
----
-
-# Transformación al DTO
-
-La lógica utilizada puede representarse como:
-
-```typescript
-const emprendedorDto: EmprendedorDetalleDto = {
-  id: emprendedorEncontrado.id,
-  nombre: emprendedorEncontrado.nombre,
-  descripcion: emprendedorEncontrado.descripcion,
-  imagenUrl: emprendedorEncontrado.imagenUrl,
-  historia: emprendedorEncontrado.historia,
-};
-```
-
-Posteriormente:
-
-```typescript
-return emprendedorDto;
-```
-
----
-
-# Flujo de la Operación
-
-```text
-GET /emprendedores/2
-          |
-          v
-   ParseIntPipe
-          |
-          v
-emprendedorId: number
-          |
-          v
-EmprendedoresController
-          |
-          v
- EmprendedoresService
-          |
-          | find()
-          v
-¿Existe emprendedor?
-      |
- +----+----+
- |         |
-Sí         No
- |         |
- v         v
-Construir  NotFoundException
-DTO             |
- |              v
- v          404 Not Found
-EmprendedorDetalleDto
- |
- v
-200 OK
-```
-
----
-
-# Ejemplo de Solicitud
-
-```http
-GET /emprendedores/2
-```
-
----
-
-# Ejemplo de Respuesta Exitosa
-
-```json
-{
-  "id": 2,
-  "nombre": "Verde Hogar",
-  "descripcion": "Emprendimiento enfocado en productos ecológicos para el hogar.",
-  "imagenUrl": "https://ejemplo.cl/imagenes/emprendedores/verde-hogar.jpg",
-  "historia": "Verde Hogar surge como una iniciativa familiar orientada a reducir el uso de productos desechables."
-}
-```
-
-Respuesta HTTP:
-
-```text
-200 OK
-```
-
----
-
-# Manejo de Errores
-
-## Identificador con formato incorrecto
-
-Ejemplo:
-
-```http
-GET /emprendedores/abc
-```
-
-Respuesta:
-
-```text
-400 Bad Request
-```
-
-Este error es gestionado por:
-
-```text
-ParseIntPipe
-```
-
----
-
-## Emprendedor no existente
-
-Ejemplo:
-
-```http
-GET /emprendedores/999
-```
-
-Si no existe un emprendedor con ese identificador:
-
-```text
-404 Not Found
-```
-
-Ejemplo conceptual de respuesta:
-
-```json
-{
-  "statusCode": 404,
-  "message": "Emprendedor no encontrado",
-  "error": "Not Found"
-}
-```
-
----
-
-# Relación con Productos
-
-Un emprendedor puede tener múltiples productos asociados.
-
-Conceptualmente:
-
-```text
-Emprendedor
-     |
-     | 1
-     |
-     | N
-     v
-Producto
-```
-
-La relación se establece mediante:
-
-```typescript
-emprendedorId: number;
-```
-
-dentro del modelo `Producto`.
-
-Por ejemplo:
-
-```text
-Producto
-    |
-    v
-emprendedorId = 2
-    |
-    v
-Emprendedor 2
-```
-
----
-
-# Productos del Emprendedor
-
-Los productos asociados no forman parte directamente de:
-
-```text
-EmprendedorDetalleDto
-```
-
-La consulta se realiza mediante una funcionalidad independiente:
-
-```http
-GET /emprendedores/:emprendedorId/productos
-```
-
-Por ejemplo:
-
-```http
-GET /emprendedores/2/productos
-```
-
-La respuesta corresponde a:
-
-```typescript
-ProductoResumenDto[]
-```
-
-Ver:
-
-[[Productos del Emprendedor]]
-
----
-
-# Separación de Responsabilidades
-
-La información pública del emprendedor y sus productos se obtienen mediante endpoints diferentes.
-
-```text
-GET /emprendedores/2
-        |
-        v
-EmprendedorDetalleDto
-        |
-        v
-Información del emprendimiento
-```
-
-mientras que:
-
-```text
-GET /emprendedores/2/productos
-        |
-        v
-ProductoResumenDto[]
-        |
-        v
-Productos del emprendimiento
-```
-
-Esto permite mantener contratos independientes y reutilizables.
-
----
-
-# Relación con el Directorio de Emprendedores
-
-Desde [[Nuestros Emprendedores]], Frontend puede mostrar una lista resumida utilizando:
-
-```typescript
-EmprendedorResumenDto[]
-```
-
-Cuando el usuario selecciona un emprendedor, puede solicitar su perfil completo mediante:
-
-```http
-GET /emprendedores/:emprendedorId
-```
-
-Conceptualmente:
-
-```text
-Nuestros Emprendedores
-          |
-          v
-EmprendedorResumenDto[]
-          |
-          v
-Seleccionar Emprendedor
-          |
-          v
-GET /emprendedores/:emprendedorId
-          |
-          v
-EmprendedorDetalleDto
-          |
-          v
-Perfil de Emprendedor
-```
-
----
-
-# Perfil Público vs Cuenta del Emprendedor
-
-Esta funcionalidad corresponde exclusivamente al:
-
-```text
-Perfil de Emprendedor
-```
-
-es decir:
-
-```text
-información pública
-```
-
-No debe confundirse con:
-
-```text
-Perfil del Emprendedor
-```
-
-que corresponde a la administración privada de la cuenta.
-
-Conceptualmente:
-
-```text
-Perfil de Emprendedor
-        |
-        v
-Público
-
-
-Perfil del Emprendedor
-        |
-        v
-Privado
-```
-
----
-
-# Consideraciones de Seguridad
-
-El endpoint es utilizado para obtener información pública del emprendimiento.
-
-Por lo tanto, no deberá devolver información como:
-
-```text
-contraseña
-credenciales
-tokens
-datos de autenticación
-datos bancarios
-métodos de pago
-información de facturación privada
-información administrativa interna
-datos privados del propietario
-```
-
-El DTO de salida actúa como parte del contrato que controla la información expuesta.
-
----
-
-# Documentación Swagger
-
-El endpoint se encuentra documentado mediante decoradores como:
-
-```typescript
-@ApiOperation()
-@ApiParam()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-```
-
-El parámetro se documenta mediante:
-
-```typescript
-@ApiParam({
-  name: 'emprendedorId',
-  type: Number,
-  example: 1,
-  description: 'Identificador único del emprendedor',
-})
-```
-
-La respuesta exitosa utiliza:
-
-```typescript
-EmprendedorDetalleDto
-```
-
-mientras que la inexistencia del recurso se documenta mediante:
-
-```text
-404 Not Found
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
-
----
-
-# Reglas de Negocio Actuales
-
-Actualmente las reglas pueden resumirse como:
-
-```text
-1. emprendedorId debe poder convertirse a entero.
-
-2. El emprendedor debe existir.
-
-3. Si no existe:
-      404 Not Found.
-
-4. Si existe:
-      transformar a EmprendedorDetalleDto.
-
-5. Entregar únicamente información pública.
-```
-
----
-
-# Posibles Mejoras Futuras
-
-Los campos principales del perfil ya se encuentran definidos.
-
-Posteriormente podrán evaluarse nuevas propiedades públicas como:
-
-- Ubicación general.
-- Región.
-- Sitio web.
-- Redes sociales.
-- Logo.
-- Fecha de incorporación.
-- Categorías de productos.
-- Información de contacto público.
-
-También podrá evaluarse incorporar reglas como:
-
-```text
-estadoPublicacion
-aprobado
-activo
-```
-
-para determinar si un emprendedor puede ser consultado públicamente.
-
-Estas funcionalidades no forman parte de la implementación actual y deberán incorporarse únicamente cuando sean requeridas por las reglas de negocio de BuenOrigen.
-
----
-
-# Relación con la Arquitectura
-
-La funcionalidad utiliza:
-
-```text
-EmprendedoresModule
-        |
-        v
-EmprendedoresController
-        |
-        v
-EmprendedoresService
-        |
-        v
-EmprendedorDetalleDto
-```
-
-Páginas relacionadas:
+| Propósito | Presentar el emprendimiento | Administrar los recursos del productor |
+| Acceso | Público, sujeto a visibilidad | Requiere JWT y autorización |
+| Información | Campos públicos del DTO | Datos y operaciones autorizados al propietario |
+| Relación con productos | Consulta por `producerId` | Gestión mediante rutas protegidas de Producers |
+
+Un usuario con rol `PRODUCER` no puede administrar automáticamente recursos de otro emprendimiento; las operaciones privadas incorporan verificaciones de autorización y propiedad.
+
+## Reglas de negocio y seguridad
+
+- El identificador debe superar las validaciones de entrada.
+- Un recurso inexistente o excluido de consulta pública no debe exponerse.
+- La respuesta utiliza campos públicos definidos en un DTO.
+- Las credenciales, tokens y datos administrativos privados no se incluyen.
+- La consulta del perfil no modifica al productor ni sus productos.
+- La gestión de sus productos y pedidos requiere autenticación y permisos apropiados.
+- No se documentan subcategorías: fueron eliminadas del modelo del Hito 3.
+
+## Respuestas HTTP
+
+| Código | Situación |
+| --- | --- |
+| `200 OK` | Perfil público obtenido correctamente |
+| `400 Bad Request` | Identificador inválido, de acuerdo con las validaciones del Controller |
+| `404 Not Found` | Productor no encontrado o no disponible para consulta pública |
+| `500 Internal Server Error` | Error inesperado |
+
+## Componentes Backend relacionados
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `ProducersModule` | Organización del dominio |
+| `ProducersController` | Rutas de consulta y administración de productores |
+| `ProducersService` | Consulta de información y reglas de negocio |
+| `ProducerEntity` | Persistencia en PostgreSQL |
+| DTOs de Producers | Contratos concretos de consulta y actualización |
+| `ProductsService` | Consultas de productos por productor |
+| `JwtAuthGuard`, `RolesGuard` | Seguridad de operaciones privadas |
+
+## Estado de implementación
+
+| Capacidad | Estado documentado |
+| --- | --- |
+| Dominio de productores con PostgreSQL y TypeORM | Implementado en Hito 3 |
+| Consulta pública del perfil | Implementada según documentación del proyecto; verificar ruta exacta contra Swagger |
+| Consulta del catálogo filtrado por `producerId` | Implementado |
+| Administración de información privada mediante permisos | Implementada según los contratos de Producers |
+| Rutas `/emprendedores/*` y DTOs en español | Referencias antiguas del Hito 2, no vigentes |
+
+## Referencias
 
 - [[Nuestros Emprendedores]]
 - [[Productos del Emprendedor]]
+- [[Mis Productos]]
+- [[Detalle de Producto]]
+- [[Productos por Categoría]]
+- [[Autenticación]]
 - [[Endpoints]]
 - [[DTOs]]
 - [[Servicios de la API]]
