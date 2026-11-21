@@ -1,416 +1,172 @@
 # Productos más Populares
 
-La funcionalidad **Productos más Populares** permite mostrar en la página de inicio de **BuenOrigen** una selección de los productos con mayor nivel de ventas.
+## Introducción
 
-Desde la perspectiva Backend, esta funcionalidad consiste en ordenar los productos según la cantidad de ventas registradas durante el último mes y devolver únicamente la cantidad solicitada por Frontend o Mobile.
+La funcionalidad **Productos más Populares** permite que BuenOrigen presente una selección de los productos más vendidos del catálogo. Desde el Backend, corresponde a una consulta REST que obtiene y ordena información de ventas registrada en PostgreSQL y entrega una cantidad limitada de resultados a Frontend y Mobile.
 
----
-
-# Objetivo
-
-Proporcionar a Frontend y Mobile una selección de los productos más vendidos para ser presentada en la página de inicio de BuenOrigen.
+La construcción visual del carrusel, las tarjetas de productos, las animaciones y la navegación pertenecen a las aplicaciones consumidoras. Esta página documenta el contrato y la responsabilidad del Backend.
 
 ---
 
-# Estado
+## 1. Objetivo y estado
 
-**Implementado**
+**Estado: implementado en Backend.**
 
-La funcionalidad se encuentra implementada mediante:
+Proporcionar una consulta pública para recuperar los productos más vendidos, indicando cuántos resultados se requieren y, opcionalmente, restringiendo la selección a una categoría.
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoMasVendidoDto[]
+La implementación del Hito 3 utiliza componentes en inglés, entidades TypeORM y datos persistidos en PostgreSQL. No utiliza el arreglo `this.productos` ni la propiedad precalculada `ventasUltimoMes` del modelo en memoria del Hito 2.
+
+```mermaid
+flowchart TD
+    A["Frontend / Mobile"] -->|"GET /products/best-sellers"| B["ProductsController"]
+    B --> C["BestSellingProductsQueryDto"]
+    C --> D["ProductsService"]
+    D --> E["TypeORM / PostgreSQL"]
+    E --> D
+    D --> F["Respuesta de productos"]
+    F --> A
 ```
 
 ---
 
-# Responsabilidad Backend
+## 2. Responsabilidad del Backend
 
-Actualmente el Backend debe:
+- Recibir y validar el parámetro obligatorio `quantity`.
+- Aceptar opcionalmente `categoryId` para consultar los productos más vendidos de una categoría.
+- Consultar los datos del catálogo y la información de ventas persistida mediante TypeORM.
+- Aplicar el criterio de ordenamiento por ventas definido en el servicio.
+- Limitar la cantidad de resultados al valor solicitado.
+- Devolver productos mediante el contrato de respuesta utilizado por la API, sin exponer directamente las entidades completas de persistencia.
+- Responder sin error de validación cuando la consulta sea válida pero no existan productos que cumplan el criterio.
 
-- Recibir la cantidad de productos solicitados.
-- Transformar el Query Parameter `cantidad` a un número entero.
-- Consultar los productos disponibles.
-- Ordenar los productos según `ventasUltimoMes`.
-- Presentar primero los productos con mayor cantidad de ventas.
-- Limitar los resultados según `cantidad`.
-- Transformar cada producto a `ProductoMasVendidoDto`.
-- Devolver los resultados a Frontend o Mobile.
+El Backend proporciona los datos, pero **no determina la apariencia del componente visual** que los presenta.
 
 ---
 
-# Contrato de API
+## 3. Contrato REST
 
-## Endpoint
+### Endpoint
 
 ```http
-GET /productos/mas-vendidos
+GET /products/best-sellers
 ```
 
-## Query Parameter
+**Acceso:** público; no requiere JWT.
 
-```text
-cantidad
-```
+**Controller:** `ProductsController`.
 
-El parámetro es obligatorio.
+**Service:** `ProductsService`.
 
-Ejemplo:
+**DTO de consulta:** `BestSellingProductsQueryDto`.
+
+No requiere cuerpo (`body`) ni parámetros en la ruta. Sus parámetros se envían en la cadena de consulta.
+
+| Parámetro | Tipo | Obligatorio | Restricción | Propósito |
+|---|---|---|---|---|
+| `quantity` | Entero | Sí | De 1 a 100 | Cantidad máxima de productos solicitados. |
+| `categoryId` | Entero | No | Positivo | Restringir la consulta a una categoría. |
+
+Ejemplo general:
 
 ```http
-GET /productos/mas-vendidos?cantidad=5
+GET /products/best-sellers?quantity=5
 ```
 
-## DTO de salida
-
-```typescript
-ProductoMasVendidoDto[]
-```
-
-Página relacionada:
-
-[[Productos más Populares]]
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
-
----
-
-# Query Parameter `cantidad`
-
-El endpoint recibe:
-
-```text
-cantidad
-```
-
-mediante:
-
-```typescript
-@Query('cantidad', ParseIntPipe) cantidad: number
-```
-
-Esto significa que el valor recibido originalmente desde HTTP debe poder convertirse correctamente a un número entero.
-
-Por ejemplo:
+Ejemplo filtrado por categoría:
 
 ```http
-GET /productos/mas-vendidos?cantidad=5
+GET /products/best-sellers?quantity=5&categoryId=1
 ```
 
-HTTP entrega inicialmente:
+El valor de `categoryId` debe corresponder a una categoría existente para obtener resultados de esa categoría. Los identificadores de ejemplo no garantizan la existencia de registros en todas las bases de datos.
 
-```text
-"5"
-```
-
-y `ParseIntPipe` lo transforma en:
-
-```typescript
-5
-```
-
-antes de entregarlo al método del Controller.
-
-Conceptualmente:
-
-```text
-HTTP
-"5"
- |
- v
-ParseIntPipe
- |
- v
-5
- |
- v
-ProductosController
-```
+Consultar [[Endpoints]] y [[DTOs]].
 
 ---
 
-# Validación de `cantidad`
+## 4. Validación de parámetros
 
-Actualmente `ParseIntPipe` permite validar que el parámetro pueda interpretarse como un número entero.
+En el Hito 3, la validación se define a través del DTO `BestSellingProductsQueryDto` y los mecanismos de validación y transformación de NestJS.
 
-Por ejemplo:
+### Cantidad de resultados
 
-```http
-GET /productos/mas-vendidos?cantidad=abc
-```
+El parámetro `quantity` es obligatorio y admite números enteros de **1 a 100**. Por lo tanto, no se mantiene la limitación del Hito 2, en la que solo se comprobaba la conversión del parámetro mediante `ParseIntPipe`.
 
-no corresponde a una cantidad válida y NestJS responde con:
+| Solicitud | Resultado esperado |
+|---|---|
+| `?quantity=5` | Consulta válida. |
+| `?quantity=1` | Consulta válida. |
+| `?quantity=100` | Consulta válida. |
+| `?quantity=0` | `400 Bad Request` por valor fuera de rango. |
+| `?quantity=-1` | `400 Bad Request` por valor fuera de rango. |
+| `?quantity=101` | `400 Bad Request` por valor fuera de rango. |
+| `?quantity=abc` | `400 Bad Request` por tipo inválido. |
+| Sin `quantity` | `400 Bad Request` por parámetro obligatorio ausente. |
 
-```text
-400 Bad Request
-```
+El formato preciso del cuerpo de error depende de las validaciones y del tratamiento de excepciones configurados por la aplicación.
 
-También se espera que el parámetro sea enviado porque está definido como obligatorio.
+### Categoría opcional
 
-Sin embargo, actualmente no existe una regla adicional como:
+`categoryId` permite limitar el resultado a productos de una categoría específica. Cuando se proporciona, debe ser un entero positivo. Cuando se omite, se realiza la consulta general del catálogo.
 
-```text
-cantidad >= 1
-```
-
-Por lo tanto, la validación de valores positivos podrá mejorarse posteriormente.
-
-Una posible evolución podría utilizar:
-
-```text
-ParseIntPipe
-+
-validación de mínimo
-```
-
-para impedir cantidades como:
-
-```text
-0
--1
--5
-```
+Consultar [[Componentes Transversales]] para la configuración global de `ValidationPipe`.
 
 ---
 
-# Criterio de Popularidad Actual
+## 5. Criterio de popularidad
 
-Actualmente el criterio utilizado para determinar qué productos son más populares es:
+**Productos más populares** se interpreta, en esta funcionalidad, como **productos más vendidos**. No debe confundirse con los productos mejor valorados, con más favoritos o más nuevos.
 
-```typescript
-ventasUltimoMes
-```
-
-Cada producto posee esta propiedad dentro del modelo.
-
-Por ejemplo:
+En el Hito 2 se utilizaba un atributo fijo del modelo en memoria:
 
 ```typescript
-{
-  id: 1,
-  nombre: 'Bolsa reutilizable',
-  ventasUltimoMes: 150
-}
-```
-
-La lógica ordena los productos desde el valor más alto al más bajo.
-
-Conceptualmente:
-
-```text
-Producto A → 35 ventas
-Producto B → 120 ventas
-Producto C → 75 ventas
-```
-
-después del ordenamiento:
-
-```text
-Producto B → 120
-Producto C → 75
-Producto A → 35
-```
-
----
-
-# Ordenamiento
-
-El Service utiliza un orden descendente:
-
-```typescript
-(a, b) => b.ventasUltimoMes - a.ventasUltimoMes
-```
-
-Conceptualmente:
-
-```text
-Productos
-    |
-    | sort()
-    v
-Mayor ventasUltimoMes
-    |
-    v
-Menor ventasUltimoMes
-```
-
-De esta forma, los productos con mayor nivel de ventas aparecen primero.
-
----
-
-# Período de Ventas
-
-Actualmente **no se calcula dinámicamente el número de ventas desde un historial de pedidos**.
-
-El modelo `Producto` posee directamente la propiedad:
-
-```typescript
+// Referencia histórica del Hito 2; no corresponde al modelo actual.
 ventasUltimoMes: number;
 ```
 
-Por lo tanto, el criterio actual es:
+En el Hito 3 los pedidos y sus líneas se almacenan en PostgreSQL mediante las tablas `orders` y `order_items`, relacionadas con `products`. Esto permite consultar ventas a partir de registros persistidos en lugar de depender de una cifra fija definida dentro de cada producto.
 
-```text
-ventasUltimoMes
+**Precisión documental:** el material disponible confirma la ruta, el DTO y el uso del modelo persistente, pero no acredita aquí la expresión SQL exacta ni un intervalo temporal específico de agregación. Por esa razón, esta página no afirma que el servicio compute exclusivamente «el último mes», ni que cuente todos los estados de pedido de la misma manera. Para conocer el criterio exacto de ventas y desempate se debe revisar `ProductsService` en el código fuente.
+
+```mermaid
+flowchart TD
+    A["Productos del catálogo"] --> B["Consulta de ventas persistidas"]
+    B --> C["Ordenamiento por ventas"]
+    C --> D["Filtro opcional por categoría"]
+    D --> E["Límite quantity: 1 a 100"]
+    E --> F["Productos más vendidos"]
 ```
 
-y no:
-
-```text
-ventas históricas
-ventas totales
-promedio de puntuación
-cantidad de favoritos
-```
-
-Conceptualmente:
-
-```text
-Producto
-    |
-    v
-ventasUltimoMes
-    |
-    v
-Criterio de popularidad
-```
-
-En una futura implementación conectada a una base de datos o a un dominio de ventas/pedidos, este valor podrá obtenerse dinámicamente.
+El diagrama representa el flujo lógico, no una transcripción literal del orden de operaciones de una consulta SQL.
 
 ---
 
-# Limitación de Resultados
+## 6. Límite de resultados
 
-Después de ordenar los productos, el Service utiliza:
+El parámetro `quantity` indica la **cantidad máxima** de productos que se solicitan.
 
-```typescript
-slice(0, cantidad)
-```
-
-para seleccionar únicamente la cantidad solicitada.
-
-Por ejemplo, si existen:
-
-```text
-1. Producto A
-2. Producto B
-3. Producto C
-4. Producto D
-5. Producto E
-```
-
-y Frontend solicita:
+Por ejemplo:
 
 ```http
-GET /productos/mas-vendidos?cantidad=3
+GET /products/best-sellers?quantity=3
 ```
 
-el Backend devolverá:
+Solicita hasta tres productos ordenados según el criterio de ventas del servicio.
 
-```text
-Producto A
-Producto B
-Producto C
-```
+Si existen menos productos que cumplan las condiciones de la consulta, la respuesta puede contener menos elementos. Solicitar `quantity=100` **no obliga a que existan cien productos**.
+
+Cuando se envía `categoryId`, el límite se aplica a los productos que cumplen ese filtro.
 
 ---
 
-# Flujo de la Operación
+## 7. Contrato de respuesta
 
-Conceptualmente:
+La API utiliza DTOs de salida para entregar información del catálogo sin exponer las entidades TypeORM completas.
 
-```text
-GET /productos/mas-vendidos?cantidad=5
-                |
-                v
-        ParseIntPipe
-                |
-                v
-      cantidad: number
-                |
-                v
-      ProductosController
-                |
-                v
-       ProductosService
-                |
-                | sort()
-                v
- Ordenar por ventasUltimoMes
-                |
-                | slice()
-                v
-     Limitar por cantidad
-                |
-                | map()
-                v
- ProductoMasVendidoDto[]
-                |
-                v
-             200 OK
-```
-
----
-
-# Procesamiento en ProductosService
-
-La operación principal corresponde a:
+En contraste con el Hito 2, **no corresponde documentar como contrato vigente** la siguiente clase antigua:
 
 ```typescript
-obtenerProductosMasVendidos(
-  cantidad: number,
-): ProductoMasVendidoDto[]
-```
-
-El proceso puede dividirse conceptualmente en tres etapas:
-
-```text
-1. Ordenar
-     |
-     v
-productosOrdenados
-
-
-2. Limitar
-     |
-     v
-productosLimitados
-
-
-3. Transformar
-     |
-     v
-ProductoMasVendidoDto[]
-```
-
----
-
-# DTO de Salida
-
-La operación utiliza:
-
-```text
-ProductoMasVendidoDto
-```
-
-con la siguiente estructura:
-
-```typescript
+// DTO histórico del Hito 2; no utilizar como contrato del Hito 3.
 export class ProductoMasVendidoDto {
   id: number;
   marca: string;
@@ -421,286 +177,183 @@ export class ProductoMasVendidoDto {
 }
 ```
 
-El Backend no devuelve directamente el modelo completo `Producto`.
+El contrato exacto de respuesta del endpoint del Hito 3 debe consultarse en Swagger o en su declaración dentro de `ProductsController`. La documentación general del proyecto utiliza DTOs de productos, como `ProductSummaryDto`, para las respuestas del catálogo; no se debe suponer que todas las operaciones contienen idénticos campos o el mismo envoltorio de paginación.
 
-Conceptualmente:
+### Ejemplo conceptual
 
-```text
-Producto
-   |
-   | seleccionar campos necesarios
-   v
-ProductoMasVendidoDto
-   |
-   v
-Frontend / Mobile
-```
-
----
-
-# Puntuación
-
-El DTO incluye:
-
-```typescript
-puntuacion: number | null;
-```
-
-Esto permite representar productos que todavía no poseen una puntuación.
-
-Por ejemplo:
-
-```json
-{
-  "puntuacion": null
-}
-```
-
-continúa siendo una respuesta válida.
-
-La `puntuacion` se entrega como información visual del producto, pero actualmente **no se utiliza para determinar cuáles productos son más vendidos**.
-
-El criterio de ordenamiento continúa siendo:
-
-```text
-ventasUltimoMes
-```
-
----
-
-# Ejemplo de Solicitud
-
-```http
-GET /productos/mas-vendidos?cantidad=3
-```
-
----
-
-# Ejemplo de Respuesta
+Una representación simplificada de los productos podría incluir:
 
 ```json
 [
   {
     "id": 1,
-    "marca": "EcoWear",
-    "nombre": "Polera de Algodón Orgánico",
-    "precio": 12990,
-    "puntuacion": 4.8,
-    "imagenUrl": "https://ejemplo.cl/imagenes/productos/polera.jpg"
+    "name": "Polera de algodón orgánico",
+    "price": 12990
   },
   {
     "id": 2,
-    "marca": "EcoRaíz",
-    "nombre": "Bolsa Reutilizable",
-    "precio": 5990,
-    "puntuacion": 4.5,
-    "imagenUrl": "https://ejemplo.cl/imagenes/productos/bolsa.jpg"
-  },
-  {
-    "id": 3,
-    "marca": "Verde Hogar",
-    "nombre": "Set de Utensilios Sustentables",
-    "precio": 8990,
-    "puntuacion": null,
-    "imagenUrl": "https://ejemplo.cl/imagenes/productos/utensilios.jpg"
+    "name": "Bolsa reutilizable",
+    "price": 5990
   }
 ]
 ```
 
-Respuesta HTTP:
+**Este JSON es ilustrativo, no un contrato exacto ni una evidencia de ejecución.** Los campos, objetos adicionales y estructura definitiva deben verificarse en `GET /products/best-sellers` mediante Swagger.
 
-```text
-200 OK
-```
+Consultar [[DTOs]] y [[OpenAPI y Swagger]].
 
 ---
 
-# Cantidad Mayor al Número de Productos
+## 8. Ejemplos de solicitudes
 
-Si el cliente solicita una cantidad superior al número de productos disponibles:
+### Consultar los cinco productos más vendidos
 
 ```http
-GET /productos/mas-vendidos?cantidad=100
+GET /products/best-sellers?quantity=5
 ```
 
-`slice()` devolverá todos los productos disponibles sin producir un error.
-
-Por ejemplo:
-
-```text
-Productos disponibles: 5
-Cantidad solicitada:   100
+```bash
+curl -i "http://localhost:3000/products/best-sellers?quantity=5"
 ```
 
-resultado:
+### Consultar los diez productos más vendidos
 
-```text
-5 productos
+```http
+GET /products/best-sellers?quantity=10
 ```
+
+```bash
+curl -i "http://localhost:3000/products/best-sellers?quantity=10"
+```
+
+### Consultar los cinco más vendidos de una categoría
+
+```http
+GET /products/best-sellers?quantity=5&categoryId=1
+```
+
+```bash
+curl -i "http://localhost:3000/products/best-sellers?quantity=5&categoryId=1"
+```
+
+### Probar un valor inválido
+
+```http
+GET /products/best-sellers?quantity=0
+```
+
+Resultado esperado: `400 Bad Request`.
+
+Para las consultas válidas, el resultado esperado es `200 OK`, siempre que la aplicación esté operativa. Los ejemplos no requieren JWT ni un cuerpo JSON.
 
 ---
 
-# Resultado sin Productos
+## 9. Resultados sin coincidencias
 
-Si el catálogo no contiene productos, la operación devolverá:
+Si no hay productos que cumplan los criterios de la consulta, el servicio debe representar un conjunto sin resultados conforme al contrato de salida implementado.
 
-```json
-[]
-```
+La ausencia de productos **no debe confundirse** con un parámetro inválido. Una consulta válida sin resultados no constituye, por sí misma, un error de autenticación o de validación.
 
-con:
-
-```text
-200 OK
-```
+El formato concreto de la respuesta vacía debe consultarse en Swagger o probarse contra la aplicación; podría depender de si el endpoint responde con una lista directa o un objeto estructurado.
 
 ---
 
-# Respuestas HTTP
+## 10. Respuestas HTTP
 
 | Código | Situación |
-| --- | --- |
-| `200 OK` | Productos más vendidos obtenidos correctamente |
-| `200 OK` con `[]` | No existen productos disponibles |
-| `400 Bad Request` | `cantidad` no puede transformarse correctamente a un número entero |
+|---|---|
+| `200 OK` | Consulta válida procesada correctamente. |
+| `400 Bad Request` | `quantity` ausente, fuera de rango o con formato inválido; `categoryId` inválido. |
+| `500 Internal Server Error` | Error interno no controlado durante el procesamiento. |
+
+La operación es pública, por lo que no necesita autenticación JWT para una consulta normal. Los códigos y esquemas documentados por operación pueden revisarse en [[OpenAPI y Swagger]].
 
 ---
 
-# Documentación Swagger
+## 11. Documentación en Swagger
 
-El endpoint se encuentra documentado mediante:
+Con el Backend ejecutándose en el puerto local predeterminado:
 
-```typescript
-@ApiOperation()
-@ApiQuery()
-@ApiOkResponse()
-```
+- Swagger UI: `http://localhost:3000/api`
+- Especificación OpenAPI JSON: `http://localhost:3000/api-json`
 
-El Query Parameter se documenta como:
+Para comprobar el contrato:
 
-```text
-cantidad
-```
+1. Abrir Swagger UI.
+2. Buscar `GET /products/best-sellers` en el grupo de productos.
+3. Seleccionar **Try it out**.
+4. Ingresar `quantity`, por ejemplo `5`.
+5. Opcionalmente, ingresar `categoryId`.
+6. Ejecutar y revisar el código HTTP y el cuerpo real de respuesta.
 
-de tipo:
-
-```text
-Number
-```
-
-y:
-
-```text
-required: true
-```
-
-La respuesta exitosa corresponde a:
-
-```typescript
-ProductoMasVendidoDto[]
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
+Estas pruebas también permiten confirmar los campos de salida y el tratamiento de resultados vacíos sin recurrir al DTO antiguo del Hito 2.
 
 ---
 
-# Regla de Negocio Actual
+## 12. Relación con la página de inicio
 
-La regla puede resumirse de la siguiente forma:
+La página de inicio de Frontend o Mobile puede consumir el endpoint para construir un bloque de productos destacados por ventas.
 
-```text
-Productos
-    |
-    v
-Ordenar por ventasUltimoMes DESC
-    |
-    v
-Tomar los primeros "cantidad"
-    |
-    v
-ProductoMasVendidoDto[]
+```mermaid
+sequenceDiagram
+    participant UI as Frontend / Mobile
+    participant API as ProductsController
+    participant S as ProductsService
+    participant DB as PostgreSQL
+
+    UI->>API: GET /products/best-sellers?quantity=5
+    API->>API: Validar parámetros del DTO
+    API->>S: Solicitar productos más vendidos
+    S->>DB: Consultar catálogo y datos de ventas
+    DB-->>S: Resultados
+    S-->>API: Datos de productos
+    API-->>UI: HTTP 200 + respuesta
+    Note over UI: Renderizar tarjetas o carrusel
 ```
 
-Por lo tanto, actualmente:
-
-```text
-Popularidad = mayor cantidad de ventasUltimoMes
-```
+La existencia y el diseño del carrusel en las aplicaciones cliente son independientes de la implementación del endpoint Backend.
 
 ---
 
-# Posibles Mejoras Futuras
+## 13. Diferencias respecto del Hito 2
 
-Posteriormente podrán evaluarse mejoras como:
+| Elemento | Hito 2 | Hito 3 |
+|---|---|---|
+| Endpoint | `/productos/mas-vendidos` | `/products/best-sellers` |
+| Parámetro | `cantidad` | `quantity` |
+| Validación | Conversión con `ParseIntPipe` | DTO con entero obligatorio de 1 a 100 |
+| Filtro por categoría | No documentado | `categoryId` opcional |
+| Controller | `ProductosController` | `ProductsController` |
+| Service | `ProductosService` | `ProductsService` |
+| Fuente de datos | Arreglo en memoria | PostgreSQL mediante TypeORM |
+| Criterio antiguo | `ventasUltimoMes` fijo | Consulta de ventas implementada sobre datos persistidos |
+| DTO antiguo | `ProductoMasVendidoDto` | Contrato vigente definido por el endpoint y Swagger |
 
-- Validar que `cantidad` sea mayor que cero.
-- Definir un máximo permitido para `cantidad`.
-- Calcular `ventasUltimoMes` desde pedidos reales.
-- Permitir distintos períodos de ventas.
-- Incorporar ventas semanales.
-- Incorporar ventas históricas.
-- Incorporar otros criterios de popularidad.
-- Incorporar paginación.
-
-Estas mejoras deberán agregarse únicamente cuando sean requeridas por las reglas de negocio de BuenOrigen.
-
----
-
-# Relación con la Página de Inicio
-
-```text
-Página de Inicio
-      |
-      v
-Productos más Populares
-      |
-      v
-GET /productos/mas-vendidos
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoMasVendidoDto[]
-      |
-      v
-Frontend / Mobile
-```
+La existencia de ventas persistidas no autoriza, por sí sola, afirmar que se utiliza un período de treinta días. Ese aspecto requiere revisar el criterio exacto implementado en el servicio.
 
 ---
 
-# Relación con la Arquitectura
+## 14. Posibles evoluciones
 
-La funcionalidad pertenece al dominio:
+La funcionalidad ya dispone de un parámetro acotado para la cantidad y de un filtro opcional por categoría. Como mejoras futuras, sujetas a los requerimientos del proyecto, podrían evaluarse:
 
-```text
-Productos
-```
+- Permitir períodos de análisis configurables (semana, mes o histórico).
+- Incorporar criterios alternativos de popularidad, como valoraciones o favoritos, diferenciándolos de las ventas.
+- Agregar una estrategia explícita de desempate cuando distintos productos registren iguales ventas.
+- Ampliar las opciones de presentación sin modificar innecesariamente el contrato de negocio.
 
-y utiliza:
+Estas propuestas **no se presentan como funcionalidades implementadas ni como tareas pendientes del Hito 3**.
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoMasVendidoDto[]
-```
+---
 
-Páginas relacionadas:
+## 15. Documentación relacionada
 
 - [[Endpoints]]
 - [[DTOs]]
 - [[Servicios de la API]]
 - [[OpenAPI y Swagger]]
 - [[Módulos y Dominios]]
+- [[Modelo de Datos]]
+- [[Productos más Populares por Categoría]]
+
+**Código fuente:** [ProductsController y módulo de productos](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/products)
