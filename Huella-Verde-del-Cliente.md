@@ -354,7 +354,7 @@ El identificador customerId proporcionado en la URL no reemplaza las validacione
 
 ---
 
-## Relación con el Dashboard del Cliente
+## Relación con Mi Cuenta y el Dashboard del Cliente
 
 Frontend y Mobile pueden utilizar diferentes endpoints para construir una vista consolidada de los indicadores de la cuenta.
 
@@ -487,7 +487,7 @@ Durante el desarrollo del indicador ambiental se realizaron consultas mediante l
 
 Se comprobó la consistencia del cálculo utilizando información de compras entregadas y devoluciones completadas.
 
-### Resultado de verificación
+### Resultado de verificación documentado
 
 | Concepto | CO₂ equivalente |
 | --- | ---: |
