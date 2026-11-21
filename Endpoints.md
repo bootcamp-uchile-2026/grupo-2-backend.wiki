@@ -4,7 +4,7 @@ La API REST de BuenOrigen Backend expone operaciones para las aplicaciones Front
 
 Durante el Hito 3 se consolidaron los servicios REST, incorporando persistencia mediante PostgreSQL, autenticación JWT, autorización por roles, validaciones y gestión de imágenes.
 
-La aplicación cuenta con 84 endpoints REST distribuidos en 17 controllers.
+La página documenta 86 endpoints REST distribuidos en 17 controllers.
 
 Los contratos de entrada y salida, parámetros y códigos de respuesta específicos de cada operación se encuentran documentados mediante OpenAPI y Swagger.
 
@@ -60,7 +60,7 @@ Controller: `AuthController`.
 
 La autenticación mediante Google no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
 
-Código fuente: [`auth.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/auth/auth.controller.ts).
+Código fuente: [`auth.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/auth/auth.controller.ts).
 
 Consultar [[Autenticación]].
 
@@ -78,7 +78,7 @@ Controller: `CategoriesController`.
 
 Durante el Hito 3 se simplificó la clasificación del catálogo mediante la eliminación de las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
 
-Código fuente: [`categories.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/categories/categories.controller.ts).
+Código fuente: [`categories.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/categories/categories.controller.ts).
 
 Consultar [[Categorías Existentes]] y [[Productos por Categoría]].
 
@@ -184,7 +184,7 @@ GET /products/best-sellers?quantity=5
 
 Los identificadores utilizados en los ejemplos deben corresponder a registros existentes en la base de datos consultada.
 
-Código fuente: [`products.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/products/products.controller.ts).
+Código fuente: [`products.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.controller.ts).
 
 Consultar:
 
@@ -248,7 +248,7 @@ La eliminación de imágenes de productos utiliza explícitamente el código HTT
 
 Las operaciones privadas contemplan validaciones de propiedad de los recursos correspondientes al productor autenticado.
 
-Código fuente: [`producers.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/producers/producers.controller.ts).
+Código fuente: [`producers.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/producers/producers.controller.ts).
 
 Consultar:
 
@@ -278,7 +278,7 @@ Controller: `CustomersController`.
 
 El acceso de los clientes a sus recursos se complementa con las validaciones de propiedad correspondientes.
 
-Código fuente: [`customers.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/customers/customers.controller.ts).
+Código fuente: [`customers.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/customers/customers.controller.ts).
 
 Consultar:
 
@@ -302,7 +302,7 @@ Controller: `AddressesController`.
 | PATCH | `/customers/:customerId/addresses/:addressId/default` | Establecer una dirección predeterminada. | CUSTOMER |
 | DELETE | `/customers/:customerId/addresses/:addressId` | Eliminar una dirección. | CUSTOMER |
 
-Código fuente: [`addresses.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/addresses/addresses.controller.ts).
+Código fuente: [`addresses.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/addresses/addresses.controller.ts).
 
 Consultar [[Direcciones]].
 
@@ -318,7 +318,7 @@ Controller: `FavoritesController`.
 | POST | `/customers/:customerId/favorites` | Incorporar un producto a favoritos. | CUSTOMER |
 | DELETE | `/customers/:customerId/favorites/:productId` | Eliminar un producto de favoritos. | CUSTOMER |
 
-Código fuente: [`favorites.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/favorites/favorites.controller.ts).
+Código fuente: [`favorites.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/favorites/favorites.controller.ts).
 
 Consultar [[Favoritos]].
 
@@ -336,7 +336,7 @@ Controller: `CartsController`.
 | DELETE | `/customers/:customerId/cart/items/:productId` | Eliminar un producto del carrito. | CUSTOMER |
 | DELETE | `/customers/:customerId/cart/items` | Vaciar el carrito. | CUSTOMER |
 
-Código fuente: [`carts.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/carts/carts.controller.ts).
+Código fuente: [`carts.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/carts/carts.controller.ts).
 
 Consultar [[Carrito de Compras]].
 
@@ -357,7 +357,7 @@ La confirmación de compra incorpora operaciones transaccionales para mantener l
 
 El pago se simula mediante el Backend. La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
 
-Código fuente: [`checkout.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/orders/checkout.controller.ts).
+Código fuente: [`checkout.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/orders/checkout.controller.ts).
 
 Consultar [[Carrito de Compras]], [[Mis Compras]] y [[Puntos Verdes]].
 
@@ -373,7 +373,7 @@ Controller: `CustomerOrdersController`.
 | GET | `/customers/:customerId/orders/:orderId` | Consultar el detalle de un pedido. | CUSTOMER |
 | PATCH | `/customers/:customerId/orders/:orderId/cancel` | Cancelar un pedido conforme a las reglas de negocio. | CUSTOMER |
 
-Código fuente: [`customer-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/orders/customer-orders.controller.ts).
+Código fuente: [`customer-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/orders/customer-orders.controller.ts).
 
 Consultar [[Mis Compras]].
 
@@ -391,7 +391,7 @@ Controller: `ProducerOrdersController`.
 
 Los productores pueden administrar únicamente los productos que les corresponden dentro de cada pedido.
 
-Código fuente: [`producer-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/orders/producer-orders.controller.ts).
+Código fuente: [`producer-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/orders/producer-orders.controller.ts).
 
 Consultar [[Mis Ventas]].
 
@@ -408,7 +408,7 @@ Controller: `AdminOrdersController`.
 | GET | `/orders/:orderId` | Consultar el detalle administrativo de un pedido. | ADMIN |
 | PATCH | `/orders/:orderId/status` | Gestionar el estado de un pedido. | ADMIN |
 
-Código fuente: [`admin-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/orders/admin-orders.controller.ts).
+Código fuente: [`admin-orders.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/orders/admin-orders.controller.ts).
 
 ---
 
@@ -422,7 +422,7 @@ Controller: `CustomerReturnsController`.
 | GET | `/customers/:customerId/returns/:returnId` | Consultar el detalle de una devolución. | CUSTOMER |
 | POST | `/customers/:customerId/returns` | Registrar una solicitud de devolución. | CUSTOMER |
 
-Código fuente: [`customer-returns.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/returns/customer-returns.controller.ts).
+Código fuente: [`customer-returns.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/returns/customer-returns.controller.ts).
 
 Consultar [[Devoluciones]].
 
@@ -438,7 +438,7 @@ Controller: `AdminReturnsController`.
 | GET | `/returns/:returnId` | Consultar el detalle administrativo de una devolución. | ADMIN |
 | PATCH | `/returns/:returnId/status` | Gestionar el estado de una devolución. | ADMIN |
 
-Código fuente: [`admin-returns.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/returns/admin-returns.controller.ts).
+Código fuente: [`admin-returns.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/returns/admin-returns.controller.ts).
 
 Consultar [[Devoluciones]].
 
@@ -460,7 +460,7 @@ La consulta pública de las valoraciones de un producto se realiza mediante:
 GET /products/:productId/reviews
 ```
 
-Código fuente: [`reviews.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/reviews/reviews.controller.ts).
+Código fuente: [`reviews.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/reviews/reviews.controller.ts).
 
 Consultar [[Valoraciones de Producto]].
 
@@ -488,7 +488,7 @@ Controller: `ArticlesController`.
 | PATCH | `/articles/:articleId/status` | Gestionar su estado de publicación. | ADMIN |
 | POST | `/articles/:articleId/cover` | Cargar la imagen de portada del artículo. | ADMIN |
 
-Código fuente: [`articles.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/articles/articles.controller.ts).
+Código fuente: [`articles.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/articles/articles.controller.ts).
 
 Consultar [[Artículos de nuestro Blog]].
 
@@ -510,7 +510,7 @@ El acceso a los archivos públicos considera las condiciones de visibilidad corr
 
 Las solicitudes de archivos privados requieren autenticación JWT y las validaciones de acceso implementadas en `FilesService`.
 
-Código fuente: [`files.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/files/files.controller.ts).
+Código fuente: [`files.controller.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/files/files.controller.ts).
 
 ---
 
@@ -612,7 +612,7 @@ Consultar [[Componentes Transversales]].
 | AuthController | 1 |
 | CategoriesController | 3 |
 | ProductsController | 8 |
-| ProducersController | 18 |
+| ProducersController | 20 |
 | CustomersController | 8 |
 | AddressesController | 6 |
 | FavoritesController | 3 |
@@ -626,19 +626,19 @@ Consultar [[Componentes Transversales]].
 | ReviewsController | 3 |
 | ArticlesController | 8 |
 | FilesController | 3 |
-| **Total** | **84** |
+| **Total** | **86** |
 
 ### Distribución por acceso
 
 | Tipo de acceso | Endpoints |
 |---|---:|
 | Público | 19 |
-| Protegido mediante JWT | 65 |
-| **Total** | **84** |
+| Protegido mediante JWT | 67 |
+| **Total** | **86** |
 
-Las operaciones de carga de imágenes forman parte de los 84 endpoints REST y no se contabilizan adicionalmente.
+Las operaciones de carga de imágenes forman parte de los 86 endpoints REST y no se contabilizan adicionalmente.
 
-Las rutas de Swagger y los directorios de archivos estáticos no se consideran dentro de este recuento.
+Las rutas de Swagger y los directorios de archivos estáticos no se consideran dentro de este recuento. Las cantidades reflejan las rutas enumeradas en esta página; para comprobar la API en ejecución se debe consultar Swagger/OpenAPI.
 
 ---
 
