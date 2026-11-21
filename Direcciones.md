@@ -171,7 +171,7 @@ erDiagram
 
 Un cliente puede registrar múltiples direcciones y cada dirección pertenece exclusivamente a un cliente.
 
-La eliminación lógica permite conservar la información registrada sin eliminar físicamente las direcciones de la base de datos.
+La eliminación lógica permite conservar la información registrada sin eliminar físicamente las direcciones de la base de datos. Las compras anteriores mantienen su información histórica de entrega.
 
 ---
 
