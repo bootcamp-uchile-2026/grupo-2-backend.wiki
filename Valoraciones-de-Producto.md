@@ -6,7 +6,7 @@ Permite consultar las valoraciones públicas asociadas a los productos disponibl
 
 Los clientes autenticados pueden registrar valoraciones de productos que hayan adquirido mediante pedidos entregados, consultar sus valoraciones y actualizar las evaluaciones realizadas previamente.
 
-Cada nueva valoración válida genera cinco Puntos Verdes para el cliente.
+Cada nueva valoración válida genera **cinco Puntos Verdes** para el cliente. La actualización de una valoración existente no genera puntos adicionales.
 
 ---
 
@@ -141,7 +141,7 @@ El Backend consulta los pedidos y sus elementos para verificar esta condición.
 
 No es suficiente agregar un producto al carrito o confirmar una compra.
 
-El pedido debe haber alcanzado el estado DELIVERED.
+El pedido debe encontrarse en estado `DELIVERED` para habilitar una nueva valoración.
 
 Esta regla permite que las valoraciones correspondan a clientes que efectivamente han adquirido los productos.
 
@@ -215,7 +215,7 @@ La cantidad de unidades adquiridas y la cantidad de compras realizadas no modifi
 
 La unicidad se garantiza mediante validaciones de negocio y una restricción de unicidad en PostgreSQL.
 
-La restricción correspondiente es:
+La restricción de unicidad documentada es:
 
 ```text
 uq_reviews_customer_product
@@ -349,7 +349,7 @@ La creación de la valoración y la acreditación de puntos se ejecutan mediante
 
 Si alguna operación falla, no deben generarse registros parciales ni acreditaciones incorrectas.
 
-Los puntos obtenidos por valoraciones no representan emisiones de CO₂ evitadas.
+Los puntos obtenidos por valoraciones no representan emisiones de CO₂ evitadas y no incrementan la Huella Verde acumulada del cliente.
 
 Para más información, consultar [[Puntos Verdes]].
 
@@ -532,9 +532,9 @@ La identificación del cliente mediante la URL no reemplaza las validaciones de 
 - Actualizar una valoración no genera puntos adicionales.
 - Las valoraciones duplicadas deben ser rechazadas.
 - La creación de valoraciones y acreditación de puntos debe ejecutarse mediante una transacción.
-- Las devoluciones no eliminan las valoraciones existentes.
+- Las devoluciones no eliminan automáticamente las valoraciones existentes.
 - Las devoluciones no revierten los puntos obtenidos por realizar valoraciones.
-- La información privada del autor no debe exponerse en las respuestas públicas.
+- La información privada del autor no debe exponerse en las respuestas públicas. Los DTOs de salida deben limitar los datos del usuario a la información pública requerida.
 - Los indicadores de puntuación y cantidad deben obtenerse a partir de las valoraciones registradas.
 
 ---
@@ -554,7 +554,7 @@ La identificación del cliente mediante la URL no reemplaza las validaciones de 
 
 Las restricciones de PostgreSQL permiten identificar adicionalmente los intentos de registrar valoraciones duplicadas.
 
-Estos conflictos se procesan mediante ConflictFilter.
+Los conflictos de negocio y las restricciones de unicidad se gestionan mediante los mecanismos de excepciones correspondientes, incluido `ConflictFilter`.
 
 ---
 
@@ -654,6 +654,8 @@ El Backend realiza las validaciones correspondientes, independientemente de las 
 
 ## Estado de implementación
 
+Los estados de esta tabla reflejan las funcionalidades documentadas para el Backend del Hito 3. La ausencia de una operación de moderación, reporte o eliminación completa no implica que esté pendiente dentro de los requisitos de la entrega.
+
 | Funcionalidad | Estado |
 | --- | --- |
 | Consulta pública de valoraciones | Implementado |
@@ -675,9 +677,17 @@ El Backend realiza las validaciones correspondientes, independientemente de las 
 | Autenticación mediante JWT | Implementado |
 | Autorización y validación de propiedad | Implementado |
 | Documentación en Swagger | Implementado |
-| Eliminación completa de valoraciones | No implementado |
-| Moderación administrativa | No implementado |
-| Reporte de comentarios | No implementado |
+| Eliminación completa de valoraciones | Fuera del alcance documentado |
+| Moderación administrativa | Fuera del alcance documentado |
+| Reporte de comentarios | Fuera del alcance documentado |
+
+---
+
+## Código fuente
+
+- [Controlador de valoraciones](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/reviews/reviews.controller.ts)
+- [Servicio de valoraciones](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/reviews/reviews.service.ts)
+- [Controlador de productos](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.controller.ts)
 
 ---
 
