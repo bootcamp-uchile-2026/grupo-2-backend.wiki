@@ -1,603 +1,313 @@
 # Novedades o Nuevos Productos
 
-La funcionalidad **Novedades o Nuevos Productos** permite mostrar en la página de inicio productos incorporados recientemente al catálogo de **BuenOrigen**.
+## 1. Introducción
 
-Desde la perspectiva Backend, esta funcionalidad consiste en ordenar los productos disponibles según su fecha de creación y devolver primero aquellos que fueron incorporados más recientemente.
+La funcionalidad **Novedades o Nuevos Productos** permite consultar los productos incorporados recientemente al catálogo de **BuenOrigen**, de manera que Frontend y Mobile puedan presentarlos en la página de inicio o en otras secciones de la plataforma.
 
----
+Durante el Hito 3, la implementación utiliza **NestJS, TypeORM y PostgreSQL**. Los productos se consultan desde la base de datos y se ordenan de acuerdo con su fecha de creación, en lugar de utilizar arreglos almacenados en memoria.
 
-# Objetivo
-
-Proporcionar a Frontend y Mobile información sobre los productos incorporados recientemente al catálogo de BuenOrigen.
+La presentación visual, el diseño de las tarjetas, la navegación y el comportamiento de los carruseles corresponden a Frontend y Mobile.
 
 ---
 
-# Estado
+## 2. Objetivo
 
-**Implementado**
+Proporcionar a las aplicaciones consumidoras una consulta paginada de productos recientes, utilizando un contrato REST documentado mediante OpenAPI y Swagger.
 
-La funcionalidad se encuentra implementada mediante:
+---
+
+## 3. Estado de implementación
+
+**Implementado en Backend.**
+
+La operación forma parte del dominio de productos:
 
 ```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoResumenNuevosDto[]
+ProductsModule
+    |
+    v
+ProductsController
+    |
+    v
+ProductsService
+    |
+    v
+TypeORM / PostgreSQL
+    |
+    v
+Respuesta del catálogo
 ```
 
----
-
-# Responsabilidad Backend
-
-Actualmente el Backend debe:
-
-- Consultar los productos disponibles en el catálogo.
-- Utilizar la propiedad `fechaCreacion` para determinar su antigüedad.
-- Ordenar los productos desde el más reciente al más antiguo.
-- Transformar cada producto al DTO correspondiente.
-- Entregar la información necesaria para representar cada producto.
-- Retornar una lista vacía cuando no existan productos.
+El Backend proporciona los datos. La existencia de la operación no constituye, por sí sola, una verificación de su presentación en las aplicaciones Frontend y Mobile.
 
 ---
 
-# Contrato de API
+## 4. Responsabilidades del Backend
 
-## Endpoint
+- Recibir una solicitud HTTP pública para consultar productos nuevos.
+- Interpretar los parámetros de paginación y ordenamiento definidos en el DTO.
+- Consultar los productos persistidos en PostgreSQL mediante TypeORM.
+- Aplicar las condiciones de visibilidad definidas para el catálogo público.
+- Ordenar los resultados por fecha de creación, mostrando primero los más recientes de manera predeterminada.
+- Aplicar la paginación correspondiente.
+- Construir una respuesta de catálogo sin exponer directamente toda la entidad persistida.
+- Devolver una respuesta exitosa incluso cuando la consulta no encuentre productos.
+
+---
+
+## 5. Contrato de API
+
+### Endpoint
 
 ```http
-GET /productos/nuevos
+GET /products/new
 ```
 
-## Datos de entrada
+**Acceso:** público. No requiere token JWT.
 
-Actualmente la operación no requiere:
+**Datos de entrada:** no requiere cuerpo HTTP ni parámetros de ruta. Admite los parámetros de consulta definidos por `NewProductsQueryDto`.
 
-```text
-Body
-Parámetros de ruta
-Query Parameters
-```
-
-## DTO de salida
-
-```typescript
-ProductoResumenNuevosDto[]
-```
-
-Página relacionada:
-
-[[Novedades o Nuevos Productos]]
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
-
----
-
-# Criterio Actual para Determinar los Productos Nuevos
-
-Actualmente cada producto posee:
-
-```typescript
-fechaCreacion: Date;
-```
-
-Esta propiedad representa la fecha en que el producto fue incorporado al catálogo.
-
-La funcionalidad utiliza este dato para ordenar los productos.
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   v
-fechaCreacion
-   |
-   v
-Ordenar de más reciente
-a más antiguo
-```
-
----
-
-# Ordenamiento
-
-Los productos se ordenan de manera descendente según:
-
-```text
-fechaCreacion
-```
-
-Por ejemplo:
-
-```text
-Producto A → 10-08-2026
-Producto B → 25-08-2026
-Producto C → 18-08-2026
-```
-
-Después del ordenamiento:
-
-```text
-1. Producto B → 25-08-2026
-2. Producto C → 18-08-2026
-3. Producto A → 10-08-2026
-```
-
-Por lo tanto, los productos creados más recientemente aparecen primero.
-
----
-
-# Significado de "Nuevo" en la Implementación Actual
-
-Actualmente **no existe un período máximo** durante el cual un producto sea considerado nuevo.
-
-Por ejemplo, todavía no existe una regla como:
-
-```text
-Producto creado durante los últimos 30 días
-```
-
-Tampoco existe actualmente una propiedad como:
-
-```typescript
-esNuevo: boolean;
-```
-
-El comportamiento actual consiste simplemente en:
-
-```text
-Todos los productos
-        |
-        v
-Ordenar por fechaCreacion DESC
-        |
-        v
-Productos más recientes primero
-```
-
-Por lo tanto, el endpoint representa principalmente un listado de productos ordenados por novedad.
-
----
-
-# Flujo de la Operación
-
-Conceptualmente:
-
-```text
-GET /productos/nuevos
-          |
-          v
- ProductosController
-          |
-          v
-  ProductosService
-          |
-          | sort()
-          v
-Ordenar por fechaCreacion
-          |
-          | DESC
-          v
-Más recientes primero
-          |
-          | map()
-          v
-ProductoResumenNuevosDto[]
-          |
-          v
-       200 OK
-```
-
----
-
-# Procesamiento en ProductosService
-
-La lógica principal consiste conceptualmente en:
-
-```text
-this.productos
-      |
-      | ordenar
-      v
-productosOrdenados
-      |
-      | transformar
-      v
-ProductoResumenNuevosDto[]
-```
-
-La comparación entre fechas permite colocar primero aquellos productos cuya `fechaCreacion` sea más reciente.
-
----
-
-# DTO de Salida
-
-La operación utiliza:
-
-```text
-ProductoResumenNuevosDto
-```
-
-con la siguiente estructura:
-
-```typescript
-export class ProductoResumenNuevosDto {
-  id: number;
-  nombre: string;
-  precio: number;
-  precioOferta: number | null;
-  imagenUrl: string;
-}
-```
-
-El endpoint devuelve una lista:
-
-```typescript
-ProductoResumenNuevosDto[]
-```
-
----
-
-# Precio de Oferta
-
-El DTO incluye:
-
-```typescript
-precioOferta: number | null;
-```
-
-Esto permite que un producto nuevo pueda encontrarse:
-
-```text
-sin oferta
-```
-
-o:
-
-```text
-con oferta
-```
-
-Por ejemplo:
-
-```json
-{
-  "id": 103,
-  "nombre": "Bolsa Reutilizable de Algodón",
-  "precio": 5990,
-  "precioOferta": null,
-  "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-}
-```
-
-También puede existir:
-
-```json
-{
-  "id": 104,
-  "nombre": "Botella Reutilizable",
-  "precio": 8990,
-  "precioOferta": 6990,
-  "imagenUrl": "https://ejemplo.cl/imagenes/botella.jpg"
-}
-```
-
-Por lo tanto:
-
-```text
-ser nuevo
-```
-
-y:
-
-```text
-estar en oferta
-```
-
-son características independientes.
-
----
-
-# Modelo vs DTO
-
-El modelo `Producto` posee información adicional como:
-
-```text
-id
-subcategoriaId
-emprendedorId
-marca
-nombre
-descripcion
-precio
-precioOferta
-imagenUrl
-imagenes
-stock
-puntuacion
-ventasUltimoMes
-fechaCreacion
-colores
-tallas
-```
-
-Sin embargo, esta funcionalidad solo necesita devolver:
-
-```text
-id
-nombre
-precio
-precioOferta
-imagenUrl
-```
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   | seleccionar información
-   v
-ProductoResumenNuevosDto
-   |
-   v
-Frontend / Mobile
-```
-
-La propiedad:
-
-```text
-fechaCreacion
-```
-
-se utiliza internamente para determinar el orden, pero no necesita formar parte del DTO de respuesta.
-
----
-
-# Ejemplo de Solicitud
+### Ejemplo de solicitud
 
 ```http
-GET /productos/nuevos
+GET /products/new
+```
+
+### Ejemplo con paginación
+
+```http
+GET /products/new?page=0&size=5
+```
+
+### Ejemplo mediante curl
+
+```bash
+curl -i "http://localhost:3000/products/new?page=0&size=5"
+```
+
+Los nombres y valores exactos de los campos de respuesta deben consultarse en el esquema del endpoint publicado mediante Swagger. No debe asumirse que la respuesta conserva la estructura del antiguo `ProductoResumenNuevosDto[]` del Hito 2.
+
+Consultar [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]].
+
+---
+
+## 6. Parámetros de consulta
+
+La operación utiliza `NewProductsQueryDto`, que especializa las opciones de paginación y ordenamiento.
+
+| Parámetro | Tipo | Valor predeterminado documentado | Descripción |
+|---|---|---|---|
+| `page` | Integer | `0` | Índice de página, comenzando desde cero. |
+| `size` | Integer | `20` | Cantidad de registros por página. |
+| `sortBy` | String | `createdAt` | Campo utilizado para ordenar los productos. |
+| `sortDirection` | String | `DESC` | Dirección predeterminada del ordenamiento. |
+
+De acuerdo con la configuración de paginación documentada para el proyecto, `page` es un entero mayor o igual que cero y `size` se encuentra entre 1 y 100.
+
+Los DTOs específicos determinan qué valores adicionales de ordenamiento son aceptados. Para evitar solicitudes incompatibles, se recomienda utilizar los valores documentados en Swagger.
+
+### Ejemplos
+
+Primera página con cinco productos:
+
+```http
+GET /products/new?page=0&size=5
+```
+
+Segunda página con cinco productos:
+
+```http
+GET /products/new?page=1&size=5
+```
+
+Ordenamiento explícito por fecha de creación:
+
+```http
+GET /products/new?sortBy=createdAt&sortDirection=DESC
 ```
 
 ---
 
-# Ejemplo de Respuesta
+## 7. Criterio de novedad
 
-```json
-[
-  {
-    "id": 103,
-    "nombre": "Bolsa Reutilizable de Algodón",
-    "precio": 5990,
-    "precioOferta": null,
-    "imagenUrl": "https://ejemplo.cl/imagenes/bolsa-algodon.jpg"
-  },
-  {
-    "id": 102,
-    "nombre": "Shampoo Sólido Natural",
-    "precio": 7990,
-    "precioOferta": 6490,
-    "imagenUrl": "https://ejemplo.cl/imagenes/shampoo-solido.jpg"
-  }
-]
-```
+La novedad se determina a partir de la **fecha de creación del producto**, representada en la entidad y el contrato de consulta mediante el atributo `createdAt`.
 
-Respuesta HTTP:
+El ordenamiento predeterminado es:
 
 ```text
-200 OK
+createdAt DESC
 ```
+
+Esto significa que los registros incorporados más recientemente se presentan antes que los más antiguos.
+
+### Ejemplo conceptual
+
+| Producto | Fecha de creación |
+|---|---|
+| Producto A | 10-08-2026 |
+| Producto B | 25-08-2026 |
+| Producto C | 18-08-2026 |
+
+Ordenados por `createdAt DESC`:
+
+1. Producto B.
+2. Producto C.
+3. Producto A.
+
+**Importante:** «nuevo» describe aquí un **criterio de ordenamiento por fecha de incorporación**, no necesariamente una etiqueta que expire después de un período fijo. La documentación disponible no establece para esta operación un límite temporal obligatorio —por ejemplo, «últimos 30 días»— ni un atributo persistido `isNew`.
 
 ---
 
-# Resultado sin Productos
+## 8. Procesamiento de la solicitud
 
-Si el catálogo no contiene productos, el Backend devuelve:
+El procesamiento puede resumirse de la siguiente forma:
 
-```json
-[]
+```mermaid
+flowchart TD
+    A["Frontend / Mobile"] --> B["GET /products/new"]
+    B --> C["ProductsController"]
+    C --> D["Validación y transformación de parámetros"]
+    D --> E["ProductsService"]
+    E --> F["Consulta TypeORM a PostgreSQL"]
+    F --> G["Condiciones de visibilidad del catálogo"]
+    G --> H["Ordenamiento por createdAt DESC"]
+    H --> I["Paginación"]
+    I --> J["Construcción de la respuesta"]
+    J --> K["HTTP 200 OK"]
 ```
 
-con:
+El diagrama es una representación funcional de la operación, no una transcripción literal del código interno del servicio.
 
-```text
-200 OK
-```
-
-Esto corresponde a una respuesta válida y no a un error.
+La consulta se realiza sobre registros persistidos en PostgreSQL y no mediante métodos de ordenamiento aplicados a un arreglo fijo de productos definido en memoria.
 
 ---
 
-# Respuestas HTTP
+## 9. Relación con las ofertas
+
+El criterio de novedad y la existencia de una oferta son independientes:
+
+- **Novedad:** depende de la fecha de creación del producto.
+- **Oferta:** depende de las condiciones de precio y vigencia definidas para el producto.
+
+Por lo tanto, un producto incorporado recientemente puede encontrarse con o sin una oferta vigente.
+
+En el modelo relacional, los productos contemplan campos como `price`, `offer_price`, `offer_start_at` y `offer_end_at`. Los servicios determinan cómo presentar o utilizar el precio efectivo según las reglas del catálogo.
+
+La consulta específica de ofertas se documenta en [[Carrusel de Ofertas]].
+
+---
+
+## 10. Modelo de datos y DTOs
+
+En el Hito 3, la entidad `products` almacena información como:
+
+| Campo | Responsabilidad |
+|---|---|
+| `id` | Identificador del producto. |
+| `producer_id` | Referencia al productor. |
+| `category_id` | Referencia a la categoría. |
+| `name` | Nombre del producto. |
+| `description` | Descripción del producto. |
+| `price` | Precio base en pesos chilenos. |
+| `offer_price` | Precio de oferta, cuando corresponde. |
+| `stock` | Disponibilidad registrada. |
+| `is_active` | Estado del producto. |
+| `created_at` | Fecha de creación en PostgreSQL. |
+| `updated_at` | Fecha de actualización. |
+
+Las convenciones del esquema SQL (`snake_case`) y los nombres utilizados en TypeScript (`camelCase`) pueden diferir.
+
+Para esta consulta, `NewProductsQueryDto` define los parámetros de entrada, mientras que los DTOs de salida y los mappers del dominio de productos construyen la información devuelta a los consumidores.
+
+No se utiliza el antiguo `ProductoResumenNuevosDto` como contrato vigente del Hito 3, ni se deben recuperar atributos eliminados del modelo, como las subcategorías.
+
+Consultar [[Modelo de Datos]], [[DTOs]] y [[Servicios de la API]].
+
+---
+
+## 11. Ejemplos y respuestas HTTP
+
+### Consulta exitosa
+
+```http
+GET /products/new?page=0&size=5
+```
+
+**Resultado esperado:** `200 OK`, con la estructura de resultados establecida por el contrato OpenAPI del endpoint.
+
+Los productos se ordenan por fecha de creación descendente de manera predeterminada.
+
+### Sin productos disponibles
+
+Cuando no existen registros que satisfagan las condiciones del catálogo, la consulta no representa por sí misma un error de negocio. La colección de resultados queda vacía, respetando el formato de respuesta documentado en Swagger (que podría incorporar metadatos de paginación).
+
+### Parámetros inválidos
+
+Una solicitud con parámetros incompatibles con las validaciones del DTO puede generar una respuesta `400 Bad Request`.
+
+Ejemplo de comprobación de un tamaño fuera de rango:
+
+```http
+GET /products/new?page=0&size=101
+```
+
+El comportamiento preciso y el cuerpo de error deben contrastarse con la configuración del DTO y el `ValidationPipe` de la versión ejecutada.
 
 | Código | Situación |
-| --- | --- |
-| `200 OK` | Los productos fueron obtenidos correctamente |
-| `200 OK` con `[]` | No existen productos en el catálogo |
+|---|---|
+| `200 OK` | Consulta procesada correctamente. |
+| `400 Bad Request` | Parámetros rechazados por las validaciones aplicables. |
+| `500 Internal Server Error` | Error interno no controlado de la aplicación. |
 
 ---
 
-# Regla de Negocio Actual
+## 12. Pruebas recomendadas
 
-La regla actual puede resumirse como:
+Para comprobar el endpoint en el entorno local:
 
-```text
-Productos
-    |
-    v
-Ordenar por fechaCreacion DESC
-    |
-    v
-ProductoResumenNuevosDto[]
-```
+1. Iniciar PostgreSQL y ejecutar las migraciones necesarias.
+2. Iniciar NestJS y abrir Swagger en `http://localhost:3000/api`.
+3. Ejecutar `GET /products/new` sin parámetros y revisar el orden de creación.
+4. Repetir la consulta con `page=0&size=5` y `page=1&size=5` para comprobar la paginación.
+5. Probar `sortBy=createdAt&sortDirection=DESC`.
+6. Probar parámetros inválidos y revisar el código HTTP.
+7. Contrastar los resultados con los registros de `products` en PostgreSQL, cuando sea necesario.
 
-Por lo tanto:
-
-```text
-Más nuevo = mayor fechaCreacion
-```
+Estas son **comprobaciones sugeridas** para reproducir la funcionalidad; no constituyen un registro nuevo de pruebas ejecutadas.
 
 ---
 
-# Diferencia entre Criterio y DTO
+## 13. Integración con la página de inicio
 
-La propiedad utilizada para determinar la novedad:
-
-```typescript
-fechaCreacion
+```mermaid
+flowchart LR
+    A["Página de inicio"] --> B["Sección Novedades"]
+    B --> C["GET /products/new"]
+    C --> D["ProductsController"]
+    D --> E["ProductsService"]
+    E --> F[("PostgreSQL")]
+    F --> E
+    E --> G["Respuesta del catálogo"]
+    G --> H["Frontend / Mobile"]
 ```
 
-no necesariamente debe aparecer en la respuesta.
-
-Esto ocurre porque cumple una función interna:
-
-```text
-fechaCreacion
-      |
-      v
-Criterio de ordenamiento
-```
-
-mientras que:
-
-```text
-ProductoResumenNuevosDto
-```
-
-define únicamente los datos que necesita Frontend o Mobile.
+La aplicación consumidora decide cuántos productos presentar, cómo distribuir las tarjetas y cómo gestionar la navegación. El Backend proporciona la información mediante su contrato REST.
 
 ---
 
-# Posibles Mejoras Futuras
-
-Posteriormente podrá definirse una regla más específica para determinar cuándo un producto debe considerarse nuevo.
-
-Por ejemplo:
-
-```text
-Producto creado durante los últimos 30 días
-```
-
-o:
-
-```text
-Mostrar únicamente los últimos 10 productos agregados
-```
-
-También podrían incorporarse:
-
-- Query Parameter `cantidad`.
-- Límite máximo de resultados.
-- Paginación.
-- Estado de publicación.
-- Filtro por stock disponible.
-- Filtro por categoría.
-- Filtro por subcategoría.
-
-Estas reglas deberán incorporarse únicamente cuando sean requeridas por las necesidades funcionales de BuenOrigen.
-
----
-
-# Documentación Swagger
-
-El endpoint se encuentra documentado mediante decoradores de `@nestjs/swagger`.
-
-La respuesta exitosa corresponde a:
-
-```typescript
-ProductoResumenNuevosDto[]
-```
-
-Conceptualmente:
-
-```text
-@ApiOperation()
-      |
-      v
-Descripción del endpoint
-
-
-@ApiOkResponse()
-      |
-      v
-200 OK
-      |
-      v
-ProductoResumenNuevosDto[]
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
-
----
-
-# Relación con la Página de Inicio
-
-```text
-Página de Inicio
-      |
-      v
-Novedades o Nuevos Productos
-      |
-      v
-GET /productos/nuevos
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoResumenNuevosDto[]
-      |
-      v
-Frontend / Mobile
-```
-
----
-
-# Relación con la Arquitectura
-
-La funcionalidad pertenece al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoResumenNuevosDto[]
-```
-
-Páginas relacionadas:
+## 14. Documentación relacionada
 
 - [[Endpoints]]
 - [[DTOs]]
 - [[Servicios de la API]]
 - [[OpenAPI y Swagger]]
 - [[Módulos y Dominios]]
+- [[Modelo de Datos]]
+- [[Carrusel de Ofertas]]
+- [[Búsqueda de Productos]]
+
+## Código fuente
+
+- [ProductsController](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.controller.ts)
+- [ProductsService](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.service.ts)
+- [DTOs del proyecto](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/dto)
