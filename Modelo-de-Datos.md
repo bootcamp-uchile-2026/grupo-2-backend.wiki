@@ -2,9 +2,9 @@
 
 ## Introducción
 
-Durante el Hito 3, BuenOrigen Backend incorpora un modelo de datos relacional implementado en PostgreSQL e integrado con NestJS mediante TypeORM.
+Durante el Hito 3, BuenOrigen Backend incorporó un modelo de datos relacional implementado en PostgreSQL e integrado con NestJS mediante TypeORM.
 
-Con esta implementación se reemplazan las estructuras de almacenamiento en memoria utilizadas durante el Hito 2, permitiendo la persistencia de la información y la aplicación de restricciones de integridad directamente en la base de datos.
+Con esta implementación se reemplazaron las estructuras de almacenamiento en memoria utilizadas durante el Hito 2, permitiendo la persistencia de la información y la aplicación de restricciones de integridad directamente en la base de datos.
 
 El modelo contempla la administración de usuarios, productores, productos, imágenes, carritos, direcciones, pedidos, devoluciones, valoraciones, favoritos, Puntos Verdes y artículos del blog.
 
@@ -220,7 +220,7 @@ Las imágenes de portada se relacionan con los registros correspondientes de la 
 | Estados y roles | ENUM de PostgreSQL. |
 | Claves foráneas | Identificadores asociados a las entidades relacionadas. |
 
-Las entidades TypeORM se encuentran en el directorio [`src/models/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models) del repositorio Backend.
+Las entidades TypeORM se encuentran en el directorio [`src/models/`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/models) del repositorio Backend.
 
 ---
 
@@ -362,11 +362,11 @@ La última migración amplía las asociaciones de archivos mediante la incorpora
 
 ### Evolución mediante migraciones
 
-La estructura de PostgreSQL se administra mediante migraciones de TypeORM.
+La estructura de PostgreSQL se administra mediante migraciones de TypeORM. La carga de datos de prueba se controla según la configuración del entorno.
 
 La sincronización automática se encuentra desactivada mediante `synchronize: false`.
 
-El modelo dispone de siete migraciones de estructura y cuatro migraciones de datos iniciales.
+El modelo dispone de siete migraciones de estructura y cuatro migraciones de datos iniciales o de prueba.
 
 Consultar [[Migraciones y Datos de Prueba]].
 
