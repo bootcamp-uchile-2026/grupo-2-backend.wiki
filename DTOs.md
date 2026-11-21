@@ -6,7 +6,7 @@ Los Data Transfer Objects (DTOs) definen los contratos de datos utilizados en la
 
 Permiten establecer qué información recibe y entrega la API, incorporar validaciones de entrada y mantener una separación entre los contratos de comunicación y las entidades TypeORM utilizadas para la persistencia en PostgreSQL.
 
-Los DTOs utilizan nombres de clases y propiedades en inglés.
+Los DTOs utilizan nombres de clases y propiedades en inglés, manteniendo contratos consistentes para Frontend y Mobile.
 
 ---
 
@@ -376,7 +376,7 @@ flowchart LR
     H -->|Respuesta| A
 ```
 
-La separación entre entidades y DTOs permite controlar los atributos expuestos por la API, evitando entregar directamente toda la información almacenada en la base de datos.
+La separación entre entidades y DTOs permite controlar los atributos expuestos por la API y evitar la exposición de información interna, como los hashes de contraseñas.
 
 Los DTOs de salida definen los contratos de respuesta, pero no filtran automáticamente las propiedades retornadas por los servicios. La construcción de las respuestas debe respetar dichos contratos.
 
@@ -415,5 +415,5 @@ Consultar [[OpenAPI y Swagger]].
 
 ## Código fuente
 
-- [DTOs](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/dto)
-- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models)
+- [DTOs](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/dto)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/models)
