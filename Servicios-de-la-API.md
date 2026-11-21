@@ -52,7 +52,7 @@ Los DTOs también participan en la recepción y validación de los datos de entr
 | ReviewsService | Administración de valoraciones de clientes. |
 | FilesService | Almacenamiento, validación y acceso a archivos. |
 
-Los 13 servicios se encuentran integrados en develop.
+Los 13 servicios forman parte de la implementación del Backend.
 
 ---
 
@@ -80,7 +80,7 @@ La validación de los tokens en solicitudes posteriores se realiza mediante `Jwt
 
 La autenticación mediante Google no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
 
-Código fuente: [`auth.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/auth/auth.service.ts).
+Código fuente: [`auth.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/auth/auth.service.ts).
 
 Consultar [[Autenticación]].
 
@@ -102,7 +102,7 @@ Utiliza el repositorio de `CategoryEntity` y reutiliza las funcionalidades de `F
 
 Durante el Hito 3 se eliminaron las subcategorías y sus correspondientes componentes Controller y Service, estableciendo una relación directa entre productos y categorías.
 
-Código fuente: [`categories.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/categories/categories.service.ts).
+Código fuente: [`categories.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/categories/categories.service.ts).
 
 Consultar [[Categorías Existentes]].
 
@@ -146,7 +146,7 @@ Responsable de centralizar las operaciones de consulta y administración del cat
 | `findFavoriteProducts()` | Consultar productos favoritos de un cliente. |
 | `findPublicProduct()` | Obtener un producto aplicando condiciones de visibilidad pública. |
 | `getActiveOfferPrice()` | Determinar el precio de oferta vigente. |
-| `calculateGreenPoints()` | Calcular los Puntos Verdes asociados al CO2 evitado. |
+| `calculateGreenPoints()` | Calcular los Puntos Verdes asociados al CO₂e evitado. |
 | `findSpecializedDetails()` | Consultar las características especializadas del producto. |
 
 ## Reglas de negocio
@@ -165,11 +165,11 @@ El servicio centraliza las reglas relacionadas con:
 
 Los productos más vendidos se determinan considerando los pedidos entregados durante los últimos 30 días y descontando las unidades correspondientes a devoluciones completadas.
 
-Los Puntos Verdes asociados al producto se calculan utilizando la regla de 100 puntos por kilogramo de CO2 evitado, redondeando hacia abajo a puntos enteros.
+Los Puntos Verdes asociados al producto se calculan utilizando la regla de 100 puntos por kilogramo de CO₂e evitado, redondeando hacia abajo a puntos enteros.
 
 El servicio utiliza repositorios, QueryBuilder, consultas SQL y transacciones conforme a las operaciones correspondientes.
 
-Código fuente: [`products.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/products/products.service.ts).
+Código fuente: [`products.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.service.ts).
 
 Consultar [[Detalle de Producto]], [[Huella Verde del Producto]] y [[Mis Productos]].
 
@@ -234,9 +234,9 @@ Las consultas estadísticas proporcionan información relacionada con:
 - Unidades netas vendidas.
 - Ventas netas.
 - Productos pendientes de preparación.
-- CO2 evitado.
+- CO₂e evitado.
 
-Código fuente: [`producers.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/producers/producers.service.ts).
+Código fuente: [`producers.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/producers/producers.service.ts).
 
 Consultar [[Perfil del Emprendedor]], [[Dashboard del Emprendedor]] y [[Mis Productos]].
 
@@ -295,7 +295,7 @@ La Huella Verde considera la información ambiental asociada a las compras y dev
 
 CustomersService se exporta para permitir que otros módulos reutilicen las validaciones de clientes y las operaciones relacionadas con sus recursos.
 
-Código fuente: [`customers.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/customers/customers.service.ts).
+Código fuente: [`customers.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/customers/customers.service.ts).
 
 Consultar [[Registro de Usuario]], [[Perfil de Usuario]], [[Puntos Verdes]] y [[Huella Verde del Cliente]].
 
@@ -319,7 +319,7 @@ La relación entre el cliente y el producto se mantiene mediante `FavoriteEntity
 
 Reutiliza `CustomersService` para las validaciones del cliente y `ProductsService` para las consultas del catálogo.
 
-Código fuente: [`favorites.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/favorites/favorites.service.ts).
+Código fuente: [`favorites.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/favorites/favorites.service.ts).
 
 Consultar [[Favoritos]].
 
@@ -348,7 +348,7 @@ Las operaciones administrativas permiten gestionar artículos independientemente
 
 El servicio utiliza el repositorio de `ArticleEntity` y reutiliza `FilesService` para administrar las imágenes de portada.
 
-Código fuente: [`articles.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/articles/articles.service.ts).
+Código fuente: [`articles.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/articles/articles.service.ts).
 
 Consultar [[Artículos de nuestro Blog]].
 
@@ -379,7 +379,7 @@ El servicio considera:
 - Cantidades entre 1 y 3 unidades por producto.
 - Stock disponible.
 - Precios y ofertas vigentes.
-- Cálculo de subtotales, descuentos, Puntos Verdes y CO2 evitado.
+- Cálculo de subtotales, descuentos, Puntos Verdes y CO₂e evitado.
 
 Las operaciones de modificación utilizan transacciones y bloqueo pesimista sobre el registro del carrito.
 
@@ -387,7 +387,7 @@ El carrito no descuenta stock, no genera pedidos y no acredita Puntos Verdes al 
 
 CartsService reutiliza las operaciones de `CustomersService` y `ProductsService`.
 
-Código fuente: [`carts.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/carts/carts.service.ts).
+Código fuente: [`carts.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/carts/carts.service.ts).
 
 Consultar [[Carrito de Compras]].
 
@@ -422,7 +422,7 @@ Para ello utiliza transacciones y operaciones auxiliares como:
 | `clearDefaultAddress()` | Eliminar la condición predeterminada anterior. |
 | `lockCustomer()` | Bloquear el registro del cliente durante las operaciones correspondientes. |
 
-Código fuente: [`addresses.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/addresses/addresses.service.ts).
+Código fuente: [`addresses.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/addresses/addresses.service.ts).
 
 Consultar [[Direcciones]].
 
@@ -527,9 +527,9 @@ Estos mecanismos buscan mantener la consistencia de las operaciones que modifica
 
 El proceso contempla la simulación y registro del pago asociado al pedido.
 
-La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
+La integración con una pasarela de pago externa no está implementada. El checkout registra un pago simulado, sin procesar transacciones bancarias reales.
 
-Código fuente: [`orders.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/orders/orders.service.ts).
+Código fuente: [`orders.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/orders/orders.service.ts).
 
 Consultar [[Carrito de Compras]], [[Mis Compras]], [[Mis Ventas]] y [[Puntos Verdes]].
 
@@ -577,7 +577,7 @@ Las operaciones de persistencia utilizan mecanismos transaccionales y bloqueos d
 
 La actualización del estado de pago no representa la ejecución de un reembolso financiero real.
 
-Código fuente: [`returns.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/returns/returns.service.ts).
+Código fuente: [`returns.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/returns/returns.service.ts).
 
 Consultar [[Devoluciones]].
 
@@ -609,7 +609,7 @@ La modificación de una valoración existente no genera nuevamente el beneficio 
 
 El servicio incorpora el método `validateDeliveredPurchase()` para verificar la compra previa y mecanismos transaccionales asociados al registro de valoraciones.
 
-Código fuente: [`reviews.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/reviews/reviews.service.ts).
+Código fuente: [`reviews.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/reviews/reviews.service.ts).
 
 Consultar [[Valoraciones de Producto]].
 
@@ -657,7 +657,7 @@ Las imágenes públicas de productos, logos, banners y categorías también pued
 
 FilesService se exporta para permitir que otros módulos reutilicen las operaciones de administración de imágenes.
 
-Código fuente: [`files.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/files/files.service.ts).
+Código fuente: [`files.service.ts`](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/files/files.service.ts).
 
 ---
 
