@@ -17,7 +17,7 @@ La configuración de la infraestructura y el procedimiento completo de publicaci
 | `Dockerfile` | Define la construcción de la imagen y la configuración de ejecución de la aplicación. | Repositorio |
 | `.dockerignore` | Excluye archivos y directorios innecesarios o sensibles del contexto de construcción. | Repositorio |
 | `docker-compose.yml` | Define los servicios necesarios para la ejecución local. | Repositorio |
-| `docker-compose.oracle.yml` | Define la configuración de los servicios en Oracle Cloud. | Servidor |
+| `docker-compose.oracle.yml` | Define la configuración de los servicios para Oracle Cloud, utilizando una imagen publicada. | Repositorio y servidor |
 | `.env.example` | Proporciona una plantilla de las variables de entorno. | Repositorio |
 | `.env` | Contiene la configuración específica de cada ambiente. | Ambiente correspondiente |
 
@@ -201,7 +201,23 @@ docker images
 
 La aplicación utiliza versionado semántico, cuya versión se define en `package.json`.
 
-La versión estable del Hito 3, sus tags de Git y la publicación de imágenes versionadas en Docker Hub se documentan en [[Despliegue]] y [[Flujo de Git]].
+### Imagen publicada en Docker Hub
+
+La imagen publicada para la entrega del Hito 3 es:
+
+```text
+sebackend/ecotienda-backend:v3.0.1
+```
+
+La imagen se construyó para la plataforma `linux/amd64`, se publicó en Docker Hub y se verificó su descarga y ejecución local. Su número de versión interno es `3.0.1`.
+
+Para descargarla directamente:
+
+```bash
+docker pull sebackend/ecotienda-backend:v3.0.1
+```
+
+La correspondencia entre el código fuente, el tag de Git y la imagen de Docker se documenta en [[Flujo de Git]]. El procedimiento de actualización en el servidor se documenta en [[Despliegue]].
 
 ## 4. Ejecución de los contenedores
 
@@ -233,7 +249,7 @@ Significado de los parámetros:
 
 ### 4.2. Ambiente de producción
 
-El ambiente de producción utiliza la configuración específica de Oracle Cloud.
+El ambiente de producción utiliza la configuración específica de Oracle Cloud. Antes de iniciar los servicios, es necesario disponer del archivo Compose, las variables de entorno y los volúmenes requeridos. La imagen indicada en el archivo debe corresponder a la versión que se desea desplegar.
 
 ```bash
 docker compose -f docker-compose.oracle.yml up -d
@@ -310,6 +326,8 @@ curl -i http://localhost:3000/api
 
 ### Ambiente de producción
 
+Direcciones documentadas para el servidor Oracle, sujetas a que la máquina virtual y el puerto publicado estén disponibles:
+
 - Swagger: http://159.112.150.143:3004/api
 - OpenAPI JSON: http://159.112.150.143:3004/api-json
 
@@ -319,7 +337,7 @@ Para comprobar la respuesta HTTP de Swagger desde la máquina virtual:
 curl -i http://localhost:3004/api
 ```
 
-Durante las pruebas del Hito 3 se verificó el acceso externo a Swagger y se realizaron operaciones de registro, autenticación, consulta de clientes y recuperación de imágenes privadas.
+Según las verificaciones registradas para el Hito 3, se comprobó el acceso externo a Swagger y se realizaron operaciones de registro, autenticación, consulta de clientes y recuperación de imágenes privadas. Esta comprobación no determina por sí sola qué tag de imagen estaba ejecutando la máquina virtual.
 
 La disponibilidad de Swagger no demuestra por sí sola el correcto funcionamiento de todos los endpoints y reglas de negocio.
 
@@ -440,21 +458,38 @@ flowchart TD
 - Mantener los datos y archivos fuera del ciclo de vida de los contenedores.
 - Evitar eliminar los volúmenes que contienen los datos de PostgreSQL.
 
-## 10. Estado de las pruebas
+## 10. Verificaciones realizadas
 
-| Comprobación | Ambiente local | Producción |
+Las siguientes observaciones distinguen las pruebas locales de las comprobaciones documentadas para la máquina virtual. La publicación de una imagen en Docker Hub no equivale a demostrar que esa misma etiqueta está desplegada en Oracle.
+
+| Comprobación | Ambiente local | Oracle Cloud |
 | --- | --- | --- |
-| Construcción de la imagen Backend | Verificada | Pendiente de confirmar para la versión definitiva |
-| Ejecución del Backend mediante Docker Compose | Verificada | API operativa |
-| Conexión del Backend con PostgreSQL | Verificada | Verificada funcionalmente mediante la API |
-| Configuración de volumen PostgreSQL | Verificada | Revisada |
-| Persistencia de datos tras recrear contenedores | Verificada | Pendiente de comprobar |
-| Disponibilidad de Swagger | Verificada | Verificada |
-| Autenticación JWT | Verificada | Verificada |
-| Registro y consulta de clientes | Verificada | Verificada |
-| Almacenamiento de imágenes | Verificado | Verificado |
-| Recuperación de imágenes privadas | Verificada | Verificada |
-| Actualización mediante imágenes versionadas | No aplica | Pendiente de confirmar |
+| Construcción de imagen Backend | Verificada | Se utiliza imagen preconstruida; no requiere compilación en servidor |
+| Publicación y descarga de la imagen `v3.0.1` | Verificada | Uso del tag específico en VM no acreditado en esta página |
+| Ejecución mediante Docker Compose | Verificada | API operativa según pruebas registradas |
+| Conexión con PostgreSQL | Verificada | Comprobada funcionalmente mediante la API |
+| Configuración de volumen PostgreSQL | Verificada | Configuración documentada |
+| Persistencia al recrear contenedores | Verificada | Sin evidencia de prueba equivalente en esta página |
+| Disponibilidad de Swagger | Verificada | Verificada en pruebas registradas |
+| Autenticación JWT | Verificada | Verificada en pruebas registradas |
+| Registro y consulta de clientes | Verificada | Verificada en pruebas registradas |
+| Almacenamiento de imágenes | Verificado | Verificado en pruebas registradas |
+| Recuperación de imágenes privadas | Verificada | Verificada en pruebas registradas |
+| Actualización del servicio mediante nueva imagen | Procedimiento disponible | Sin evidencia específica de actualización en esta página |
+
+Para comprobar qué imagen utiliza efectivamente el servidor, ejecutar en la máquina virtual:
+
+```bash
+docker compose -f docker-compose.oracle.yml images
+```
+
+Para identificar las imágenes de los contenedores en ejecución:
+
+```bash
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+```
+
+Estas verificaciones deben efectuarse sobre el servidor correspondiente; no se infiere el tag desplegado a partir de la disponibilidad de Swagger.
 
 ## 11. Referencias
 
@@ -463,3 +498,11 @@ flowchart TD
 - [[Despliegue]]
 - [[Flujo de Git]]
 - [[OpenAPI y Swagger]]
+
+### Recursos externos
+
+- [Repositorio Backend](https://github.com/bootcamp-uchile-2026/grupo-2-backend)
+- [Docker Hub — imágenes publicadas](https://hub.docker.com/r/sebackend/ecotienda-backend/tags)
+- [Dockerfile](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/Dockerfile)
+- [Docker Compose local](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/docker-compose.yml)
+- [Docker Compose Oracle](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/docker-compose.oracle.yml)
