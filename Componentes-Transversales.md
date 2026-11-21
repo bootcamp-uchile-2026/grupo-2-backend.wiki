@@ -50,11 +50,11 @@ Por cada solicitud se genera un identificador único mediante `randomUUID()`, qu
 | `durationMs` | Duración del procesamiento en milisegundos. |
 | `timestamp` | Fecha y hora de finalización de la solicitud. |
 
-El registro se realiza cuando finaliza la respuesta HTTP.
+El registro de finalización se realiza al terminar la respuesta HTTP.
 
 Para evitar registrar directamente contraseñas, tokens u otros datos sensibles contenidos en el body, el middleware registra los nombres de sus atributos y no sus valores.
 
-La URL original se registra íntegramente, por lo que no deben enviarse credenciales mediante parámetros de consulta.
+La URL original se registra íntegramente; por seguridad, las credenciales y otros datos sensibles no deben incluirse en parámetros de consulta.
 
 ### Implementación
 
@@ -87,7 +87,7 @@ app.useGlobalPipes(
 | `forbidNonWhitelisted` | Rechaza solicitudes que contienen atributos no permitidos. |
 | `transform` | Transforma los datos recibidos conforme al contrato y la configuración de los DTOs. |
 
-Las solicitudes que no cumplen las restricciones de entrada generan respuestas HTTP 400.
+Las solicitudes que no cumplen las restricciones de entrada normalmente generan respuestas HTTP 400, conforme al comportamiento de `ValidationPipe`.
 
 ### ParseIntPipe
 
@@ -224,7 +224,7 @@ super({
 });
 ```
 
-La estrategia obtiene el rol vigente del usuario desde PostgreSQL, en lugar de utilizar exclusivamente el rol contenido en el token.
+La estrategia consulta el usuario en PostgreSQL y utiliza su rol vigente para construir la identidad autenticada, sin depender exclusivamente del rol que pueda figurar en el token.
 
 Una vez validada la autenticación, Passport incorpora la información retornada por la estrategia en `request.user`.
 
@@ -327,7 +327,7 @@ Permite declarar los roles autorizados para acceder a una operación.
 @Roles(UserRole.ADMIN)
 ```
 
-Los roles se almacenan como metadatos mediante `SetMetadata()` y son recuperados posteriormente por `RolesGuard`.
+Los roles autorizados se declaran como metadatos mediante `SetMetadata()` y son recuperados posteriormente por `RolesGuard`.
 
 Pueden definirse a nivel de controller o de método.
 
@@ -617,7 +617,7 @@ app.enableCors();
 
 Esta configuración facilita la comunicación con aplicaciones Frontend ejecutadas desde otros orígenes.
 
-La implementación actual no declara una lista explícita de orígenes autorizados.
+La configuración documentada no declara una lista explícita de orígenes autorizados. En un despliegue productivo conviene restringir los orígenes a los clientes Web permitidos.
 
 CORS no reemplaza los mecanismos de autenticación JWT ni las restricciones de autorización de los endpoints.
 
@@ -686,7 +686,7 @@ El acceso directo a archivos estáticos públicos dispone de una configuración 
 
 ---
 
-## 12. Estado de implementación
+## 12. Componentes implementados
 
 | Componente | Estado |
 |---|---|
