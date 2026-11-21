@@ -31,7 +31,7 @@ El Backend se encarga de:
 5. Consultar el CO₂ equivalente evitado asociado al producto.
 6. Calcular los Puntos Verdes correspondientes.
 7. Consultar los atributos de sustentabilidad asociados.
-8. Transformar la información mediante ProductGreenFootprintDto.
+8. Transformar la información mediante `ProductGreenFootprintDto`.
 9. Proporcionar la información ambiental sin duplicar datos derivados.
 10. Mantener criterios consistentes de cálculo en los distintos dominios de BuenOrigen.
 
@@ -41,11 +41,11 @@ El Backend se encarga de:
 
 **Endpoint asociado:**
 
-[GET /products/:productId/green-footprint](Endpoints#get-productsproductidgreen-footprint)
+`GET /products/:productId/green-footprint` (consultar [[Endpoints]])
 
 **DTO de salida:**
 
-[ProductGreenFootprintDto](DTOs#productgreenfootprintdto)
+`ProductGreenFootprintDto` (consultar [[DTOs]])
 
 ### Parámetros de ruta
 
@@ -63,7 +63,7 @@ La estructura completa de los datos devueltos se encuentra centralizada en [[DTO
 
 ## Información de Huella Verde
 
-ProductGreenFootprintDto contiene la información ambiental correspondiente al producto solicitado.
+`ProductGreenFootprintDto` contiene la información ambiental correspondiente al producto solicitado.
 
 | Atributo | Tipo | Descripción |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Cada atributo de sustentabilidad contiene:
 
 ## CO₂ equivalente evitado
 
-Cada producto contiene el atributo co2Avoided.
+Cada producto contiene el atributo `co2Avoided`.
 
 Este atributo representa una estimación de los kilogramos de CO₂ equivalente que permite evitar la adquisición de una unidad del producto.
 
@@ -140,11 +140,11 @@ El resultado debe corresponder a un número entero.
 | 4.1962 kg | 419 |
 | 5.0000 kg | 500 |
 
-El cálculo se encuentra centralizado en el método calculateGreenPoints() de ProductsService.
+El cálculo se encuentra centralizado en el método `calculateGreenPoints()` de `ProductsService`.
 
 Esto permite reutilizar la misma lógica en las consultas de productos, el carrito de compras y la confirmación de pedidos.
 
-Los Puntos Verdes unitarios no se almacenan como un atributo independiente en la tabla products, ya que corresponden a un valor derivado del CO₂ evitado.
+Los Puntos Verdes unitarios no se almacenan como un atributo independiente en la tabla `products`, ya que corresponden a un valor derivado del CO₂ evitado.
 
 ---
 
@@ -164,7 +164,7 @@ Actualmente se consideran siete atributos.
 | Orgánico certificado | Producto asociado a una certificación orgánica. |
 | Compostable certificado | Producto asociado a una certificación de compostabilidad. |
 
-Los atributos corresponden a información registrada en el catálogo.
+Los atributos corresponden a información registrada en el catálogo y no representan verificaciones ambientales independientes efectuadas por el Backend.
 
 Su incorporación no implica que el Backend valide automáticamente la autenticidad de las certificaciones o declaraciones ambientales asociadas.
 
@@ -192,7 +192,7 @@ Esta relación permite reutilizar el catálogo de atributos sin duplicar sus nom
 
 ## Modelo de datos y persistencia
 
-La información de Huella Verde se obtiene mediante PostgreSQL y TypeORM.
+La información de Huella Verde se obtiene mediante PostgreSQL y TypeORM; el valor de CO₂ evitado se almacena en el producto y los Puntos Verdes se calculan a partir de él.
 
 | Tabla | Responsabilidad |
 | --- | --- |
@@ -233,7 +233,7 @@ erDiagram
     }
 ```
 
-La tabla intermedia utiliza una clave primaria compuesta por product_id y sustainability_attribute_id.
+La tabla intermedia utiliza una clave primaria compuesta por `product_id` y `sustainability_attribute_id`.
 
 Esta restricción permite evitar asociaciones duplicadas entre un producto y un mismo atributo de sustentabilidad.
 
@@ -311,7 +311,7 @@ Respuesta HTTP:
 200 OK
 ```
 
-El ejemplo representa la estructura del contrato de respuesta.
+El ejemplo es ilustrativo de la estructura del contrato de respuesta.
 
 Los atributos y descripciones utilizados son ilustrativos y no necesariamente corresponden a las asociaciones registradas para el producto indicado.
 
@@ -363,7 +363,7 @@ La existencia de atributos de sustentabilidad no modifica automáticamente el va
 
 Antes de consultar la información ambiental, el Backend verifica que el producto exista y se encuentre disponible para consulta pública.
 
-El método findGreenFootprint() de ProductsService reutiliza los mecanismos de validación y consulta de productos del catálogo público.
+El método `findGreenFootprint()` de `ProductsService` reutiliza los mecanismos de validación y consulta de productos del catálogo público.
 
 | Situación | Resultado |
 | --- | --- |
@@ -466,9 +466,9 @@ La información ambiental forma parte de los datos administrados en el dominio P
 
 El CO₂ evitado y las asociaciones de sustentabilidad se encuentran contemplados en el modelo de datos.
 
-La creación y actualización de estos atributos mediante los endpoints privados del emprendedor forma parte de la funcionalidad de administración de productos.
+La creación y actualización de estos atributos mediante los endpoints privados del productor forma parte de la funcionalidad de administración de productos.
 
-Su integración definitiva se encuentra sujeta a la incorporación del Pull Request correspondiente.
+La administración de productos del Backend contempla la creación y actualización de su información ambiental y de las asociaciones de sustentabilidad. La disponibilidad de estos cambios en Frontend y Mobile depende de la integración de sus respectivas aplicaciones.
 
 Para más información, consultar [[Mis Productos]].
 
@@ -493,7 +493,7 @@ Para más información, consultar [[Mis Productos]].
 - La falta de atributos de sustentabilidad no representa un error.
 - Los productos sin stock pueden conservar su información ambiental pública.
 - Los valores ambientales históricos deben conservarse en los pedidos.
-- Los puntos asociados a compras se acreditan cuando el pedido es entregado.
+- Los puntos asociados a compras se acreditan cuando el pedido alcanza el estado `DELIVERED`, no al agregar productos al carrito ni al confirmar inicialmente el pedido.
 - Consultar la Huella Verde de un producto no modifica la información almacenada.
 
 ---
@@ -507,7 +507,7 @@ Para más información, consultar [[Mis Productos]].
 | `404 Not Found` | Producto inexistente o no disponible para consulta pública. |
 | `500 Internal Server Error` | Error interno durante el procesamiento de la operación. |
 
-Las excepciones asociadas a productos no encontrados se gestionan mediante ProductNotFoundError y ResourceNotFoundFilter.
+Las excepciones asociadas a productos no encontrados se gestionan mediante `ProductNotFoundError` y `ResourceNotFoundFilter`.
 
 ---
 
@@ -596,7 +596,7 @@ flowchart TD
 | Integración con devoluciones | Implementado |
 | Persistencia en PostgreSQL | Implementado |
 | Documentación en Swagger | Implementado |
-| Administración de atributos por el emprendedor | Pendiente de integración mediante Pull Request |
+| Administración de información ambiental del producto desde el Backend | Implementado |
 | Cálculo científico automático de emisiones evitadas | No contemplado |
 | Validación automática de certificaciones ambientales | No contemplado |
 
@@ -621,3 +621,9 @@ flowchart TD
 - [[DTOs]]
 - [[Componentes Transversales]]
 - [[OpenAPI y Swagger]]
+## Código fuente
+
+- [ProductsController](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.controller.ts)
+- [ProductsService](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/v3.0.1/src/products/products.service.ts)
+- [DTOs](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/dto)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/v3.0.1/src/models)
