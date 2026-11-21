@@ -91,7 +91,7 @@ erDiagram
     FILES o|--o{ ARTICLES : "portada"
 ```
 
-Las cardinalidades representan las posibilidades permitidas por las claves y restricciones del esquema físico.
+Las cardinalidades representan las posibilidades permitidas por las claves y restricciones del esquema físico, y no necesariamente todas las reglas de negocio.
 
 Las reglas de negocio pueden establecer condiciones adicionales controladas por los services de la aplicación.
 
@@ -565,7 +565,7 @@ erDiagram
 - Las transiciones de estado y modificaciones de stock se controlan mediante las reglas de negocio de los services.
 - Las operaciones de compra, cancelación y procesamiento de devoluciones incorporan mecanismos transaccionales.
 
-Los atributos relacionados con métodos de pago, estados de pago y reembolsos representan operaciones simuladas por el Backend.
+Los atributos relacionados con métodos de pago, estados de pago y reembolsos representan registros y operaciones simuladas por el Backend; no acreditan transacciones bancarias reales.
 
 La integración con una pasarela de pago externa no se encuentra implementada y no constituye un requisito obligatorio del Hito 3.
 
