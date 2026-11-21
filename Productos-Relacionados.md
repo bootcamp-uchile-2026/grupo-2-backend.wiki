@@ -1,980 +1,306 @@
 # Productos Relacionados
 
-La funcionalidad **Productos Relacionados** permite mostrar una selección de productos vinculados al producto que el usuario está consultando en **BuenOrigen**.
+## 1. Funcionalidad
 
-Esta información puede presentarse dentro del detalle del producto para facilitar el descubrimiento de otros productos pertenecientes a la misma subcategoría.
+La funcionalidad **Productos Relacionados** permite consultar otros productos del catálogo de **BuenOrigen** asociados al producto que un usuario está visualizando. Su propósito es facilitar el descubrimiento de alternativas desde la página [[Detalle de Producto]].
 
-Desde la perspectiva Backend, esta funcionalidad consiste en identificar el producto consultado, buscar otros productos de su misma subcategoría, ordenarlos según su nivel de ventas y devolver una cantidad determinada de resultados.
+Desde el Backend, la funcionalidad se expone mediante una operación REST pública del dominio `Products`. La interfaz de presentación, el carrusel, la navegación y la interacción del usuario corresponden a Frontend y Mobile.
 
----
+Durante el Hito 3, el catálogo pasó de estructuras en memoria a persistencia mediante **PostgreSQL y TypeORM**. Además, se eliminaron las subcategorías: los productos se relacionan directamente con una categoría.
 
-# Objetivo
+## 2. Objetivo
 
-Proporcionar a Frontend y Mobile una selección de productos relacionados con el producto que se está visualizando.
+Proporcionar a Frontend y Mobile una colección de productos relacionados con un producto consultado, utilizando el contrato público de la API y manteniendo separadas la búsqueda de relacionados y la consulta del detalle principal.
 
----
+## 3. Estado de implementación
 
-# Estado
+**Implementado en Backend.** La API dispone de la operación `GET /products/:productId/related`, documentada en [[Endpoints]].
 
-**Implementado**
+La existencia de esta ruta no implica que se haya verificado aquí la integración visual del carrusel en las aplicaciones Frontend y Mobile.
 
-La funcionalidad se encuentra implementada mediante:
+## 4. Responsabilidad del Backend
 
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoRelacionadoDto[]
-```
+La operación debe atender la consulta de productos relacionados mediante las responsabilidades del dominio:
 
----
+1. Recibir el identificador `productId` del producto consultado.
+2. Validar el formato del identificador.
+3. Consultar el producto de referencia y aplicar las condiciones de acceso público del catálogo.
+4. Obtener los productos relacionados desde la información persistida en PostgreSQL.
+5. Evitar que el producto de referencia se presente como una recomendación de sí mismo.
+6. Devolver información comercial pública utilizable por Frontend y Mobile.
+7. Gestionar correctamente los casos sin resultados y los errores de consulta.
 
-# Responsabilidad Backend
+**Alcance de la documentación:** la ruta está identificada, pero el material revisado no acredita el algoritmo exacto de selección, el ordenamiento ni los parámetros opcionales aceptados actualmente por el método. Esos detalles deben contrastarse con `ProductsController`, `ProductsService` y Swagger antes de describirlos como reglas implementadas.
 
-Actualmente el Backend debe:
+## 5. Contrato de API
 
-- Recibir el identificador del producto consultado.
-- Transformar `productoId` a un número entero.
-- Recibir la cantidad máxima de productos relacionados.
-- Transformar `cantidad` a un número entero.
-- Verificar que el producto consultado exista.
-- Buscar otros productos pertenecientes a la misma subcategoría.
-- Excluir el producto que se está consultando.
-- Ordenar los productos relacionados según `ventasUltimoMes`.
-- Limitar los resultados según `cantidad`.
-- Transformar los resultados a `ProductoRelacionadoDto`.
-- Retornar `[]` cuando no existan productos relacionados.
-- Responder `404 Not Found` cuando el producto consultado no exista.
-
----
-
-# Contrato de API
-
-## Endpoint
+### Endpoint
 
 ```http
-GET /productos/:productoId/relacionados
+GET /products/:productId/related
 ```
 
 Ejemplo:
 
 ```http
-GET /productos/1/relacionados?cantidad=4
+GET /products/65/related
 ```
 
-## Parámetro de Ruta
+| Elemento | Descripción |
+|---|---|
+| Método HTTP | `GET` |
+| Ruta | `/products/:productId/related` |
+| Parámetro de ruta | `productId`: identificador del producto de referencia |
+| Autenticación | Consulta pública |
+| Body | No requiere |
+| Respuesta | Productos relacionados, según el contrato documentado en Swagger |
 
-```text
-productoId
-```
+La documentación anterior utilizaba `/productos/:productoId/relacionados?cantidad=4`. **Esa ruta y el parámetro `cantidad` pertenecían al Hito 2 y no deben utilizarse como contrato vigente.** La existencia y obligatoriedad de un eventual parámetro para limitar resultados deben verificarse en la implementación actual; no se presume el antiguo `cantidad`.
 
-Tipo esperado:
+Consultar [[Endpoints]], [[DTOs]] y [[OpenAPI y Swagger]].
 
-```text
-number
-```
+## 6. Identificador del producto
 
-Es obligatorio.
-
-## Query Parameter
-
-```text
-cantidad
-```
-
-Tipo esperado:
-
-```text
-number
-```
-
-Es obligatorio.
-
-## DTO de salida
-
-```typescript
-ProductoRelacionadoDto[]
-```
-
-La definición general del endpoint se encuentra centralizada en:
-
-[[Endpoints]]
-
-La estructura completa del DTO se encuentra documentada en:
-
-[[DTOs]]
-
----
-
-# Parámetro `productoId`
-
-El Controller recibe el identificador utilizando:
-
-```typescript
-@Param('productoId', ParseIntPipe) productoId: number
-```
-
-Por ejemplo:
+La ruta contiene el identificador del producto que origina la consulta:
 
 ```http
-GET /productos/1/relacionados?cantidad=4
+GET /products/65/related
 ```
 
-el valor recibido desde HTTP corresponde inicialmente a:
+Los parámetros de ruta HTTP llegan como texto y NestJS puede validarlos y convertirlos a enteros mediante pipes, según la declaración del Controller.
 
-```text
-"1"
-```
+| Situación | Comportamiento esperado |
+|---|---|
+| Identificador válido y producto consultable | Se procesa la búsqueda de relacionados |
+| Identificador con formato inválido | Error de validación, habitualmente HTTP `400` |
+| Producto inexistente o no disponible para consulta pública | Error de recurso no encontrado, habitualmente HTTP `404` |
 
-`ParseIntPipe` lo transforma en:
+Los códigos definitivos y sus cuerpos deben consultarse en Swagger y en el manejo de excepciones del servicio.
 
-```typescript
-1
-```
+## 7. Criterio de relación entre productos
 
-Conceptualmente:
+### Cambio respecto del Hito 2
 
-```text
-HTTP
-"1"
- |
- v
-ParseIntPipe
- |
- v
-1
- |
- v
-ProductosController
-```
+En el Hito 2 se utilizaba `subcategoriaId` como criterio de vinculación. **Esa propiedad ya no corresponde al modelo del Hito 3**, porque se eliminaron las subcategorías.
 
----
+La entidad `products` incorpora `category_id`, que permite identificar su categoría, además de `producer_id` y otros atributos del producto. No obstante, que un campo exista en PostgreSQL **no demuestra por sí solo** que el algoritmo de relacionados lo utilice.
 
-# Query Parameter `cantidad`
-
-El parámetro `cantidad` también utiliza:
-
-```typescript
-@Query('cantidad', ParseIntPipe) cantidad: number
-```
-
-Por ejemplo:
-
-```http
-GET /productos/1/relacionados?cantidad=4
-```
-
-el valor:
-
-```text
-"4"
-```
-
-se transforma en:
-
-```typescript
-4
-```
-
-Conceptualmente:
-
-```text
-HTTP
-"4"
- |
- v
-ParseIntPipe
- |
- v
-4
- |
- v
-ProductosController
-```
-
----
-
-# Validación de Parámetros
-
-Ambos parámetros utilizan:
-
-```text
-ParseIntPipe
-```
-
-Por lo tanto, solicitudes como:
-
-```http
-GET /productos/abc/relacionados?cantidad=4
-```
-
-o:
-
-```http
-GET /productos/1/relacionados?cantidad=abc
-```
-
-no contienen valores enteros válidos.
-
-NestJS responde:
-
-```text
-400 Bad Request
-```
-
-antes de ejecutar la lógica de `ProductosService`.
-
----
-
-# Validación Actual de `cantidad`
-
-Actualmente `ParseIntPipe` comprueba que:
-
-```text
-cantidad
-```
-
-pueda convertirse a un número entero.
-
-Sin embargo, todavía no existe una validación adicional que establezca explícitamente:
-
-```text
-cantidad >= 1
-```
-
-ni un máximo permitido.
-
-Por lo tanto, valores como:
-
-```text
-0
--1
-```
-
-no se encuentran controlados mediante una regla de negocio específica.
-
-Esta validación podrá mejorarse posteriormente.
-
----
-
-# Verificación del Producto
-
-Antes de buscar productos relacionados, el Service verifica que el producto solicitado exista.
-
-Conceptualmente:
-
-```text
-Producto[]
-    |
-    | find()
-    v
-producto.id === productoId
-    |
- +--+--+
- |     |
-Sí     No
- |     |
- v     v
-Producto  undefined
-```
-
-Si el producto no existe, el Service genera:
-
-```text
-NotFoundException
-```
-
-y responde:
-
-```text
-404 Not Found
-```
-
----
-
-# Criterio de Relación
-
-Actualmente dos productos se consideran relacionados cuando pertenecen a la misma:
-
-```typescript
-subcategoriaId
-```
-
-Conceptualmente:
+Por ejemplo, una búsqueda por la misma categoría sería una estrategia técnicamente posible:
 
 ```text
 Producto consultado
         |
-        | subcategoriaId
         v
-Buscar productos
-con la misma subcategoriaId
+Consultar categoría del producto
         |
         v
-Productos relacionados
-```
-
-Por ejemplo:
-
-```text
-Producto 1
-subcategoriaId = 3
-
-Producto 2
-subcategoriaId = 3
-→ relacionado
-
-Producto 3
-subcategoriaId = 5
-→ no relacionado
-```
-
----
-
-# Exclusión del Producto Consultado
-
-El producto consultado no debe aparecer dentro de sus propios productos relacionados.
-
-La condición utilizada corresponde a:
-
-```typescript
-producto.id !== productoId
-```
-
-Por lo tanto, el filtrado completo utiliza conceptualmente:
-
-```typescript
-producto.subcategoriaId === productoEncontrado.subcategoriaId &&
-producto.id !== productoId
-```
-
----
-
-# Filtrado de Productos Relacionados
-
-La operación puede representarse como:
-
-```text
-Producto[]
-    |
-    | filter()
-    v
-Misma subcategoriaId
-    +
-id diferente al producto consultado
-    |
-    v
-Productos relacionados
-```
-
-Ejemplo:
-
-```text
-Producto consultado
-id = 1
-subcategoriaId = 2
-
-Producto A
-id = 2
-subcategoriaId = 2
-→ incluir
-
-Producto B
-id = 3
-subcategoriaId = 2
-→ incluir
-
-Producto C
-id = 4
-subcategoriaId = 5
-→ excluir
-
-Producto consultado
-id = 1
-subcategoriaId = 2
-→ excluir
-```
-
----
-
-# Ordenamiento
-
-Después del filtrado, los productos relacionados se ordenan mediante:
-
-```typescript
-ventasUltimoMes
-```
-
-de mayor a menor.
-
-La comparación utilizada es:
-
-```typescript
-(a, b) => b.ventasUltimoMes - a.ventasUltimoMes
-```
-
-Por ejemplo:
-
-```text
-Producto A → 20 ventas
-Producto B → 80 ventas
-Producto C → 45 ventas
-```
-
-después del ordenamiento:
-
-```text
-Producto B → 80
-Producto C → 45
-Producto A → 20
-```
-
----
-
-# Significado de Popularidad
-
-La propiedad:
-
-```typescript
-ventasUltimoMes
-```
-
-se utiliza únicamente como criterio para ordenar los productos que ya fueron considerados relacionados.
-
-Por lo tanto:
-
-```text
-Primero:
-misma subcategoría
+Buscar otros productos de esa categoría
         |
         v
-Después:
-ordenar por ventasUltimoMes
+Excluir producto original
+        |
+        v
+Entregar resultados públicos
 ```
 
-No se utilizan actualmente como criterio:
+**Este flujo es ilustrativo, no una transcripción verificada de `ProductsService`.** Para afirmar el criterio concreto de la versión implementada hay que examinar el método que atiende `/products/:productId/related`.
 
-```text
-puntuación
-favoritos
-compras conjuntas
-historial del usuario
-mismo emprendedor
+### Criterios que no deben darse por implementados sin verificación
+
+- Ordenamiento por ventas netas o por las ventas de los últimos 30 días.
+- Ordenamiento por puntuación promedio, favoritos o fecha de creación.
+- Productos del mismo productor.
+- Compras conjuntas o preferencias del usuario.
+- Personalización basada en historial de navegación.
+
+Estos criterios corresponden a estrategias posibles de recomendación, pero no están acreditados por el documento de origen ni por el inventario de endpoints.
+
+## 8. Persistencia y componentes Backend
+
+| Componente | Responsabilidad |
+|---|---|
+| `ProductsModule` | Organiza el dominio de productos |
+| `ProductsController` | Recibe la solicitud de productos relacionados |
+| `ProductsService` | Implementa las consultas y reglas del catálogo |
+| TypeORM | Permite realizar consultas sobre el modelo relacional |
+| PostgreSQL | Almacena productos, categorías, productores y sus relaciones |
+| DTOs de respuesta | Definen la información entregada a los consumidores de la API |
+
+Las principales tablas involucradas en el catálogo son:
+
+| Tabla | Información |
+|---|---|
+| `products` | Productos y referencias a categoría y productor |
+| `categories` | Clasificación del catálogo |
+| `producers` | Emprendimientos asociados a productos |
+| `users` | Datos de la cuenta y estado del usuario productor |
+| `product_images` | Asociaciones de imágenes de productos |
+| `files` | Metadatos de archivos |
+
+La participación concreta de cada tabla en **la consulta de productos relacionados** debe comprobarse en el código fuente. La tabla enumera entidades del modelo, no una lista verificada de `JOIN` usados por el método.
+
+## 9. Flujo de la operación
+
+```mermaid
+flowchart TD
+    A["Frontend / Mobile"] --> B["GET /products/:productId/related"]
+    B --> C["ProductsController"]
+    C --> D["Validar identificador"]
+    D --> E["ProductsService"]
+    E --> F["Consultar catálogo mediante TypeORM"]
+    F --> G[("PostgreSQL")]
+    G --> H["Aplicar reglas de selección de relacionados"]
+    H --> I["Construir respuesta pública"]
+    I --> J["Frontend / Mobile"]
 ```
 
----
+El diagrama representa la **arquitectura general**, no un algoritmo SQL específico ni una secuencia comprobada de llamadas internas.
 
-# Limitación de Resultados
+## 10. Modelo de datos
 
-Después de ordenar los productos se utiliza:
+El Hito 3 establece la relación directa entre productos y categorías:
 
-```typescript
-slice(0, cantidad)
+```mermaid
+erDiagram
+    CATEGORIES ||--o{ PRODUCTS : "clasifica"
+    PRODUCERS ||--o{ PRODUCTS : "ofrece"
+
+    CATEGORIES {
+        integer id PK
+        varchar name
+    }
+
+    PRODUCERS {
+        integer id PK
+        varchar business_name
+    }
+
+    PRODUCTS {
+        integer id PK
+        integer category_id FK
+        integer producer_id FK
+        varchar name
+        integer price
+        integer stock
+        boolean is_active
+    }
 ```
 
-para limitar la respuesta.
+El esquema no incluye una tabla de subcategorías. Para su descripción detallada, consultar [[Modelo de Datos]] y [[Diagrama Entidad Relación]].
 
-Por ejemplo, si existen:
+## 11. Ejemplos de consulta
 
-```text
-Producto A
-Producto B
-Producto C
-Producto D
-Producto E
-```
-
-y se solicita:
+### Consultar productos relacionados
 
 ```http
-GET /productos/1/relacionados?cantidad=3
+GET /products/65/related
 ```
 
-se devolverán únicamente:
+Desde una terminal con el Backend local en ejecución:
 
-```text
-Producto A
-Producto B
-Producto C
+```bash
+curl -i http://localhost:3000/products/65/related
 ```
 
-una vez aplicado previamente el ordenamiento.
+El identificador debe corresponder a un producto existente en la base de datos consultada.
 
----
+### Consultar un identificador inválido
 
-# Flujo Completo
-
-```text
-GET /productos/1/relacionados?cantidad=4
-                 |
-                 v
-           ParseIntPipe
-       productoId y cantidad
-                 |
-                 v
-       ProductosController
-                 |
-                 v
-        ProductosService
-                 |
-                 | find()
-                 v
-         ¿Existe producto?
-           |
-      +----+----+
-      |         |
-     Sí         No
-      |         |
-      v         v
-   filter()    404
-      |      Not Found
-      v
-Misma subcategoriaId
-+
-id distinto
-      |
-      v
-    sort()
-      |
-      v
-ventasUltimoMes DESC
-      |
-      v
-   slice()
-      |
-      v
-Limitar por cantidad
-      |
-      v
-     map()
-      |
-      v
-ProductoRelacionadoDto[]
-      |
-      v
-    200 OK
+```bash
+curl -i http://localhost:3000/products/abc/related
 ```
 
----
+Esta prueba permite observar la validación del parámetro de ruta.
 
-# ProductoRelacionadoDto
+### Consultar un producto inexistente
 
-Cada producto seleccionado se transforma a:
-
-```text
-ProductoRelacionadoDto
+```bash
+curl -i http://localhost:3000/products/999999/related
 ```
 
-con la estructura:
+Esta prueba permite verificar cómo se gestiona un producto que no existe en el entorno.
 
-```typescript
-export class ProductoRelacionadoDto {
-  id: number;
-  marca: string;
-  nombre: string;
-  precio: number;
-  imagenUrl: string;
-}
-```
+### Respuesta sin relacionados
 
-La respuesta corresponde a:
-
-```typescript
-ProductoRelacionadoDto[]
-```
-
----
-
-# Modelo vs DTO
-
-El modelo `Producto` contiene información adicional utilizada para determinar la relación y el orden.
-
-Por ejemplo:
-
-```text
-subcategoriaId
-ventasUltimoMes
-```
-
-Estas propiedades son utilizadas internamente por el Backend, pero no forman parte de:
-
-```text
-ProductoRelacionadoDto
-```
-
-Conceptualmente:
-
-```text
-Producto
-   |
-   | subcategoriaId
-   | ventasUltimoMes
-   | se utilizan internamente
-   v
-Producto relacionado
-   |
-   | seleccionar campos públicos
-   v
-ProductoRelacionadoDto
-```
-
----
-
-# Ejemplo de Solicitud
-
-```http
-GET /productos/1/relacionados?cantidad=4
-```
-
----
-
-# Ejemplo de Respuesta
-
-```json
-[
-  {
-    "id": 2,
-    "marca": "EcoWear",
-    "nombre": "Polera orgánica",
-    "precio": 15990,
-    "imagenUrl": "https://ejemplo.cl/productos/polera-organica.jpg"
-  },
-  {
-    "id": 5,
-    "marca": "EcoWear",
-    "nombre": "Polerón de algodón orgánico",
-    "precio": 24990,
-    "imagenUrl": "https://ejemplo.cl/productos/poleron-organico.jpg"
-  }
-]
-```
-
-Respuesta:
-
-```text
-200 OK
-```
-
----
-
-# Resultado sin Productos Relacionados
-
-Si el producto existe pero no existen otros productos que cumplan:
-
-```text
-misma subcategoriaId
-+
-id diferente
-```
-
-el resultado de `filter()` será:
+En un endpoint que retorna una colección, la ausencia de productos relacionados puede representarse como:
 
 ```json
 []
 ```
 
-La API responde:
+El ejemplo es **conceptual**: el formato exacto de la respuesta —arreglo directo u objeto paginado— debe confirmarse en Swagger. Por ese motivo no se incluye una estructura JSON con propiedades que podrían no corresponder al DTO real.
 
-```text
-200 OK
+## 12. Casos a comprobar en Swagger
+
+| Prueba | Qué verificar |
+|---|---|
+| Producto existente con relacionados | Estructura HTTP y contrato de salida |
+| Producto existente sin relacionados | Respuesta vacía y código HTTP |
+| Identificador no numérico | Validación del parámetro |
+| Identificador inexistente | Manejo de recurso no encontrado |
+| Producto inactivo | Reglas de visibilidad pública |
+| Producto asociado a productor inactivo | Reglas de visibilidad del catálogo |
+| Producto con imágenes | Datos de imágenes expuestos en la respuesta |
+| Parámetros de consulta | Si el endpoint admite límite, paginación u ordenamiento |
+
+Esta tabla constituye una **guía de verificación**, no un registro de pruebas nuevas ejecutadas al actualizar esta página.
+
+## 13. Relación con Detalle de Producto
+
+La información principal y los productos relacionados se consultan mediante operaciones distintas:
+
+| Endpoint | Responsabilidad |
+|---|---|
+| `GET /products/:productId` | Obtener el detalle del producto |
+| `GET /products/:productId/related` | Consultar otros productos relacionados |
+| `GET /products/:productId/green-footprint` | Consultar su información ambiental |
+| `GET /products/:productId/reviews` | Consultar sus valoraciones públicas |
+
+```mermaid
+flowchart TD
+    A["Detalle de Producto"] --> B["GET /products/:productId"]
+    A --> C["GET /products/:productId/related"]
+    A --> D["GET /products/:productId/green-footprint"]
+    A --> E["GET /products/:productId/reviews"]
+    B --> F["Información principal"]
+    C --> G["Productos relacionados"]
+    D --> H["Huella Verde"]
+    E --> I["Valoraciones"]
 ```
 
-Esto no se considera un error.
-
----
-
-# Diferencia entre Producto Inexistente y Sin Relacionados
-
-Es importante distinguir ambos casos.
-
-```text
-Producto no existe
-        |
-        v
-404 Not Found
-```
-
-Mientras que:
-
-```text
-Producto existe
-pero no tiene
-productos relacionados
-        |
-        v
-200 OK
-[]
-```
-
----
-
-# Cantidad Superior a los Resultados Disponibles
-
-Si existen solamente dos productos relacionados y el cliente solicita:
-
-```http
-GET /productos/1/relacionados?cantidad=10
-```
-
-`slice()` devolverá únicamente los productos disponibles.
-
-Por ejemplo:
-
-```text
-Relacionados disponibles: 2
-Cantidad solicitada:     10
-Resultado:                2
-```
-
-Esto no genera un error.
-
----
-
-# Manejo de Errores
-
-## `productoId` inválido
-
-Ejemplo:
-
-```http
-GET /productos/abc/relacionados?cantidad=4
-```
-
-Respuesta:
-
-```text
-400 Bad Request
-```
-
----
-
-## `cantidad` inválida
-
-Ejemplo:
-
-```http
-GET /productos/1/relacionados?cantidad=abc
-```
-
-Respuesta:
-
-```text
-400 Bad Request
-```
-
----
-
-## Producto inexistente
-
-Ejemplo:
-
-```http
-GET /productos/999/relacionados?cantidad=4
-```
-
-Respuesta:
-
-```text
-404 Not Found
-```
-
----
-
-# Respuestas HTTP
-
-| Código | Situación |
-| --- | --- |
-| `200 OK` | Productos relacionados obtenidos correctamente |
-| `200 OK` con `[]` | El producto existe pero no posee productos relacionados |
-| `400 Bad Request` | `productoId` o `cantidad` no corresponde a un entero válido |
-| `404 Not Found` | El producto consultado no existe |
-
----
-
-# Reglas de Negocio Actuales
-
-Actualmente la operación puede resumirse como:
-
-```text
-1. productoId debe ser un entero válido.
-
-2. cantidad debe ser un entero válido.
-
-3. El producto consultado debe existir.
-
-4. Si no existe:
-      404 Not Found.
-
-5. Buscar productos cuya:
-      subcategoriaId sea igual
-      a la del producto consultado.
-
-6. Excluir:
-      producto.id === productoId.
-
-7. Ordenar por:
-      ventasUltimoMes DESC.
-
-8. Limitar mediante:
-      slice(0, cantidad).
-
-9. Transformar a:
-      ProductoRelacionadoDto[].
-
-10. Si no existen coincidencias:
-      retornar [].
-```
-
----
-
-# Reglas que Actualmente no se Aplican
-
-Actualmente la funcionalidad no considera todavía:
-
-```text
-stock disponible
-estado activo
-estado de publicación
-mismo emprendedor
-puntuación
-favoritos
-historial del usuario
-compras conjuntas
-```
-
-El criterio actual es intencionalmente simple:
-
-```text
-misma subcategoría
-+
-mayor ventasUltimoMes
-```
-
----
-
-# Posibles Mejoras Futuras
-
-En una etapa posterior podrán incorporarse criterios más avanzados como:
-
-- Misma categoría.
-- Mismo emprendedor.
-- Productos complementarios.
-- Productos con características similares.
-- Stock disponible.
-- Productos mejor valorados.
-- Productos comprados conjuntamente.
-- Historial de navegación.
-- Historial de compras.
-- Favoritos del usuario.
-- Recomendaciones personalizadas.
-- Paginación.
-- Validar que `cantidad` sea mayor que cero.
-- Establecer una cantidad máxima permitida.
-
-Estas mejoras no forman parte de la implementación actual.
-
----
-
-# Relación con Detalle de Producto
-
-Los productos relacionados corresponden a información ampliada asociada a:
-
-[[Detalle de Producto]]
-
-pero se consultan mediante un endpoint independiente.
-
-```text
-Detalle de Producto
-        |
-        +------------------------------+
-        |                              |
-        v                              v
-ProductoDetalleDto          Productos Relacionados
-                                     |
-                                     v
-                         ProductoRelacionadoDto[]
-```
-
----
-
-# Documentación Swagger
-
-El endpoint se encuentra documentado mediante:
-
-```typescript
-@ApiOperation()
-@ApiParam()
-@ApiQuery()
-@ApiOkResponse()
-@ApiNotFoundResponse()
-```
-
-`productoId` se documenta mediante:
-
-```text
-@ApiParam()
-```
-
-mientras que:
-
-```text
-cantidad
-```
-
-se documenta mediante:
-
-```text
-@ApiQuery()
-```
-
-La respuesta exitosa se documenta como un arreglo de:
-
-```typescript
-ProductoRelacionadoDto
-```
-
-Para mayor información consultar:
-
-[[OpenAPI y Swagger]]
-
----
-
-# Relación con la Arquitectura
-
-La funcionalidad pertenece al dominio:
-
-```text
-Productos
-```
-
-y utiliza:
-
-```text
-ProductosModule
-      |
-      v
-ProductosController
-      |
-      v
-ProductosService
-      |
-      v
-ProductoRelacionadoDto[]
-```
-
-Páginas relacionadas:
+La interfaz puede presentar estos contenidos conjuntamente sin que sea necesario integrarlos en una única operación REST.
+
+## 14. Reglas y límites del alcance documentado
+
+- La ruta pública implementada es `/products/:productId/related`.
+- El producto consultado se identifica mediante `productId`.
+- La API utiliza los componentes `ProductsController` y `ProductsService`.
+- Los datos del catálogo se almacenan en PostgreSQL y se consultan mediante TypeORM.
+- No existen subcategorías en el modelo del Hito 3.
+- La operación de lectura no debe agregar productos al carrito, generar pedidos ni descontar stock.
+- El contrato exacto de salida y el criterio de selección deben consultarse en Swagger y código fuente.
+- No se debe presentar la antigua propiedad `ventasUltimoMes` como un criterio vigente sin evidencia.
+- Frontend y Mobile son responsables de representar visualmente los productos relacionados.
+
+## 15. Documentación relacionada
 
 - [[Detalle de Producto]]
+- [[Productos por Categoría]]
+- [[Productos más Populares]]
+- [[Productos más Populares por Categoría]]
+- [[Búsqueda de Productos]]
 - [[Huella Verde del Producto]]
 - [[Valoraciones de Producto]]
+- [[Modelo de Datos]]
+- [[Diagrama Entidad Relación]]
 - [[Endpoints]]
 - [[DTOs]]
 - [[Servicios de la API]]
 - [[OpenAPI y Swagger]]
 - [[Módulos y Dominios]]
+
+## 16. Código fuente
+
+- [ProductsController](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/products/products.controller.ts)
+- [ProductsService](https://github.com/bootcamp-uchile-2026/grupo-2-backend/blob/develop/src/products/products.service.ts)
+- [Entidades TypeORM](https://github.com/bootcamp-uchile-2026/grupo-2-backend/tree/develop/src/models)
